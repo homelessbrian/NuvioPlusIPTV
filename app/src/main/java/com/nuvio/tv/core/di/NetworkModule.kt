@@ -20,7 +20,7 @@ import com.nuvio.tv.data.remote.api.RealDebridApi
 import com.nuvio.tv.data.remote.api.SeriesGraphApi
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TorboxApi
-import com.nuvio.tv.data.remote.api.UniqueContributionsApi
+import com.nuvio.tv.data.remote.dto.AddonBehaviorHintsAdapterFactory
 import com.nuvio.tv.data.simkl.OkHttpSimklEngine
 import com.nuvio.tv.data.simkl.SimklApiClient
 import com.nuvio.tv.data.simkl.SimklApiConfiguration
@@ -36,6 +36,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.Cache
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -93,6 +94,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideMoshi(): Moshi = Moshi.Builder()
+        .add(AddonBehaviorHintsAdapterFactory)
         .add(KotlinJsonAdapterFactory())
         .build()
 
@@ -110,7 +112,7 @@ object NetworkModule {
             .addInterceptor { chain ->
                 val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
                 val request = chain.request().newBuilder()
-                    .header("User-Agent", "Nuvio/$version")
+                    .header("User-Agent", "NuvioTV/$version")
                     .header("Accept-Language", buildAcceptLanguageHeader())
                     .build()
                 chain.proceed(request)
@@ -173,7 +175,7 @@ object NetworkModule {
         .addInterceptor { chain ->
             val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
             val request = chain.request().newBuilder()
-                .header("User-Agent", "Nuvio/$version")
+                .header("User-Agent", "NuvioTV/$version")
                 .header("Accept-Language", buildAcceptLanguageHeader())
                 .build()
             chain.proceed(request)
@@ -196,7 +198,7 @@ object NetworkModule {
             .addInterceptor { chain ->
                 val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
                 val request = chain.request().newBuilder()
-                    .header("User-Agent", "Nuvio/$version")
+                    .header("User-Agent", "NuvioTV/$version")
                     .header("Accept-Language", buildAcceptLanguageHeader())
                     .build()
                 chain.proceed(request)
@@ -252,7 +254,7 @@ object NetworkModule {
             val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
             val newRequest = request.newBuilder()
                 .header("Content-Type", "application/json")
-                .header("User-Agent", "Nuvio/$version")
+                .header("User-Agent", "NuvioTV/$version")
                 .header("trakt-api-key", BuildConfig.TRAKT_CLIENT_ID)
                 .header("trakt-api-version", "2")
                 .build()
@@ -320,7 +322,7 @@ object NetworkModule {
     fun provideTmdbRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.themoviedb.org/3/")
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.TMDB)).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 
@@ -476,7 +478,7 @@ object NetworkModule {
     fun provideGitHubRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.github.com/")
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.UPDATES)).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 
@@ -484,27 +486,6 @@ object NetworkModule {
     @Singleton
     fun provideGitHubReleaseApi(@Named("github") retrofit: Retrofit): GitHubReleaseApi =
         retrofit.create(GitHubReleaseApi::class.java)
-
-    @Provides
-    @Singleton
-    @Named("uniqueContributionsBaseUrl")
-    fun provideUniqueContributionsBaseUrl(): String =
-        BuildConfig.UNIQUE_CONTRIBUTIONS_BASE_URL
-
-    @Provides
-    @Singleton
-    @Named("uniqueContributions")
-    fun provideUniqueContributionsRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(normalizedBaseUrl(BuildConfig.UNIQUE_CONTRIBUTIONS_BASE_URL, "https://localhost/"))
-            .client(okHttpClient)
-            .addConverterFactory(MoshiConverterFactory.create(moshi))
-            .build()
-
-    @Provides
-    @Singleton
-    fun provideUniqueContributionsApi(@Named("uniqueContributions") retrofit: Retrofit): UniqueContributionsApi =
-        retrofit.create(UniqueContributionsApi::class.java)
 
     @Provides
     @Singleton
@@ -584,7 +565,7 @@ object NetworkModule {
         }
         return Retrofit.Builder()
             .baseUrl(normalizedBaseUrl)
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(setOfNotNull(normalizedBaseUrl.toHttpUrlOrNull()?.host))).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
     }

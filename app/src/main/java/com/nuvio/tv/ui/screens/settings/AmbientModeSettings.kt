@@ -34,7 +34,8 @@ internal fun AmbientModeSettingsCard(
             title = stringResource(R.string.ambient_mode_title),
             subtitle = stringResource(R.string.ambient_mode_enabled_subtitle),
             checked = settings.enabled,
-            onToggle = { viewModel.setEnabled(!settings.enabled) }
+            onToggle = { viewModel.setEnabled(!settings.enabled) },
+            choice = "profile:ambient_mode_settings/ambient_enabled"
         )
         if (settings.enabled) {
             SettingsActionRow(

@@ -35,6 +35,8 @@ object YouTubeMpdServer {
     private const val MAX_PARALLEL = 1
 
     private val manifests = ConcurrentHashMap<String, ByteArray>()
+    /** The videos in [manifests], oldest first. */
+    private val order = ArrayDeque<String>()
     /** YouTube's visitor cookie, used for the translated caption URL (the same idea as Morphe's caption cookies). */
     private val captionCookies = ConcurrentHashMap<String, String>()
 
@@ -48,7 +50,10 @@ object YouTubeMpdServer {
         keepCaptionLanguages: Set<String> = YouTubeCaptionTracks.keepLanguages(null, null)
     ): String {
         // Kept at least as long as the view model keeps its cached lookups.
-        if (manifests.size >= 64) clear()
+        order.remove(videoId)
+        order.addLast(videoId)
+        // Only the oldest go: the newer ones can still be about to play.
+        while (order.size > 64) forget(order.removeFirst())
         if (visitorCookie.isNullOrBlank()) captionCookies.remove(videoId) else captionCookies[videoId] = visitorCookie
         manifests[videoId] = rewriteTranslatedCaptions(
             videoId,
@@ -397,7 +402,7 @@ object YouTubeMpdServer {
         text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     internal fun resolve(parts: List<String>): ByteArray? {
-        if (parts.size == 1 && parts[0].endsWith(".mpd")) return manifests[parts[0].removeSuffix(".mpd")]
+        if (parts.size == 1 && parts[0].endsWith(".mpd")) return manifests[parts[0].removeSuffix(".mpd")]?.let { withClock(it) }
         if (parts.size !in 3..4 || parts.first() != "cap") return null
         val index = parts[2].toIntOrNull() ?: return null
         if (parts.size == 3) return fetchTranslatedCaption(parts[1], index)?.first
@@ -405,8 +410,16 @@ object YouTubeMpdServer {
         return fetchCaptionSegment(parts[1], index, number)
     }
 
+    private fun forget(videoId: String) {
+        manifests.remove(videoId)
+        captionCookies.remove(videoId)
+        captionUrls.remove(videoId)
+        captionLanguages.remove(videoId)
+    }
+
     @Synchronized
     internal fun clear() {
+        order.clear()
         manifests.clear()
         captionCookies.clear()
         captionUrls.clear()

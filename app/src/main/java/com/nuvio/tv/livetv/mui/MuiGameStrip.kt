@@ -143,8 +143,10 @@ private class Arrivals {
 /** Everything one card shows, worked out without composing anything. Equal when nothing on it changed. */
 private data class StripCard(
     val ev: SportsEvent, val league: League?, val sides: List<Side>, val two: Boolean, val crests: Boolean,
-    val caption: String, val badge: String?, val day: String?, val tag: String?, val more: Int,
+    val caption: String, val badge: String?, val day: String?, val spread: SpreadText?, val tag: String?, val more: Int,
     val reminded: Boolean, val playing: Boolean,
+    /** The LIVE tag, with the clock when scores are shown. */
+    val live: String, val facts: FaceFacts,
 )
 
 /**
@@ -185,11 +187,16 @@ internal fun MuiGameStrip(
     val accent = Mui.accent
     val onAccent = Mui.onAccent
     val raised = Mui.Raised
+    val faceCard = Mui.Card
     val dim = Mui.Dim
     val white = Mui.Text
     // A vector painter is a small composition of its own: only rows with a reminder need one.
     val bell = if (events.any { it.id in reminders }) rememberVectorPainter(Icons.Filled.NotificationsActive) else null
+    // Races, golf and fights show their sport's icon where a game has its crests.
+    val icons = events.mapNotNullTo(LinkedHashSet()) { ev -> if (ev.sides.size == 2) null else SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER }
+        .associateWith { sport -> androidx.compose.runtime.key(sport) { rememberVectorPainter(sportVector(sport)) } }
     val playingText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_playing_badge)
+    val liveText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live)
     var focused by remember { mutableStateOf(false) }
     // The cursor stays on its game when the list changes under it.
     // The cursor is only read while drawing and in effects, so a press never recomposes the row.
@@ -212,7 +219,7 @@ internal fun MuiGameStrip(
 
     fun text(value: String, size: Int, color: Color, maxWidth: Float, strong: Boolean = false): TextLayoutResult =
         layouts.getOrPut("$size|${color.value}|${maxWidth.roundToInt()}|$strong|$value") {
-            if (layouts.size > 400) layouts.clear()
+            if (layouts.size > 600) layouts.clear()
             measurer.measure(
                 value,
                 base.merge(TextStyle(color = color, fontSize = size.sp,
@@ -223,10 +230,13 @@ internal fun MuiGameStrip(
             )
         }
 
+    val faceText: FaceText = { value, size, color, maxWidth, strong -> text(value, size, color, maxWidth, strong) }
+
     val captionH = with(density) { text("Ag", 16, white, cardW, strong = true).size.height.toDp() }
     val captionBlock = 8.dp + captionH + 4.dp + 20.dp
 
-    val cards = remember(events, matches, reminders, playingId, hideScores, use24h, dates) { HashMap<String, StripCard>() }
+    val spreads = LocalSpreads.current
+    val cards = remember(events, matches, reminders, playingId, hideScores, use24h, dates, spreads) { HashMap<String, StripCard>() }
     fun makeCard(ev: SportsEvent): StripCard {
         val league = SportsCatalog.league(ev.leagueId)
         val sport = league?.sport ?: Sport.OTHER
@@ -241,16 +251,26 @@ internal fun MuiGameStrip(
         return StripCard(
             ev, league, sides, two, two && sport != Sport.TENNIS,
             caption = if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title,
-            badge = finishedCardScore(ev.state, sides, hideScores)
+            badge = finishedCardLabel(context, ev, hideScores)
                 ?: if (ev.state != GameState.LIVE && !midnight) startLabel(context, ev, use24h) else null,
             day = dates.label(ev.startMs, midnight),
+            spread = spreads?.of(ev, hideScores),
             tag = channels?.firstOrNull()?.channel?.name?.let { shortChannelName(it) },
             more = ((channels?.size ?: 0) - 1).coerceAtLeast(0),
             reminded = ev.id in reminders,
             playing = ev.id == playingId,
+            live = liveWords(context, liveText, ev, hideScores),
+            facts = faceFacts(context, ev, league, sides, hideScores),
         )
     }
     fun cardAt(i: Int): StripCard = events[i].let { ev -> cards.getOrPut(ev.id) { makeCard(ev) } }
+    // The games on screen and one beyond: asks for the lines that aren't known yet.
+    val spreadsOn = spreads != null
+    LaunchedEffect(events, spreadsOn) {
+        if (spreadsOn) snapshotFlow { cursor.index }.collectLatest { index ->
+            events.subList((index - 1).coerceIn(0, events.lastIndex), minOf(events.size, index + 6)).forEach { SportsSpreads.want(it) }
+        }
+    }
 
     val graphics = LocalGraphicsContext.current
     val shelf = artwork.shelf
@@ -266,14 +286,14 @@ internal fun MuiGameStrip(
     // Pictures for the cards on screen and one beyond. Drawing only ever looks them up.
     val arrivals = remember { Arrivals() }
     // Pictures that could not be had: not asked for again on every press.
-    val missing = remember(SportsLogoResolver.generation) { HashSet<String>() }
+    val missing = remember { HashSet<String>() }
     val crestImages = remember { HashMap<String, ImageBitmap>() }
     val shadows = remember { HashMap<String, ImageBitmap>() }
     val pictures = remember { HashMap<String, ImageBitmap>() }
     val logoUrls = remember { HashMap<String, String>() }
     fun logoUrl(team: TeamInfo): String? = logoUrls[team.key] ?: SportsLogoResolver.peek(team) ?: team.logo
 
-    LaunchedEffect(events, crestPx, style, SportsLogoResolver.generation) {
+    LaunchedEffect(events, crestPx, style) {
         snapshotFlow { cursor.index }.collectLatest { index ->
             val from = (index - 1).coerceIn(0, events.lastIndex)
             val near = events.subList(from, minOf(events.size, index + 6))
@@ -377,8 +397,8 @@ internal fun MuiGameStrip(
 
     val corner = with(density) { CARD_R.toPx() }
 
-    fun DrawScope.chip(value: String, background: Color, color: Color, x: Float, y: Float, padX: Float, padY: Float): Float {
-        val label = text(value, 12, color, cardW)
+    fun DrawScope.chip(value: String, background: Color, color: Color, x: Float, y: Float, padX: Float, padY: Float, room: Float): Float {
+        val label = text(value, 12, color, (room - 2 * padX).coerceAtLeast(1f))
         val w = label.size.width + 2 * padX
         val h = label.size.height + 2 * padY
         drawRoundRect(background, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
@@ -395,7 +415,7 @@ internal fun MuiGameStrip(
             colorFilter = tint?.let { ColorFilter.tint(it, BlendMode.SrcIn) })
     }
 
-    fun DrawScope.crest(team: TeamInfo, cx: Float, cy: Float, size: Float, shade: Float) {
+    fun DrawScope.crest(team: TeamInfo, cx: Float, cy: Float, size: Float, shade: Float, seen: Float) {
         val url = logoUrl(team)?.takeIf { it.isNotBlank() }
         if (url == null) {
             val color = teamColor(team)
@@ -411,16 +431,22 @@ internal fun MuiGameStrip(
             return
         }
         (shadows[url] ?: CrestMasks.peekShadow(url)?.asImageBitmap())?.let {
-            image(it, cx, cy + 2.dp.toPx(), size, shade.coerceIn(0.25f, 0.30f), Color.Black)
+            image(it, cx, cy + 2.dp.toPx(), size, shade.coerceIn(0.25f, 0.30f) * seen, Color.Black)
         }
-        image(bitmap, cx, cy, size)
+        image(bitmap, cx, cy, size, seen)
     }
 
     fun DrawScope.art(card: StripCard, h: Float) {
         val league = card.league
         val official = officialLeagueColor(league)
         val c1 = if (card.crests) paintOf(card.sides[0].team) else official
-        val c2 = if (card.crests) paintOf(card.sides[1].team) else companion(official)
+        val c2 = if (card.crests) paintOf(card.sides[1].team) else if (card.two) companion(official) else official
+        // Crests, colours and scores swap sides together in Arabic and Hebrew.
+        val turned = direction == androidx.compose.ui.unit.LayoutDirection.Rtl && card.two
+        val facts = if (turned) card.facts.turned() else card.facts
+        val a = if (turned) c2 else c1
+        val b = if (turned) c1 else c2
+        val frame = FaceFrame.card(style, cardW, h, facts)
         drawRect(raised)
         val poster = if (SportsPosters.wants(card.ev, league)) SportsPosters.peek(card.ev) else null
         val url = poster?.cardImage
@@ -435,90 +461,45 @@ internal fun MuiGameStrip(
                 dstSize = IntSize(cardW.roundToInt(), h.roundToInt()))
             val shadeH = 46.dp.toPx()
             drawRect(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent), 0f, shadeH), size = Size(cardW, shadeH))
-        } else if (card.crests) {
-            // The design's own layers, in card coordinates.
-            val art = matchPalette(style, c1, c2)
-            art.layers.forEach { layer ->
-                if (layer is Layer.Ghost) {
-                    val team = card.sides[if (layer.left) 0 else 1].team
-                    val logo = team.logo
-                    val mask = if (logo.isNullOrBlank()) null else CrestMasks.peekGhost(team, logo)
-                    if (mask != null) clipPath(polyPath(layer.clip, Size(cardW, h))) {
-                        val boxH = h * layer.heightFactor
-                        val boxW = boxH * 1.5f
-                        val shift = cardW * (kotlin.math.abs(layer.xPercent) / 100f)
-                        val scale = minOf(boxW / mask.bitmap.width, boxH / mask.bitmap.height)
-                        val w = mask.bitmap.width * scale
-                        val left = if (layer.left) -shift else cardW - w + shift
-                        val alpha = when {
-                            mask.contourOnly -> 0.12f
-                            layer.dark -> maxOf(0.30f, layer.opacity * 3f)
-                            else -> maxOf(0.18f, layer.opacity * 2f)
-                        }
-                        drawImage(mask.bitmap.asImageBitmap(),
-                            dstOffset = IntOffset(left.roundToInt(), ((h - mask.bitmap.height * scale) / 2f).roundToInt()),
-                            dstSize = IntSize(w.roundToInt(), (mask.bitmap.height * scale).roundToInt()),
-                            alpha = alpha, colorFilter = ColorFilter.tint(Color(layer.tintArgb), BlendMode.SrcIn))
-                    }
-                } else drawLayer(layer)
-            }
-        } else {
-            val colors = matchColors(c1, c2)
-            val a = Math.toRadians(135.0)
-            val dx = kotlin.math.sin(a).toFloat()
-            val dy = -kotlin.math.cos(a).toFloat()
-            val half = (kotlin.math.abs(dx * cardW) + kotlin.math.abs(dy * h)) / 2f
-            drawRect(Brush.linearGradient(*MATCH_STOPS.zip(colors).toTypedArray(),
-                start = Offset(cardW / 2f - dx * half, h / 2f - dy * half),
-                end = Offset(cardW / 2f + dx * half, h / 2f + dy * half)), size = Size(cardW, h))
-        }
+        } else faceBack(frame, a, b, faceCard, facts)
         val inset = h * 0.07f
         val px8 = 8.dp.toPx()
         val px2 = 2.dp.toPx()
-        if (card.playing) chip(playingText, accent, onAccent, inset, inset, px8, px2)
-        else if (card.ev.state == GameState.LIVE) chip("LIVE", Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2)
-        else if (card.badge != null) chip(card.badge, Color(0xAD000000), Color.White, inset, inset, px8, px2)
-        if (card.reminded && bell != null) {
-            val side = h * 0.14f
-            translate(cardW - inset - side, inset) { with(bell) { draw(Size(side, side), colorFilter = ColorFilter.tint(Color.White)) } }
+        val gap6 = LEAGUE_MARK_GAP.toPx()
+        val bellSide = if (card.reminded && bell != null) h * 0.14f else 0f
+        val right = cardW - inset - if (bellSide > 0f) bellSide + gap6 else 0f
+        // The mark is measured first: a long score gives way to it, and the mark moves aside for the score.
+        val badge = league?.let { knownLeagueBadge(it.id) }?.let { artwork.badges.slot(it, markPx).image }?.asPainter(ctx)
+        val source = badge?.intrinsicSize ?: Size.Zero
+        val side = h * LEAGUE_MARK_FRACTION
+        val scale = if (source.width > 0f && source.height > 0f) minOf(side / source.width, side / source.height) else 1f
+        val label = if (league != null && badge == null) text(league.short, 13, white, cardW) else null
+        val markW = when {
+            badge != null -> if (source.width > 0f) source.width * scale else side
+            label != null -> label.size.width.toFloat()
+            else -> 0f
         }
-        if (league != null) {
-            val badge = knownLeagueBadge(league.id)?.let { artwork.badges.slot(it, markPx).image }
-            val side = h * LEAGUE_MARK_FRACTION
-            if (badge != null) {
-                val painter = badge.asPainter(ctx)
-                val source = painter.intrinsicSize
-                val scale = if (source.width > 0f && source.height > 0f) minOf(side / source.width, side / source.height) else 1f
-                val w = if (source.width > 0f) source.width * scale else side
-                val tall = if (source.height > 0f) source.height * scale else side
-                translate((cardW - w) / 2f, h * 0.17f - tall / 2f) { with(painter) { draw(Size(w, tall)) } }
-            } else {
-                val label = text(league.short, 13, white, cardW)
-                drawText(label, topLeft = Offset((cardW - label.size.width) / 2f, h * 0.17f - 9.dp.toPx()))
-            }
+        val room = cardTagRoom(right, inset, markW, gap6)
+        val tagW = if (card.playing) chip(playingText, accent, onAccent, inset, inset, px8, px2, room)
+        else if (card.ev.state == GameState.LIVE) chip(card.live, Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2, room)
+        else if (card.badge != null) chip(card.badge, Color(0xAD000000), Color.White, inset, inset, px8, px2, room)
+        else 0f
+        if (bellSide > 0f && bell != null) {
+            translate(cardW - inset - bellSide, inset) { with(bell) { draw(Size(bellSide, bellSide), colorFilter = ColorFilter.tint(Color.White)) } }
         }
+        val markX = leagueMarkLeft(cardW, right, markW, inset + tagW, gap6)
+        if (badge != null) {
+            val tall = if (source.height > 0f) source.height * scale else side
+            translate(markX, h * 0.17f - tall / 2f) { with(badge) { draw(Size(markW, tall)) } }
+        } else if (label != null) drawText(label, topLeft = Offset(markX, h * 0.17f - 9.dp.toPx()))
         if (picture != null) return
-        if (card.crests) {
-            val size = h * look.crest.toFloat()
-            val spread = look.cgap.toFloat() * 0.5f
-            crest(card.sides[0].team, cardW * (0.5f - spread), h * 0.555f, size, look.halo.toFloat())
-            crest(card.sides[1].team, cardW * (0.5f + spread), h * 0.555f, size, look.halo.toFloat())
-        } else {
-            val width = cardW - 28.dp.toPx()
-            val lines = if (card.two) listOf(
-                text(card.sides[0].team.name, 16, white, width), text("vs", 12, Color(0xFFE6E8EC), width),
-                text(card.sides[1].team.name, 16, white, width),
-            ) else listOfNotNull(
-                text(card.ev.title, 17, white, width),
-                card.ev.subtitle?.takeIf { it.isNotBlank() }?.let { text(it, 13, Color(0xFFE6E8EC), width) },
-            )
-            val pad = 28.dp.toPx()
-            var y = pad + (h - pad - lines.sumOf { it.size.height }) / 2f
-            for (line in lines) {
-                drawText(line, topLeft = Offset(14.dp.toPx(), y))
-                y += line.size.height
-            }
+        if (card.two) frame.crests.forEachIndexed { i, spot ->
+            val side = card.sides[if (turned) 1 - i else i]
+            val seen = if (i == facts.paler) 0.6f else 1f
+            if (card.crests) crest(side.team, spot.x, spot.y, spot.size, look.halo.toFloat(), seen)
+            else initialsDisc(side.team.name, spot.x, spot.y, spot.size, faceText, seen)
         }
+        faceFront(frame, facts, icons[card.league?.sport ?: Sport.OTHER], faceText)
     }
 
     /** The pictures and colours a card is drawn from, so one arriving redraws only the cards that use it. */
@@ -559,13 +540,15 @@ internal fun MuiGameStrip(
         val space = 6.dp.toPx()
         val padX = 6.dp.toPx()
         val day = card.day?.let { text(it, 13, dim, cardW) }
+        val spread = card.spread?.let { text(it.short, 13, it.color, cardW) }
         val more = if (card.tag != null && card.more > 0) text("+${card.more}", 13, dim, cardW) else null
-        val used = (day?.size?.width?.plus(space) ?: 0f) + (more?.size?.width?.plus(space) ?: 0f)
+        val used = listOfNotNull(day, spread, more).fold(0f) { sum, it -> sum + it.size.width + space }
         val tag = card.tag?.let { text(it, 12, white, (cardW - used - 2 * padX).coerceAtLeast(1f)) }
         val total = used + (tag?.let { it.size.width + 2 * padX } ?: -space)
         var x = ((cardW - total) / 2f).coerceAtLeast(0f)
         fun put(label: TextLayoutResult, left: Float) = drawText(label, topLeft = Offset(left, y + (line - label.size.height) / 2f))
         day?.let { put(it, x); x += it.size.width + space }
+        spread?.let { put(it, x); x += it.size.width + space }
         tag?.let {
             val tall = it.size.height + 2.dp.toPx()
             drawRoundRect(raised, Offset(x, y + (line - tall) / 2f), Size(it.size.width + 2 * padX, tall), CornerRadius(5.dp.toPx()))
@@ -586,7 +569,7 @@ internal fun MuiGameStrip(
             picture.artAt = arrivals.count
             picture.art = artOf(card)
         }
-        val stamp = listOf(card, h, style, accent, raised, dim, white, picture.art)
+        val stamp = listOf(card, h, style, accent, raised, faceCard, dim, white, picture.art)
         if (picture.stamp == stamp) return false
         picture.stamp = stamp
         picture.height = h
@@ -622,7 +605,7 @@ internal fun MuiGameStrip(
     }
     val latestPrepare by rememberUpdatedState(suspend { prepareAround(cursor.index) })
     LaunchedEffect(arrivals) { arrivals.publish { latestPrepare() } }
-    LaunchedEffect(cards, style, accent, raised, row, shelf.round.intValue) {
+    LaunchedEffect(cards, style, accent, raised, faceCard, row, shelf.round.intValue) {
         snapshotFlow { Triple(cursor.index, row.height.floatValue, focused) }.collectLatest { latestPrepare() }
     }
 

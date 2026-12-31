@@ -1608,7 +1608,7 @@
     <string name="trakt_description">Synchroniseer je kijklijst, kijkvoortgang, Verder kijken, scrobbelen en persoonlijke lijsten met Trakt.</string>
     <string name="trakt_connected_as">Verbonden als %1$s</string>
     <string name="trakt_account_login">Aanmelden bij account</string>
-    <string name="trakt_awaiting_instruction">Ga naar trakt.tv/activate en voer deze code in:</string>
+    <string name="trakt_awaiting_instruction">Ga naar auth.trakt.tv/activate en voer deze code in:</string>
     <string name="trakt_waiting_approval">Wachten op goedkeuring…</string>
     <string name="qr_login_approved">Aanmelding goedgekeurd. Aanmelden wordt voltooid…</string>
     <string name="qr_login_pending">Wachten op goedkeuring op je telefoon…</string>
@@ -2671,7 +2671,7 @@
     <string name="trakt_error_public_request_failed">Trakt-verzoek mislukt</string>
     <string name="trakt_error_list_not_found_or_private">Trakt-lijst niet gevonden of niet openbaar</string>
     <string name="trakt_error_rate_limit_reached">Trakt-verzoeklimiet bereikt</string>
-    <string name="trakt_status_enter_activation_code">Voer de code in op trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Voer de code in op auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synchroniseren...</string>
     <string name="trakt_status_sync_completed">Synchronisatie voltooid</string>
     <string name="trakt_status_disconnected">Losgekoppeld van Trakt</string>
@@ -3259,7 +3259,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Vertaler</string>
-    <string name="contributor_role_maintainer">Beheerder</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Lege antwoordinhoud</string>
@@ -3637,4 +3636,5 @@
 
     <string name="settings_home_screen_rows">Rijen op startscherm</string>
     <string name="settings_home_screen_rows_subtitle">Kies de volgorde van de rijen op je startscherm</string>
+    <string name="settings_content_discovery_addons_subtitle">Beheer add-ons, catalogusvolgorde en collecties</string>
 </resources>

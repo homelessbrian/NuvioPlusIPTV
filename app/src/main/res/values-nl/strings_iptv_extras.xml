@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Tonen op profielen: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Alle"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d van %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Profielen die je hier uitzet krijgen geen zenders, On Demand of Sports van %1$s. De playlist zelf blijft voor iedereen"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Profielen die je hier uitzet krijgen geen zenders, On Demand of Sport van %1$s. De playlist zelf blijft voor iedereen"</string>
     <string name="iptv_backup_file">"Back-upbestand"</string>
     <string name="iptv_backup_file_summary">"Bewaar je instellingen als bestand of zet er een terug"</string>
-    <string name="iptv_backup_file_description">"Een kopie van je Live TV-instellingen in één .nptv-bestand: playlists met hun logins, gidsen, favorieten, groepen, Sports en instellingen. Handig zonder Setup Sync, of om zelf een kopie te bewaren."</string>
+    <string name="iptv_backup_file_description">"Een kopie van je Live-tv-instellingen in één .nptv-bestand: playlists met hun logins, gidsen, favorieten, groepen, Sport en instellingen. Handig zonder Setup Sync, of om zelf een kopie te bewaren."</string>
     <string name="iptv_backup_with_phone">"Back-up maken of terugzetten met je telefoon"</string>
     <string name="iptv_backup_with_phone_description">"Scan een code om het bestand op je telefoon op te slaan of er een terug te sturen"</string>
     <string name="iptv_backup_save_on_tv">"Back-up op deze tv opslaan"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Back-up teruggezet. Gewijzigde playlists en gidsen worden geladen."</string>
     <string name="iptv_backup_restore_failed">"Die back-up kon niet worden teruggezet (er staan geen playlists of gidsen in)."</string>
     <string name="iptv_backup_restore_confirm_title">"Deze back-up terugzetten?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Opgeslagen op %1$s op %2$s. Hij vervangt de Live TV-instellingen van deze tv. Met Setup Sync aan veranderen je andere tv's ook."</string>
+    <string name="iptv_backup_restore_confirm_message">"Opgeslagen op %1$s op %2$s. Hij vervangt de Live-tv-instellingen van deze tv. Met Instellingen synchroniseren aan veranderen je andere tv's ook."</string>
     <string name="iptv_backup_restore_confirm_button">"Terugzetten"</string>
     <string name="iptv_backup_not_a_backup">"Dat is geen Nuvio + IPTV-back-upbestand (.nptv)."</string>
     <string name="iptv_backup_private_note">"Het back-upbestand bevat je playlistlogins. Houd het privé."</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"Verstuurd. Kies Terugzetten op je tv om af te ronden."</string>
     <string name="iptv_backup_phone_title">"Nuvio + IPTV-back-up"</string>
     <string name="iptv_backup_phone_save_heading">"Back-up opslaan"</string>
-    <string name="iptv_backup_phone_save_text">"Slaat de Live TV-instellingen van deze tv op je telefoon op als .nptv-bestand."</string>
+    <string name="iptv_backup_phone_save_text">"Slaat de Live-tv-instellingen van deze tv op je telefoon op als .nptv-bestand."</string>
     <string name="iptv_backup_phone_save_button">"Back-upbestand opslaan"</string>
     <string name="iptv_backup_phone_restore_heading">"Back-up terugzetten"</string>
     <string name="iptv_backup_phone_restore_text">"Kies een .nptv-bestand om naar de tv te sturen. Er verandert niets tot je het op de tv bevestigt."</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Controleer je verbinding en probeer het opnieuw.</string>
     <string name="iptv_calendar_load_failed">Agenda kon niet worden geladen</string>
     <string name="iptv_calendar_empty_nothing_yet">Nog niets hier. Programma\'s die je kijkt, je Bibliotheek en programma\'s waar je de bel voor hebt aangezet, verschijnen hier met hun nieuwe afleveringen.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Geen van je programma\'s staat op dit moment in je Live TV-gids. Je gids beslaat meestal de komende dagen.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Geen van je programma\'s staat op dit moment in je Live-tv-gids. Je gids beslaat meestal de komende dagen.</string>
     <string name="iptv_calendar_empty_nothing_coming">Niets gepland in de komende vier maanden.</string>
     <string name="iptv_calendar_all_caught_up">Je bent helemaal bij.</string>
     <string name="iptv_calendar_empty_nothing_aired">Niets uitgezonden in de afgelopen maand.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Programma\'s van vandaag ophalen…</string>
     <string name="iptv_calendar_no_new_today">Geen nieuwe afleveringen gevonden voor vandaag.</string>
     <string name="iptv_calendar_nothing_with_filter">Niets hier met dit filter.</string>
-    <string name="iptv_calendar_following_empty_note">Programma\'s die je kijkt of in je Bibliotheek bewaart (en je Trakt-, Simkl- of MDBList-lijsten) worden automatisch gevolgd. Zet de bel aan op de pagina van een programma, in Live TV of in Zoeken (houd OK ingedrukt) om er een toe te voegen.</string>
+    <string name="iptv_calendar_following_empty_note">Programma\'s die je kijkt of in je Bibliotheek bewaart (en je Trakt-, Simkl- of MDBList-lijsten) worden automatisch gevolgd. Zet de bel aan op de pagina van een programma, in Live-tv of in Zoeken (houd OK ingedrukt) om er een toe te voegen.</string>
     <string name="iptv_calendar_nothing_followed">Nog niets gevolgd</string>
     <string name="iptv_calendar_no_hidden_shows">Geen verborgen programma\'s.</string>
     <string name="iptv_calendar_show_again_hint">OK: weer tonen op de Agenda</string>
@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d afleveringen</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d afleveringen (heel seizoen)</string>
     <string name="iptv_calendar_vs">vs</string>
-    <string name="iptv_calendar_final">FINALE</string>
+    <string name="iptv_calendar_final">AFGELOPEN</string>
     <string name="iptv_calendar_live_badge">● LIVE</string>
     <string name="iptv_calendar_this_week">Deze week</string>
     <string name="iptv_calendar_next_week">Volgende week</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Week ›</string>
     <string name="iptv_calendar_detail_hint">Markeer iets om de details hier te zien</string>
     <string name="iptv_calendar_ok_open_sports">OK  Openen in Sport</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TV-opties</string>
+    <string name="iptv_calendar_ok_live_options">OK  Live-tv-opties</string>
     <string name="iptv_calendar_ok_show_page">OK  Programmapagina</string>
     <string name="iptv_calendar_hold_ok_more">Houd OK ingedrukt  Meer opties</string>
     <string name="iptv_calendar_nothing_on_day">Niets op deze dag</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">\"%1$s\" heeft nog niets opgenomen. Geef het een paar seconden.</string>
     <string name="iptv_rec_new_button">+ Nieuwe opname</string>
     <string name="iptv_rec_empty_title">Nog geen opnames</string>
-    <string name="iptv_rec_empty_hint">Houd in de Live TV-gids OK ingedrukt op een programma en kies Opnemen of Serie opnemen. Gebruik + Nieuwe opname om op tijd of trefwoord te plannen.</string>
+    <string name="iptv_rec_empty_hint">Houd in de Live-tv-gids OK ingedrukt op een programma en kies Opnemen of Serie opnemen. Gebruik + Nieuwe opname om op tijd of trefwoord te plannen.</string>
     <string name="iptv_rec_more_recording_now">En nog %1$d opname nu</string>
     <string name="iptv_rec_tab_recorded">Opgenomen</string>
     <string name="iptv_rec_tab_scheduled">Gepland</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Herhaling stoppen</string>
     <string name="iptv_rec_start_early">Opname eerder starten</string>
     <string name="iptv_rec_keep_after">Opname langer door laten lopen</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: start zo lang vóór elke aflevering. Al geplande afleveringen veranderen mee. Standaard volgt Instellingen › Live TV › Opnames.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: loopt zo lang door na elke aflevering, voor programma\'s die vaak uitlopen. Al geplande afleveringen veranderen mee. Standaard volgt Instellingen › Live TV › Opnames.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: begint zo lang voor elke aflevering. Al ingestelde afleveringen veranderen ook. Standaard volgt Instellingen › Live-tv + › Opnamen en downloads."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: loopt na elke aflevering zo lang door, voor programma\'s die vaak uitlopen. Al ingestelde afleveringen veranderen ook. Standaard volgt Instellingen › Live-tv + › Opnamen en downloads."</string>
     <string name="iptv_rec_keep_detail">%1$s: oudere afleveringen worden verwijderd naarmate er nieuwe worden opgenomen.</string>
     <string name="iptv_rec_keep_the_last">Bewaar de laatste %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Bewaar alle afleveringen</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Vandaag · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Morgen · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Scores %1$s geleden bijgewerkt</string>
-    <string name="iptv_sports_no_playlist_notice">Nog geen afspeellijst. Ga naar Instellingen › Live TV › Afspeellijsten &amp; gidsen en voeg een Xtream-login of M3U-link toe.</string>
+    <string name="iptv_sports_no_playlist_notice">"Nog geen afspeellijst. Ga naar Instellingen › Live-tv + › Zenders en afspeellijsten en voeg een Xtream-login of M3U-link toe."</string>
     <string name="iptv_sports_looking_for_channel">Zoeken naar een zender voor %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s kan dit niet vanaf het begin opnieuw afspelen</string>
     <string name="iptv_sports_found_channel">%1$s gevonden voor %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijken  ·  ◀ ▶ door een rij</string>
     <string name="iptv_sports_hint_window">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijk in het venster</string>
     <string name="iptv_sports_hint">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijken</string>
-    <string name="iptv_sports_no_playlist_list">Nog geen afspeellijst: voeg er een toe in Instellingen › Live TV › Afspeellijsten &amp; gidsen om wedstrijden vanaf hier te kijken. Scores en tijden worden nog wel getoond.</string>
+    <string name="iptv_sports_no_playlist_list">"Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten om hier wedstrijden te kijken. Standen en tijden blijven zichtbaar."</string>
     <string name="iptv_sports_live_now">NU LIVE</string>
     <string name="iptv_sports_coming_up">BINNENKORT</string>
     <string name="iptv_sports_schedule">PROGRAMMA</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Nog geen scores</string>
     <string name="iptv_sports_watching_on">KIJKEN OP</string>
     <string name="iptv_sports_also_on">Ook op %1$s</string>
-    <string name="iptv_sports_home">Startscherm</string>
-    <string name="iptv_sports_away">Onderweg</string>
+    <string name="iptv_sports_home">Thuis</string>
+    <string name="iptv_sports_away">Uit</string>
     <string name="iptv_sports_getting_todays_games">Wedstrijden van vandaag ophalen…</string>
     <string name="iptv_sports_not_following_teams">Je volgt nog geen teams.</string>
     <string name="iptv_sports_nothing_from_teams">Niets van je teams op deze dag.</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Alleen %1$s-zenders</string>
     <string name="iptv_sports_more_other_regions">+ %1$d uit andere regio\'s</string>
     <string name="iptv_sports_looking_through_channels">Je zenders doorzoeken…</string>
-    <string name="iptv_sports_no_playlist_add_one">Nog geen afspeellijst. Voeg er een toe in Instellingen › Live TV › Afspeellijsten &amp; gidsen.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Nog geen afspeellijst. Voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten."</string>
     <string name="iptv_sports_channels_checked_from">Je zenders worden voor deze wedstrijd gecontroleerd vanaf %1$s. Om nu te zoeken, open Zender corrigeren en kies Zenders zoeken.</string>
     <string name="iptv_sports_not_found_yet">"Nog niet gevonden in je zenders. Er wordt elke minuut opnieuw gecontroleerd zolang deze pagina open is. "</string>
     <string name="iptv_sports_not_in_guides">"Niet in de gidsen van je zenders op dit moment. Gidsen worden gedurende de dag bijgewerkt, dus kijk dichter bij de start nog eens. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Controles worden uitgevoerd op wedstrijdpagina\'s en op gegroepeerde zenders in de tv-gids.</string>
     <string name="iptv_sports_settings_subtitle">Scores en programma\'s, en welke van je zenders elke wedstrijd tonen</string>
     <string name="iptv_sports_turned_off">Sport staat uit</string>
-    <string name="iptv_sports_turned_off_hint">De Sportpagina, wedstrijdherinneringen en scores op de infobalk staan uit. Je schakelt ze aan en uit in Instellingen → Menu &amp; functies.</string>
+    <string name="iptv_sports_turned_off_hint">"De Sport-pagina, wedstrijdherinneringen en standen op de infobalk staan uit. Aan- en uitzetten doe je in Instellingen › Live-tv + › Start en menu."</string>
     <string name="iptv_sports_your_teams">Je teams</string>
     <string name="iptv_sports_teams_leagues_follow">Teams en competities die ik volg</string>
     <string name="iptv_sports_follow_none">Nog niets. Volg teams en competities om ze te zien op Mijn Sport.</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Scorevertraging</string>
     <string name="iptv_sports_score_delay_hint">IPTV loopt achter op de livewedstrijd. Scores, wedstrijdklokken, uitslagen en scoremeldingen wachten zo lang, zodat ze niet verschijnen voordat je het ziet</string>
     <string name="iptv_sports_score_info_bar">Score op de infobalk</string>
-    <string name="iptv_sports_score_info_bar_hint">Toont de livescore op de infobalk van Live TV terwijl je een wedstrijd kijkt</string>
+    <string name="iptv_sports_score_info_bar_hint">Toont de livescore op de infobalk van Live-tv terwijl je een wedstrijd kijkt</string>
     <string name="iptv_sports_game_card_panel">Wedstrijdkaart op het infopaneel</string>
     <string name="iptv_sports_game_card_panel_hint">Toont de kaart van de wedstrijd rechtsboven als je tijdens het kijken op OK drukt. Uit: alleen de kleine score op de infobalk</string>
     <string name="iptv_sports_pinned_scoreboards">Vastgepinde scoreborden</string>
@@ -523,7 +523,7 @@
     <string name="iptv_sports_only_my_channels">Alleen wedstrijden op mijn zenders</string>
     <string name="iptv_sports_only_my_channels_hint">Laat wedstrijden weg die geen van je zenders toont. Wedstrijden van teams die je volgt, worden altijd getoond</string>
     <string name="iptv_sports_include_hidden_groups">Verborgen groepen meenemen</string>
-    <string name="iptv_sports_include_hidden_groups_hint">Zenders in groepen die je in Live TV hebt verborgen, tellen ook mee voor wedstrijden. Verborgen zenders en afspeellijsten blijven erbuiten</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Zenders in groepen die je in Live-tv hebt verborgen, tellen ook mee voor wedstrijden. Verborgen zenders en afspeellijsten blijven erbuiten</string>
     <string name="iptv_sports_best_channel_first">Beste zender eerst</string>
     <string name="iptv_sports_best_channel_first_hint">Sorteert op resolutie en dan op FPS. Met controles aan komen werkende feeds eerst.</string>
     <string name="iptv_sports_reminders">Herinneringen</string>
@@ -533,8 +533,10 @@
     <string name="iptv_sports_how_early_hint">Wanneer de herinnering verschijnt</string>
     <string name="iptv_sports_auto_switch_game">Automatisch overschakelen naar de wedstrijd</string>
     <string name="iptv_sports_auto_switch_game_hint">Als een herinnering afgaat, schakelt Nuvio een minuut voor de start over naar de wedstrijd (met 10 seconden om te annuleren). Alleen als Nuvio open is. De eigen keuze van elke wedstrijd op zijn pagina gaat voor</string>
-    <string name="iptv_sports_scoring_alerts">Scoremeldingen voor mijn teams</string>
-    <string name="iptv_sports_scoring_alerts_hint">Een kleine kaart in de hoek als een van je teams scoort, en de eindscore als de wedstrijd afgelopen is, waar je ook bent in de app</string>
+    <string name="iptv_sports_scoring_alerts">Scoremeldingen</string>
+    <string name="iptv_sports_scoring_alerts_hint">Een kleine kaart in de hoek als een van je teams scoort, en de eindscore als de wedstrijd afgelopen is, waar je ook bent in de app.</string>
+    <string name="iptv_sports_league_alerts">Meldingen voor competities die ik volg</string>
+    <string name="iptv_sports_league_alerts_hint">Scoremeldingen voor elke wedstrijd in de competities die je volgt, niet alleen voor je teams. Bij competities in sporten met veel punten, zoals basketbal, alleen de eindscore.</string>
     <string name="iptv_sports_find_channels_again">Zenders opnieuw zoeken</string>
     <string name="iptv_sports_find_channels_again_hint">Doorzoekt nu je zenders en gids voor de wedstrijden van vandaag</string>
     <string name="iptv_sports_updating">Sport bijwerken…</string>
@@ -560,7 +562,7 @@
     <string name="iptv_sports_leagues_on_page">Competities op de Sportpagina</string>
     <string name="iptv_sports_leagues_on_page_hint">OK zet er een aan of uit. Competities waarin je een team volgt, worden altijd getoond.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK vinkt een groep aan. De zenders ervan komen bovenaan de lijst van elke wedstrijd, boven zenders van elders. Zenders die je met Zender corrigeren hebt gekozen, blijven eerst komen.</string>
-    <string name="iptv_sports_no_groups_yet">Nog geen zendergroepen. Voeg eerst een afspeellijst toe in Live TV.</string>
+    <string name="iptv_sports_no_groups_yet">Nog geen zendergroepen. Voeg eerst een afspeellijst toe in Live-tv.</string>
     <string name="iptv_sports_channel_links_dialog">Je zenderkoppelingen</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK verwijdert een koppeling. De wedstrijden ervan gaan zelf weer hun zender zoeken.</string>
     <string name="iptv_sports_no_links_yet">Nog geen koppelingen. Houd op een wedstrijd OK ingedrukt → Zender corrigeren, kies de juiste zender en kies daarna een netwerk of een team om hem te blijven gebruiken.</string>
@@ -670,7 +672,7 @@
     <string name="iptv_sports_switching_in">OVERSCHAKELEN OVER %1$d</string>
     <string name="iptv_sports_switch_now">Nu overschakelen</string>
     <string name="iptv_sports_full_time">EINDSTAND</string>
-    <string name="iptv_sports_picker_subtitle">Teams: hun wedstrijden, herinneringen en scoremeldingen. Competities: hun programma op Mijn Sport.</string>
+    <string name="iptv_sports_picker_subtitle">Teams: hun wedstrijden, herinneringen en scoremeldingen. Competities: hun programma op Mijn Sport. Ook competities die je volgt krijgen scoremeldingen.</string>
     <string name="iptv_sports_search_teams_leagues">Teams en competities zoeken</string>
     <string name="iptv_sports_arrange">↕  Indelen</string>
     <string name="iptv_sports_done">✓  Gereed</string>
@@ -774,7 +776,7 @@
     <string name="iptv_sports_stat_behind">ACHTER</string>
     <string name="iptv_sports_stat_record">STAND</string>
     <string name="iptv_sports_stat_streak">REEKS</string>
-    <string name="iptv_sports_stat_home">HOME</string>
+    <string name="iptv_sports_stat_home">THUIS</string>
     <string name="iptv_sports_stat_away">UIT</string>
     <string name="iptv_sports_player_age">Leeftijd %1$s</string>
     <string name="iptv_sports_player_height">Lengte %1$s</string>
@@ -838,7 +840,7 @@
     <string name="iptv_rec_name_save_failed">De opnamenaam kon niet worden opgeslagen</string>
     <string name="iptv_sports_pick_game_see_here">Kies een wedstrijd om hem hier te zien</string>
     <string name="iptv_sports_hold_ok_watch_here">Houd OK ingedrukt op een wedstrijd om hem hier te kijken terwijl je bladert.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Nog geen afspeellijst: voeg er een toe in Instellingen › Live TV › Afspeellijsten &amp; gidsen om hier wedstrijden te kijken</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten om hier wedstrijden te kijken"</string>
     <string name="iptv_sports_finished_ok_results">"Afgelopen  ·  OK: uitslagen, hoogtepunten en herhalingen"</string>
     <string name="iptv_sports_not_found_ok_page">"Nog niet gevonden op je zenders  ·  OK: wedstrijdpagina"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Op %1$s  ·  Houd OK ingedrukt om het hier te kijken"</string>
@@ -868,7 +870,7 @@
     <string name="iptv_multiview_loading_games_hint">Wedstrijden van vandaag ophalen en hun zenders zoeken. De eerste keer kan even duren.</string>
     <string name="iptv_multiview_no_live_games">Geen livewedstrijden beschikbaar</string>
     <string name="iptv_multiview_no_live_games_hint">Je sportwedstrijden verschijnen hier als ze live zijn of bijna beginnen.</string>
-    <string name="iptv_multiview_no_channels">Geen beschikbare zenders. Voeg een afspeellijst toe in de Live TV-instellingen.</string>
+    <string name="iptv_multiview_no_channels">Geen beschikbare zenders. Voeg een afspeellijst toe in de Live-tv-instellingen.</string>
     <string name="iptv_multiview_no_matching_channels">Geen passende zenders.</string>
     <string name="iptv_multiview_folded">Ingeklapt</string>
     <string name="iptv_multiview_playing_here">Speelt hier af</string>
@@ -896,7 +898,7 @@
     <string name="iptv_fix_match_no_results">Niets gevonden. Probeer een kortere naam, wijzig Alles / Series / Films, wis het jaar of plak de IMDb-ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Terug naar Automatisch</string>
     <string name="iptv_fix_match_current">Actueel</string>
-    <string name="iptv_fix_match_show">Tonen</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Paneel toevoegen</string>
     <string name="iptv_sports_remove_pane">Paneel verwijderen</string>
@@ -922,7 +924,7 @@
     <string name="iptv_sports_status_live">Live</string>
     <string name="iptv_sports_status_starting_soon">Begint bijna</string>
     <string name="iptv_sports_status_ended">Afgelopen</string>
-    <string name="iptv_sports_status_final">Finale</string>
+    <string name="iptv_sports_status_final">Afgelopen</string>
     <string name="iptv_sports_status_unavailable">Niet beschikbaar</string>
     <string name="iptv_sports_badge_soon">BINNENKORT</string>
     <string name="iptv_sports_no_matched_channel">Geen passende zender</string>
@@ -981,7 +983,7 @@
     <string name="iptv_sports_has_possession">%1$s heeft balbezit</string>
     <string name="iptv_sports_batting">%1$s aan slag</string>
     <string name="iptv_sports_live_badge">● LIVE</string>
-    <string name="iptv_sports_final_badge">FINALE</string>
+    <string name="iptv_sports_final_badge">AFGELOPEN</string>
     <string name="iptv_sports_premium_live_event">★ PREMIUM LIVE-EVENEMENT</string>
     <string name="iptv_sports_weekly_show">WEKELIJKSE SHOW</string>
     <string name="iptv_sports_mentions_word">Vermeldt %1$s</string>
@@ -1089,17 +1091,17 @@
     <string name="iptv_calendar_recording_new_episodes">Nieuwe afleveringen opnemen</string>
     <string name="iptv_calendar_record_on">Opnemen op %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Neemt op als het in je gids staat</string>
-    <string name="iptv_calendar_live_tv_options">Live TV-opties</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · VOLGENDE AFLEVERING</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · DEZE AFLEVERING</string>
+    <string name="iptv_calendar_live_tv_options">Live-tv-opties</string>
+    <string name="iptv_calendar_live_tv_next_episode">LIVE-TV · VOLGENDE AFLEVERING</string>
+    <string name="iptv_calendar_live_tv_this_episode">LIVE-TV · DEZE AFLEVERING</string>
     <string name="iptv_calendar_record_on_when">Opnemen op %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TV-opties (opnemen, herinneren, zender…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Live-tv-opties (opnemen, herinneren, zender…)</string>
     <string name="iptv_calendar_series_premiere">Seriepremière</string>
     <string name="iptv_calendar_season_premieres">Seizoen %1$s gaat in première</string>
     <string name="iptv_calendar_next_episode_finale">Volgende aflevering (finale)</string>
     <string name="iptv_calendar_next_episode">Volgende aflevering</string>
-    <string name="iptv_rec_channel_description">Getoond tijdens het opnemen van Live TV</string>
-    <string name="iptv_rec_notification_recording">Live TV opnemen</string>
+    <string name="iptv_rec_channel_description">Getoond tijdens het opnemen van Live-tv</string>
+    <string name="iptv_rec_notification_recording">Live-tv opnemen</string>
     <string name="iptv_rec_show_already_on">Dat programma is al geweest</string>
     <string name="iptv_rec_couldnt_start_recording">Opnemen van \"%1$s\" kon niet worden gestart: %2$s</string>
     <string name="iptv_rec_start_failure_storage">opslag niet beschikbaar</string>
@@ -1158,7 +1160,7 @@
     <string name="iptv_sports_today_badge">VANDAAG</string>
     <string name="iptv_sports_tomorrow_badge">MORGEN</string>
     <string name="iptv_sports_hero_live_now">● NU LIVE</string>
-    <string name="iptv_sports_final_on_day">FINALE · %1$s</string>
+    <string name="iptv_sports_final_on_day">AFGELOPEN · %1$s</string>
     <string name="iptv_sports_next_for_team_day">VOLGENDE VOOR %1$s · %2$s</string>
     <string name="iptv_sports_coming_up_day">BINNENKORT · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">Niet-ondersteund formaat</string>
@@ -1181,7 +1183,7 @@
     <string name="iptv_sports_probe_unverified">Niet geverifieerd</string>
     <string name="iptv_sports_probe_protected">Beveiligd</string>
     <string name="iptv_sports_probe_on_hold">In de wacht</string>
-    <string name="iptv_sports_probe_not_checked">Niet aangevinkt</string>
+    <string name="iptv_sports_probe_not_checked">Niet gecontroleerd</string>
     <string name="iptv_sports_probe_size_unknown">Grootte onbekend</string>
     <string name="iptv_sports_probe_age_minutes">%1$d min geleden</string>
     <string name="iptv_sports_probe_age_hours">%1$d u geleden</string>
@@ -1222,8 +1224,8 @@
     <string name="iptv_calendar_movie_aired">Deze film is al uitgezonden</string>
     <string name="iptv_calendar_on_calendar">%1$s staat op je Agenda (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s van je Agenda gehaald</string>
-    <string name="iptv_calendar_score_final">Finale</string>
-    <string name="iptv_calendar_score_final_with">Finale · %1$s</string>
+    <string name="iptv_calendar_score_final">Afgelopen</string>
+    <string name="iptv_calendar_score_final_with">Afgelopen · %1$s</string>
     <string name="iptv_calendar_score_live">Live</string>
     <string name="iptv_calendar_score_live_with">Live · %1$s</string>
     <string name="iptv_calendar_day_of">Dag %1$d van %2$d</string>
@@ -1243,7 +1245,7 @@
     <string name="iptv_multiview_protected_locked">Dit beveiligde kanaal kon niet worden ontgrendeld. Probeer een andere zender.</string>
     <string name="iptv_multiview_cant_reach">Deze stream is niet bereikbaar. Controleer de verbinding of probeer het opnieuw.</string>
     <string name="iptv_multiview_couldnt_play">Deze stream kon niet worden afgespeeld. Probeer het opnieuw of kies een andere zender.</string>
-    <string name="iptv_loading_updating_live_tv">Live TV bijwerken…</string>
+    <string name="iptv_loading_updating_live_tv">Live-tv bijwerken…</string>
     <string name="iptv_sports_sport_american_football">American football</string>
     <string name="iptv_sports_sport_basketball">Basketbal</string>
     <string name="iptv_sports_sport_hockey">Hockey</string>
@@ -1551,7 +1553,7 @@
     <string name="iptv_sports_region_us_short">VS</string>
     <string name="iptv_sports_region_au_short">Australië</string>
     <string name="iptv_stalker_external_unavailable">Stalker-streams spelen momenteel alleen binnen Nuvio af. Extern afspelen is niet beschikbaar.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_brand_tagline">Live-tv  ·  On Demand  ·  Streaming</string>
     <string name="iptv_sports_hint_autoplay">Live wedstrijden: OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Live wedstrijden: OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo  ·  ◀ ▶ door een rij</string>
     <string name="iptv_sports_hub_live_autoplay">OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo</string>
@@ -1562,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Puntenhandicap</string>
+    <string name="iptv_sports_spread_hint">Toont de favoriet en de weddenschapslijn bij wedstrijden, zoals KC -3.5. Tijdens en na een wedstrijd betekent ✓ dat de favoriet de handicap haalt en ✗ dat dat niet zo is. De lijnen komen van ESPN, dat ze niet heeft voor sommige competities en voor wedstrijden die meer dan een paar dagen weg zijn</string>
 </resources>

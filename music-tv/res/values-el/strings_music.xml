@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">Ποιότητα λήψης</string>
     <string name="music_settings_wifi_only">Μόνο Wi-Fi</string>
     <string name="music_settings_sleep_timer">Χρονοδιακόπτης ύπνου</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">Μουσική</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">Προσθέστε τραγούδια από το Τώρα παίζει → Λίστα αναπαραγωγής.</string>
     <string name="music_p2_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Η αναπαραγωγή χωρίς κενά χρησιμοποιεί την προφορτωμένη επόμενη ροή· ένα ξεθώριασμα απαλύνει την ένωση."</string>
     <string name="music_settings_downloads_wait">"Οι λήψεις περιμένουν δίκτυο χωρίς χρέωση δεδομένων."</string>
     <string name="music_account_waiting_approval">"Αναμονή για έγκριση σύνδεσης"</string>
-    <string name="music_settings_detail_keep_playing">"Η μουσική συνεχίζει όσο περιηγείστε σε ταινίες, Live TV και τις βιβλιοθήκες σας. Κάνει παύση όταν ξεκινήσει βίντεο."</string>
+    <string name="music_settings_detail_keep_playing">"Η μουσική συνεχίζει όσο περιηγείστε σε ταινίες, Ζωντανή TV και τις βιβλιοθήκες σας. Κάνει παύση όταν ξεκινήσει βίντεο."</string>
     <string name="music_settings_downloads_mobile">"Οι λήψεις μπορούν να χρησιμοποιούν δεδομένα κινητής."</string>
     <string name="music_settings_detail_lyrics_speed">"Οι στίχοι και η πρόοδος ακολουθούν την ταχύτητα."</string>
     <string name="music_settings_pauses_after">"Παύση αναπαραγωγής μετά τον επιλεγμένο χρόνο."</string>

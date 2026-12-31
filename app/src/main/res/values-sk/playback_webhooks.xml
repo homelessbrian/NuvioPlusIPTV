@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Použite HTTPS alebo miestnu HTTP adresu, napr. http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmy</string>
     <string name="webhook_episodes">TV epizódy</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Zahŕňa názov kanála. Náhľady sprievodcu a Multiview sú vylúčené.</string>
+    <string name="webhook_live">Živá TV</string>
+    <string name="webhook_live_detail">Zahŕňa názov kanála. Náhľady sprievodcu a Viac obrazov sú vylúčené.</string>
     <string name="webhook_chapters">Zmeny kapitol</string>
     <string name="webhook_credits">Začiatok titulkov</string>
     <string name="webhook_credits_detail">Vyžaduje rozpoznanú značku titulkov. Samotný čas prehrávania sa nikdy nepoužíva.</string>

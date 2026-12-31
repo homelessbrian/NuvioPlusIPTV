@@ -110,7 +110,7 @@ internal fun BackupOrderDialog(
         title = when {
             picking != null -> picking.name
             adding -> stringResource(R.string.iptv_backup_order_choose_playlist)
-            else -> stringResource(R.string.iptv_backup_order_title)
+            else -> stringResource(R.string.choice_name_backup_order)
         },
         subtitle = if (adding) null else stringResource(R.string.iptv_backup_order_row_subtitle),
         width = 640.dp

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Use Seekr</string>
+    <string name="iptv_seekr_subtitle">Shows Seekr\'s pictures where there\'s no picture yet, on movies and shows. Sends the title and your position to seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API Key</string>
+    <string name="iptv_seekr_key_desc">Get a free key at app.seekr.tv. It stays on this TV</string>
+    <string name="iptv_seekr_key_set">Saved</string>
+    <string name="iptv_seekr_key_none">Not set</string>
+    <string name="iptv_seekr_key_hint">Type or paste your key</string>
+    <string name="iptv_seekr_phone">Enter From Phone</string>
+    <string name="iptv_seekr_phone_scan">Scan with a phone on the same network, then paste your key</string>
+    <string name="iptv_seekr_key_bad">Seekr couldn\'t confirm this key</string>
+    <string name="iptv_seekr_page_label">Seekr API key</string>
+    <string name="iptv_seekr_page_saved">Saved. You can close this page</string>
+    <string name="iptv_seekr_page_invalid">That doesn\'t look like a key</string>
+</resources>

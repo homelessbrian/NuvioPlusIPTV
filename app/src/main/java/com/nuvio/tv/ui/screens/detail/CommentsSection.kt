@@ -90,9 +90,11 @@ import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.TraktCommentReview
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.components.artwork.artworkControlColor
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
+import com.nuvio.tv.ui.util.tryRequestFocus
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -380,7 +382,7 @@ fun CommentsSection(
                                 }
                             ),
                         colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
+                            containerColor = artworkControlColor(),
                             contentColor = NuvioTheme.colors.TextPrimary
                         )
                     ) {
@@ -416,7 +418,7 @@ fun CommentsSection(
                         }
                         .focusProperties {
                             onEnter = {
-                                commentsTargetFocusRequester?.requestFocus()
+                                commentsTargetFocusRequester?.tryRequestFocus()
                             }
                         }
                         .focusGroup(),
@@ -514,7 +516,7 @@ private fun CommentModeButton(
                 this.selected = selected
             },
         colors = ButtonDefaults.colors(
-            containerColor = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundCard,
+            containerColor = if (selected) NuvioTheme.colors.Secondary else artworkControlColor(),
             contentColor = if (selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary
         )
     ) {

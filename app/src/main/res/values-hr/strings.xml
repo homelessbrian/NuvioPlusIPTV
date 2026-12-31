@@ -1605,7 +1605,7 @@
     <string name="trakt_description">Sinkroniziraj popis za gledanje, napredak gledanja, Nastavi gledati, scrobblove i osobne popise s Traktom.</string>
     <string name="trakt_connected_as">Povezano kao %1$s</string>
     <string name="trakt_account_login">Prijava računom</string>
-    <string name="trakt_awaiting_instruction">Idi na trakt.tv/activate i unesi ovaj kôd:</string>
+    <string name="trakt_awaiting_instruction">Idi na auth.trakt.tv/activate i unesi ovaj kôd:</string>
     <string name="trakt_waiting_approval">Čeka se odobrenje…</string>
     <string name="qr_login_approved">Prijava odobrena. Dovršavanje prijave…</string>
     <string name="qr_login_pending">Čeka se odobrenje na mobitelu…</string>
@@ -2656,7 +2656,7 @@
     <string name="trakt_error_public_request_failed">Trakt zahtjev nije uspio</string>
     <string name="trakt_error_list_not_found_or_private">Trakt popis nije pronađen ili nije javan</string>
     <string name="trakt_error_rate_limit_reached">Dosegnuto je Trakt ograničenje zahtjeva</string>
-    <string name="trakt_status_enter_activation_code">Unesi kôd na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Unesi kôd na auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sinkronizacija...</string>
     <string name="trakt_status_sync_completed">Sinkronizacija dovršena</string>
     <string name="trakt_status_disconnected">Veza s Traktom prekinuta</string>
@@ -3240,7 +3240,6 @@
 
     <!-- Oznake uloga suradnika -->
     <string name="contributor_role_translator">Prevoditelj</string>
-    <string name="contributor_role_maintainer">Održavatelj</string>
 
     <!-- Mrežne / API pogreške -->
     <string name="network_error_empty_response_body">Prazno tijelo odgovora</string>
@@ -3598,4 +3597,5 @@
         <item quantity="few">%d isječka</item>
         <item quantity="other">%d isječaka</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Upravljaj dodacima, redoslijedom kataloga i kolekcijama</string>
 </resources>

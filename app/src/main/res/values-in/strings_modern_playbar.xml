@@ -8,7 +8,7 @@
     <string name="mpb_pin">Sematkan skor</string>
     <string name="mpb_remind">Ingatkan saya</string>
     <string name="mpb_backups">Cadangan</string>
-    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_multiview">Multitampilan</string>
     <string name="mpb_more">Lainnya</string>
     <string name="mpb_down_for_quick_channels">Bawah untuk Saluran Cepat</string>
     <string name="mpb_behind_live" formatted="true">%1$s di belakang siaran langsung</string>

@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.server
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.nuvio.tv.R
 import org.json.JSONObject
@@ -14,8 +15,8 @@ internal object LiveRowsWebPage {
     /** The Add a row button, shown above Home's rows once the TV says rows can be set up. */
     fun addButtonHtml(context: Context): String =
         """<div class="add-section" id="liveAddRow" style="display:none">
-        <button class="btn" onclick="openAddRow()" style="width:100%">${context.getString(R.string.home_rows_add_button)}</button>
-        <div class="catalog-meta" style="margin-top:0.4rem;text-align:center">${context.getString(R.string.home_rows_add_button_hint)}</div>
+        <button class="btn" onclick="openAddRow()" style="width:100%">${context.inAppLanguage().getString(R.string.home_rows_add_button)}</button>
+        <div class="catalog-meta" style="margin-top:0.4rem;text-align:center">${context.inAppLanguage().getString(R.string.home_rows_add_button_hint)}</div>
       </div>"""
 
     /** The sheet both Add a row and Edit use. */
@@ -23,7 +24,7 @@ internal object LiveRowsWebPage {
   <div class="import-overlay" id="liveSheet" onclick="if (event.target === this) closeLiveSheet()">
     <div class="import-modal live-modal">
       <div class="live-head">
-        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="${context.getString(R.string.home_rows_web_back).replace("&", "&amp;").replace("\"", "&quot;")}">
+        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="${context.inAppLanguage().getString(R.string.home_rows_web_back).replace("&", "&amp;").replace("\"", "&quot;")}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div style="flex:1;min-width:0">
@@ -119,6 +120,7 @@ internal object LiveRowsWebPage {
             put("descChannels", s(R.string.home_rows_desc_channels))
             put("descSports", s(R.string.home_rows_desc_sports))
             put("descVod", s(R.string.home_rows_desc_vod))
+            put("limitAll", s(R.string.home_rows_limit_all))
             put("hiddenEmpty", s(R.string.home_rows_hidden_empty))
             put("favoritesTitle", s(R.string.home_rows_favorites_title))
             put("recentTitle", s(R.string.home_rows_recent_title))
@@ -248,15 +250,20 @@ function liveCatalogName(c) {
   return escapeHtml(r ? liveShownName(r) : c.catalogName) + '<span class="badge-live">' + escapeHtml(liveTypeName(c.type)) + '</span>';
 }
 
+// A row without a limit (0) shows everything.
+function liveRowSize(text, what, limit) {
+  return limit ? liveFill(text, what, limit) : what + ' · ' + liveI18n.limitAll;
+}
+
 function liveCatalogMeta(c) {
   var r = liveRowOfCatalog(c);
   if (!r) return '';
   var line;
   if (r.kind === 'downloads') line = liveI18n.downloadsHint;
   else if (r.kind === 'recordings') line = liveI18n.recordingsHint;
-  else if (r.kind === 'sports') line = liveFill(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
-  else if (r.kind === 'ondemand') line = liveFill(liveI18n.descVod, liveI18n.typeVod, r.limit);
-  else line = liveFill(liveI18n.descChannels, liveI18n.typeLive, r.limit);
+  else if (r.kind === 'sports') line = liveRowSize(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
+  else if (r.kind === 'ondemand') line = liveRowSize(liveI18n.descVod, liveI18n.typeVod, r.limit);
+  else line = liveRowSize(liveI18n.descChannels, liveI18n.typeLive, r.limit);
   var html = escapeHtml(line);
   if (r.hiddenEmpty && !c.isDisabled) html += '<br>' + escapeHtml(liveI18n.hiddenEmpty);
   return html;
@@ -350,9 +357,9 @@ function openLivePick(what) {
     var series = liveChoices.vodGroups.filter(function(c) { return c.series; });
     if (!movies.length && !series.length) h = '<div class="empty-state" style="display:block">' + escapeHtml(liveI18n.vodNone) + '</div>';
     if (movies.length) h += liveHeading(liveI18n.movies);
-    movies.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', liveCount(liveI18n.titlesCount, c.count), false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
+    movies.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', c.count ? liveCount(liveI18n.titlesCount, c.count) : '', false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
     if (series.length) h += liveHeading(liveI18n.series);
-    series.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', liveCount(liveI18n.titlesCount, c.count), false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
+    series.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', c.count ? liveCount(liveI18n.titlesCount, c.count) : '', false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
   } else if (what === 'recent') {
     title = liveI18n.vodRecent;
     h = liveChoiceHtml('&#127916;', liveI18n.vodRecentMovies, '', '', false, "addLiveRow('ondemand','recent:movie')") +

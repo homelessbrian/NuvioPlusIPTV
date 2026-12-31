@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Tato obrazovka umí přepínat obnovovací frekvenci (%1$s Hz), takže filmy hrají svou vlastní frekvencí bez trhání."</string>
     <string name="tv_setup_afr_already">"Již zapnuto. Tato obrazovka umí přepínat obnovovací frekvenci (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Tato obrazovka nabízí jen %1$s Hz, takže přepínání nic nedělá, ale může obraz zatemnit."</string>
-    <string name="tv_setup_live_afr_title">"Přizpůsobení snímkové frekvence (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Přizpůsobení snímkové frekvence (Živá TV)"</string>
     <string name="tv_setup_live_afr_on_reason">"Tato obrazovka umí přepínat obnovovací frekvenci, takže kanály 50 Hz i 60 Hz hrají plynule."</string>
     <string name="tv_setup_res_title">"Přizpůsobení rozlišení"</string>
     <string name="tv_setup_res_choice">"Rozhoduje, zda nižší rozlišení zvětšuje TV, nebo tento box. Co vypadá lépe, záleží na vaší TV, takže je to na vás."</string>

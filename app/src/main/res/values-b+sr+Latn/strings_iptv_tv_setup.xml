@@ -17,7 +17,7 @@
     <string name="tv_setup_no">ne</string>
     <string name="tv_setup_on">Uključeno</string>
     <string name="tv_setup_off">Isključeno</string>
-    <string name="tv_setup_auto">Auto</string>
+    <string name="tv_setup_auto">Automatski</string>
     <string name="tv_setup_leave">Ostavite kako jeste</string>
     <string name="tv_setup_your_call">Vaš izbor</string>
     <string name="tv_setup_check_yourself">Proverite sami</string>
@@ -37,12 +37,12 @@
     <string name="tv_setup_afr_on_reason">Ovaj ekran može da menja brzinu osvežavanja (%1$s Hz), pa filmovi sviraju svojom brzinom bez trzanja.</string>
     <string name="tv_setup_afr_already">Već je uključeno. Ovaj ekran može da menja brzinu osvežavanja (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Ovaj ekran nudi samo %1$s Hz, pa prebacivanje ne radi ništa, ali može da zatamni sliku.</string>
-    <string name="tv_setup_live_afr_title">Usklađivanje brzine frejmova (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Usklađivanje brzine frejmova (TV uživo)</string>
     <string name="tv_setup_live_afr_on_reason">Ovaj ekran može da menja brzinu osvežavanja, pa kanali od 50 Hz i 60 Hz sviraju glatko.</string>
     <string name="tv_setup_res_title">Uklađivanje rezolucije</string>
     <string name="tv_setup_res_choice">Odlučuje da li TV ili ovaj uređaj povećava niže rezolucije. Šta izgleda bolje zavisi od Vašeg TV, pa je na Vama.</string>
     <string name="tv_setup_res_inert">Ovaj ekran ima jednu rezoluciju, pa ovo ne radi ništa.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision profil 7</string>
     <string name="tv_setup_dv7_dv_screen">Ovaj ekran prikazuje Dolby Vision: Auto pretvara Profile 7 tako da svira kao Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Ovaj ekran prikazuje HDR, ali ne i Dolby Vision: Auto pušta Profile 7 kao HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Ovaj ekran nema HDR: Auto pušta Profile 7 kao običan HDR10 da ga uređaj pretvori.</string>

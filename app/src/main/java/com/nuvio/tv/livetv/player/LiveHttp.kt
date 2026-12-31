@@ -66,7 +66,17 @@ object LiveHttp {
     /** The text at [url], and where it was really served from (for links relative to it). */
     fun fetch(url: String, headers: Map<String, String>, policy: StalkerMediaPolicy? = null): Pair<String, String> {
         val c = open(url, headers, policy = policy)
-        return try { c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) } to c.url.toString() }
+        return try { c.inputStream.use { readPlaylistText(it) } to c.url.toString() }
         finally { c.disconnect() }
     }
+
+    /**
+     * A playlist's text, given up at once when the answer isn't a playlist or is far too big. A link
+     * that looks like HLS can send a plain, never-ending stream: reading that whole filled the
+     * memory until the app closed, and nothing could stop it.
+     */
+    fun readPlaylistText(input: java.io.InputStream): String =
+        // Buffered: the check of the first bytes reads them one at a time.
+        HlsRepair.readPlaylist(java.io.BufferedInputStream(input))?.toString(Charsets.UTF_8)
+            ?: throw java.io.IOException("The provider did not send a playlist.")
 }

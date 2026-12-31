@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s को फ़ॉलो करना बंद करें</string>
     <string name="mui_pin_league">%1$s पिन करें</string>
     <string name="mui_league_off_hint">मेरे खेल और तालिकाओं से हटाता है</string>
-    <string name="mui_league_on_hint">मेरे खेल और तालिकाओं में दिखाता है</string>
+    <string name="mui_league_on_hint">मेरे खेल और तालिकाओं में दिखाता है। आपकी फ़ॉलो की गई लीग के लिए भी स्कोरिंग अलर्ट आते हैं।</string>
     <string name="mui_league_from_team">%1$s आपकी फ़ॉलो की गई टीम से है</string>
     <string name="mui_unfollow_team_hint">हटाने के लिए टीम को अनफ़ॉलो करें</string>
     <string name="mui_no_league_matches">%1$s के कोई मैच नहीं</string>

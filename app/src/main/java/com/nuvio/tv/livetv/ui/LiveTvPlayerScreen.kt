@@ -191,6 +191,8 @@ fun LiveTvPlayerScreen(
     var backupsAnchor by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     // Which page the ⚙ panel opens on ("" = the main one; "audio", "subs", "sleep", "size", "info").
     var gearStart by remember { mutableStateOf("") }
+    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = androidx.compose.ui.platform.LocalContext.current
     var numberBuffer by remember { mutableStateOf("") }
     var longPressFired by remember { mutableStateOf(false) }
@@ -590,6 +592,20 @@ fun LiveTvPlayerScreen(
         }
     }
 
+    // The "Leave paused TV?" question took the remote: the player needs it back once it's answered.
+    val leavePaused by viewModel.leavePaused.collectAsStateWithLifecycle()
+    var leaveAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(leavePaused != null) {
+        if (leavePaused != null) { leaveAsked = true; swallowOkUp = false; return@LaunchedEffect }
+        if (!leaveAsked) return@LaunchedEffect
+        leaveAsked = false
+        for (wait in longArrayOf(60, 150, 300)) {
+            delay(wait)
+            if (dialog != PlayerDialog.NONE || sportsGamesOpen || channelOverlay != ChannelOverlay.NONE) break
+            runCatching { rootFocus.requestFocus() }
+        }
+    }
+
     fun zap(direction: Int) {
         viewModel.zap(playback.channelKey, direction)?.let { viewModel.preview(it) }
     }
@@ -637,6 +653,7 @@ fun LiveTvPlayerScreen(
     }
     fun playSportsGame(eventId: String, channelKey: String? = null): Boolean {
         val match = sports.resolve(eventId, channelKey) ?: return false
+        if (viewModel.askToLeavePaused(match.channel.key) { playSportsGame(eventId, channelKey) }) return true
         com.nuvio.tv.livetv.sports.SportsLaunch.openedFromSports(eventId)
         com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(eventId, match.channel.key)
         viewModel.preview(match.channel)
@@ -727,6 +744,7 @@ fun LiveTvPlayerScreen(
     // Both backup menus used to tune the player without moving the game's selection.
     // Anchor to the currently tuned station, even when the list stays on its original base.
     fun playBackup(ch: LiveChannel) {
+        if (viewModel.askToLeavePaused(ch.key) { playBackup(ch) }) return
         val launch = com.nuvio.tv.livetv.sports.SportsLaunch
         val currentKey = viewModel.playbackState.value.channelKey
         val eventId = launch.pickedGame(currentKey)
@@ -772,7 +790,13 @@ fun LiveTvPlayerScreen(
         value = watchingTitle?.let { viewModel.posterFor(it, hintProgram, current) }
             // A 24/7 channel with no guide: the show's poster, by the channel's name.
             ?: current?.takeIf { playback.catchupTitle == null }?.let { viewModel.channelPoster(it, hintProgram) }
-            ?: hintProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }?.icon
+            ?: hintProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(current, it) }?.icon
+    }
+    // A game (live or in catch-up): its card stands in the poster's place. A recording already brings its own.
+    val replayed = catchupSession?.takeIf { it.recordingId == null }?.program
+    val posterGame = if (!settings.showPosters || catchupSession?.recordingId != null || (replayed == null && playback.catchupTitle != null)) null
+    else com.nuvio.tv.livetv.home.rememberGameOn(current?.key, replayed ?: nowProgram) { p ->
+        current?.let { viewModel.details(it.key, p) } ?: p
     }
 
     RemoteActionHost(
@@ -938,6 +962,12 @@ fun LiveTvPlayerScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                // ---- the remote's Play/Pause button: wherever the highlight is (the Channel Row and its
+                // list buttons take every other key), once per press however long it's held.
+                if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
+                    if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) viewModel.playback.togglePause()
+                    return@onPreviewKeyEvent true
+                }
                 if (mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_REWIND ||
                     mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD
                 ) {
@@ -959,8 +989,8 @@ fun LiveTvPlayerScreen(
                     showBanner()
                     val i = rowTabs.indexOfFirst { it.id == rowId }.coerceAtLeast(0)
                     when {
-                        e.key == Key.DirectionLeft || e.key == Key.DirectionRight -> {
-                            val j = (i + if (e.key == Key.DirectionRight) 1 else -1).coerceIn(0, rowTabs.lastIndex.coerceAtLeast(0))
+                        e.key.forLayout(rtl) == Key.DirectionLeft || e.key.forLayout(rtl) == Key.DirectionRight -> {
+                            val j = (i + if (e.key.forLayout(rtl) == Key.DirectionRight) 1 else -1).coerceIn(0, rowTabs.lastIndex.coerceAtLeast(0))
                             rowTabs.getOrNull(j)?.let { rowListId = it.id }
                         }
                         e.key == Key.DirectionDown || isOk -> {
@@ -989,8 +1019,8 @@ fun LiveTvPlayerScreen(
                     val hasClear = rowId == PanelRowLists.RECENT
                     val lastTile = if (rowIsGames) rowGames.size else rowChannels.size + if (hasClear) 1 else 0
                     when {
-                        e.key == Key.DirectionLeft -> recentFocus = (rf - 1).coerceAtLeast(0)
-                        e.key == Key.DirectionRight -> recentFocus = (rf + 1).coerceAtMost(lastTile)
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> recentFocus = (rf - 1).coerceAtLeast(0)
+                        e.key.forLayout(rtl) == Key.DirectionRight -> recentFocus = (rf + 1).coerceAtMost(lastTile)
                         // Up: to the list buttons when there's more than one list, else back to the bar.
                         e.key == Key.DirectionUp -> {
                             recentFocus = null
@@ -1039,6 +1069,8 @@ fun LiveTvPlayerScreen(
                                 toast = context.getString(R.string.iptv_guide_recent_cleared)
                             }
                             else -> rowChannels.getOrNull(rf - 1)?.let { ch ->
+                                // The release of this OK mustn't open the bar again.
+                                swallowOkUp = true
                                 closeFull()
                                 // Already watching it: just close the bar.
                                 if (ch.key != playback.channelKey) {
@@ -1070,8 +1102,8 @@ fun LiveTvPlayerScreen(
                     when {
                         // The timeline, grabbed: ◀ / ▶ move through the recording or show (faster
                         // the longer you hold), OK plays/pauses, Down back to the buttons.
-                        onTimeline && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
-                            val forward = e.key == Key.DirectionRight
+                        onTimeline && (e.key.forLayout(rtl) == Key.DirectionLeft || e.key.forLayout(rtl) == Key.DirectionRight) -> {
+                            val forward = e.key.forLayout(rtl) == Key.DirectionRight
                             if (archive) scrub(forward = forward, repeat = e.nativeKeyEvent.repeatCount)
                             else {
                                 val r = e.nativeKeyEvent.repeatCount
@@ -1120,8 +1152,8 @@ fun LiveTvPlayerScreen(
                             }
                             return@onPreviewKeyEvent true
                         }
-                        e.key == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
-                        e.key == Key.DirectionRight -> { controlFocus = buttons[(i + 1).coerceAtMost(buttons.lastIndex)]; return@onPreviewKeyEvent true }
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
+                        e.key.forLayout(rtl) == Key.DirectionRight -> { controlFocus = buttons[(i + 1).coerceAtMost(buttons.lastIndex)]; return@onPreviewKeyEvent true }
                         e.key == Key.DirectionUp -> {
                             // Up from the buttons: grab the timeline (when it can be moved).
                             if (PanelControl.TIMELINE in list) controlFocus = PanelControl.TIMELINE
@@ -1240,7 +1272,7 @@ fun LiveTvPlayerScreen(
                     e.key == Key.DirectionDown || e.key == Key.ChannelDown -> {
                         if (settings.channelSurf && current != null) browseStep(-1, e) else zap(-1); true
                     }
-                    e.key == Key.DirectionLeft -> {
+                    e.key.forLayout(rtl) == Key.DirectionLeft -> {
                         when {
                             archive -> scrub(forward = false, repeat = e.nativeKeyEvent.repeatCount)
                             // Skips back in the buffer (with Rewind Anytime: once the panel is up
@@ -1257,7 +1289,7 @@ fun LiveTvPlayerScreen(
                         }
                         true
                     }
-                    e.key == Key.DirectionRight -> {
+                    e.key.forLayout(rtl) == Key.DirectionRight -> {
                         when {
                             archive -> scrub(forward = true, repeat = e.nativeKeyEvent.repeatCount)
                             shifting && viewModel.playback.shiftCanSeek() && viewModel.playback.shiftIsBehind() -> {
@@ -1306,11 +1338,8 @@ fun LiveTvPlayerScreen(
                     }
                     e.key == Key.Info -> { showBanner(); true }
                     e.key == Key.Menu -> { openGear(); true }
-                    e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause -> {
-                        viewModel.playback.togglePause(); true
-                    }
                     code == AndroidKeyEvent.KEYCODE_LAST_CHANNEL -> {
-                        viewModel.previousChannel()?.let { viewModel.preview(it) }
+                        if (e.nativeKeyEvent.repeatCount == 0) viewModel.previousChannel()?.let { viewModel.preview(it) }
                         true
                     }
                     code in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
@@ -1383,7 +1412,12 @@ fun LiveTvPlayerScreen(
         // and not while the gear panel or another dialog is open over it).
         // Follows "Info Bar Stays For".
         LaunchedEffect(bannerToken, panelFull, pausedNow, dialog, settings.infoBannerSeconds) {
-            if (panelFull && !pausedNow && dialog == PlayerDialog.NONE) { delay(settings.infoBannerSeconds.coerceAtLeast(2) * 1000L); closeFull(); bannerVisible = false }
+            if (panelFull && !pausedNow && dialog == PlayerDialog.NONE) {
+                delay(settings.infoBannerSeconds.coerceAtLeast(2) * 1000L)
+                // A place marked on the seek line but never confirmed with OK goes with the bar.
+                if (controlFocus == PanelControl.TIMELINE) scrubTargetMs = null
+                closeFull(); bannerVisible = false
+            }
         }
         // The always-on corner clock, out of the way while the panel, channel list or a menu is
         // up (the panel shows the time itself).
@@ -1417,8 +1451,11 @@ fun LiveTvPlayerScreen(
             val c = browseChannel?.takeIf { settledBrowseKey == it.key } ?: return@produceState
             value = browseProgram?.title?.let { viewModel.posterFor(it, browseProgram, c) }
                 ?: viewModel.channelPoster(c, browseProgram)
-                ?: browseProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }?.icon
+                ?: browseProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(c, it) }?.icon
         }
+        val browseGame = if (browseSettled && settings.showPosters) com.nuvio.tv.livetv.home.rememberGameOn(browseChannel?.key, browseProgram) { p ->
+            browseChannel?.let { viewModel.details(it.key, p) } ?: p
+        } else null
         if (browseChannel != null && bannerVisible) {
             // What's actually playing, top right.
             current?.let { playingCh ->
@@ -1463,6 +1500,7 @@ fun LiveTvPlayerScreen(
                     ),
                     description = if (browseSettled) browseParts.text else null,
                     poster = browsePoster,
+                    game = browseGame,
                     showPosters = settings.showPosters,
                     timeline = browseProgram?.let { p ->
                         PanelTimeline(
@@ -1670,6 +1708,8 @@ fun LiveTvPlayerScreen(
                     ),
                     description = descParts.text,
                     poster = poster,
+                    game = posterGame,
+                    gameAired = replayed != null,
                     showPosters = settings.showPosters,
                     // Modern bar: the marker shows where OK would jump to.
                     timeline = timeline?.let { t ->
@@ -2080,7 +2120,8 @@ fun LiveTvPlayerScreen(
                 onHide = {
                     viewModel.hideChannel(ch)
                     dialog = PlayerDialog.NONE
-                    zap(1)
+                    // Hiding the channel already asked first.
+                    viewModel.zap(playback.channelKey, 1)?.let { viewModel.preview(it, ask = false) }
                 },
                 onSettings = { dialog = PlayerDialog.NONE; onOpenSettings() },
                 onDismiss = { dialog = PlayerDialog.NONE; scope.launch { delay(60); runCatching { rootFocus.requestFocus() } } }
@@ -2186,7 +2227,8 @@ fun LiveTvPlayerScreen(
                 closeAll()
                 if (ch.key != playback.channelKey) {
                     if (fromBar) closeFull()
-                    viewModel.preview(ch)
+                    // As OK on the same row does: still this station's backup, not a channel change.
+                    playBackup(ch)
                     showBanner()
                 }
             },
@@ -2313,7 +2355,8 @@ private fun BackupChannelsDialog(
     // Channel Order (playlist / add-on, quality or none).
     val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, channels, showResults = true) else emptyMap()
     val copies = channels
-    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
+    val countries = remember(copies) { viewModel.copyCountries(copies) }
+    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames, countries)
     val all = remember(sections) { sections.flatMap { it.channels } }
     val guideList = androidx.compose.foundation.lazy.rememberLazyListState()
     val guideBlock by remember(guideList) { androidx.compose.runtime.derivedStateOf { guideList.firstVisibleItemIndex / 8 } }
@@ -2357,7 +2400,7 @@ private fun BackupChannelsDialog(
                     ) { f ->
                         Column(Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                LiveText(ch.name, size = 12.sp, color = focusedTextColor(f), weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                                LiveText(ch.name, size = 12.sp, color = focusedTextColor(f), weight = FontWeight.Bold, maxLines = 1, keepEnd = true, modifier = Modifier.weight(1f))
                                 backupQuality(ch.name)?.let { q ->
                                     Spacer(Modifier.width(6.dp))
                                     LiveText(q, size = 9.sp, weight = FontWeight.Bold, color = focusedTextColor(f))
@@ -2397,15 +2440,16 @@ private fun BackupChannelsDialog(
 private fun BackupsHeading(text: String, addon: Boolean, count: Int) {
     val dim = NuvioTheme.colors.TextSecondary
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        LiveText(text.uppercase(), size = 10.sp, weight = FontWeight.SemiBold, color = dim, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        if (addon) {
-            Spacer(Modifier.width(5.dp))
-            LiveText(
-                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), size = 8.sp, weight = FontWeight.Bold, color = dim,
-                modifier = Modifier.border(1.dp, dim.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
-            )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            LiveText(text.uppercase(), size = 10.sp, weight = FontWeight.SemiBold, color = dim, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+            if (addon) {
+                Spacer(Modifier.width(5.dp))
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), size = 8.sp, weight = FontWeight.Bold, color = dim,
+                    modifier = Modifier.border(1.dp, dim.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         LiveText("$count", size = 10.sp, color = dim)
     }
 }

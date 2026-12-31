@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Informacje aplikacji poza VPN</string>
+    <string name="iptv_vpn_around_fails">Gdy się nie uda</string>
+    <string name="iptv_vpn_around_off">Wył.</string>
+    <string name="iptv_vpn_around_detail">W trybie całej aplikacji, gdy wyniki, terminarze, grafiki, oceny lub zwiastuny nie wczytują się przez VPN, są pobierane przez zwykłe połączenie. Te strony widzą wtedy Twój adres domowy i to, czego szukasz. Kanały, filmy, listy, przewodniki i dodatki pozostają w VPN.</string>
+</resources>

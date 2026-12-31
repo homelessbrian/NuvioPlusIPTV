@@ -114,7 +114,8 @@ fun truthy(value: String?): Boolean {
 }
 
 val buildingAppBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
-val useDebugReleaseSigning = env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
+val prCi = providers.gradleProperty("prCi").orNull.toBoolean()
+val useDebugReleaseSigning = prCi || env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
 val useLocalFfmpegDecoder = truthy(
     providers.gradleProperty("useLocalFfmpegDecoder").orNull
         ?: env("USE_LOCAL_FFMPEG_DECODER")
@@ -143,8 +144,8 @@ android {
             .get()
         minSdk = 24
         targetSdk = 36
-        versionCode = 1088
-        versionName = "1.2.0-beta.9"
+        versionCode = 1091
+        versionName = "1.2.0"
         // Faster Rewind Anytime start (picture first, rewind history saved alongside): on in every
         // build; -PfastTsRewind=false turns it off.
         buildConfigField("boolean", "FAST_TS_REWIND",
@@ -197,7 +198,6 @@ android {
         buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
         buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "https://nuvio.tv/support")))
         buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")}\"")
-        buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")}\"")
         buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(localProperties.getProperty("PLAYBACK_REPORTS_BASE_URL", "")))
         buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")}\"")
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
@@ -250,7 +250,7 @@ android {
         debug {
             buildConfigField("boolean", "FAST_TS_REWIND",
                 (providers.gradleProperty("fastTsRewind").orNull?.toBoolean() ?: true).toString())
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (prCi) "debug" else "release")
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
             isMinifyEnabled = false
 
@@ -270,7 +270,6 @@ android {
             buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
             buildConfigField("String", "SUPPORT_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORT_URL", "https://nuvio.tv/support")))
             buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${devProperties.getProperty("AVATAR_PUBLIC_BASE_URL", localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", ""))}\"")
-            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${devProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", ""))}\"")
             buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "PLAYBACK_REPORTS_BASE_URL")))
             buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${devProperties.getProperty("PREMIUMIZE_CLIENT_ID", localProperties.getProperty("PREMIUMIZE_CLIENT_ID", ""))}\"")
             buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
@@ -304,7 +303,6 @@ android {
             buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
             buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "https://nuvio.tv/support")))
             buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")}\"")
-            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")}\"")
             buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(localProperties.getProperty("PLAYBACK_REPORTS_BASE_URL", "")))
             buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")}\"")
             buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
@@ -330,7 +328,7 @@ android {
         abi {
             // Live TV fork: test builds are one APK for every device (no per-processor copies),
             // which is all a test needs and builds quicker.
-            isEnable = !buildingAppBundle &&
+            isEnable = !buildingAppBundle && !prCi &&
                 (findProperty("livetvTestBuild") as String?)?.toBoolean() != true
             reset()
             // Live TV fork: TV boxes are all ARM. The x86 copies (for PC emulators) only made
@@ -391,6 +389,13 @@ android {
                 "lib/*/libswscale.so",
                 "lib/*/libswresample.so"
             )
+        }
+    }
+
+    if (prCi) {
+        lint {
+            baseline = file("lint-baseline.xml")
+            ignoreWarnings = true
         }
     }
 
@@ -605,6 +610,7 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:" + libs.versions.ktor.get())
     implementation("io.ktor:ktor-serialization-kotlinx-json:" + libs.versions.ktor.get())
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(project(":opening-sound"))
     implementation(project(":vpn-android"))
     implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
@@ -624,6 +630,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.profileinstaller)
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.palette:palette:1.0.0")
     implementation(composeBom)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -648,6 +655,8 @@ dependencies {
     // Bounded-time matching for native stream profile rules.
     implementation(libs.re2j)
     implementation(libs.okhttp.logging)
+    // Seek thumbnails: Seekr's pictures where this TV has none of its own (lookup only).
+    implementation("tv.seekr:seekr-android:0.6.0")
     // Live TV: recording to a network folder (NAS / shared folder on a computer)
     implementation(libs.smbj)
     constraints {
@@ -782,6 +791,9 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.17")
+    // Remote-control focus tests run on the JVM (ChoiceLineFocusTest).
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     // Robolectric's newer BOM conflicts with the app's strict crypto pin. Keep test
     // providers aligned with the runtime we ship, including bcutil/bcpkix.
     testImplementation(enforcedPlatform("org.bouncycastle:bc-jdk18on-bom:${libs.versions.bouncycastle.get()}"))
@@ -791,6 +803,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("io.mockk:mockk:1.13.12")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.3.2")
+    testRuntimeOnly("org.json:json:20250517")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

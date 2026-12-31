@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Sedang Tren, Populer, atau Rating Tertinggi</string>
+    <string name="home_rows_tidy_lists_hint">Judul milikmu sendiri, dalam urutan TMDB</string>
+    <string name="home_rows_tidy_one_genre">Satu genre</string>
+    <string name="home_rows_tidy_one_director">Satu sutradara</string>
+    <string name="home_rows_tidy_tiles_hint">Satu baris ubin, satu untuk masing-masing</string>
+    <string name="home_rows_tidy_none">Belum ada yang bisa dipilih. Playlist baru perlu beberapa menit untuk disortir.</string>
+</resources>

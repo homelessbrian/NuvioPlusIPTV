@@ -2,7 +2,6 @@ package com.nuvio.tv.core.server
 
 import android.content.Context
 import com.nuvio.tv.R
-import fi.iki.elonen.NanoHTTPD
 import java.nio.charset.StandardCharsets
 
 class CustomPosterConfigServer(
@@ -10,11 +9,12 @@ class CustomPosterConfigServer(
     private val onPatternChanged: (String) -> Unit,
     private val context: Context? = null,
     port: Int = 8092
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
 
-    override fun serve(session: IHTTPSession): Response {
+    override fun page(): Response = serveWebPage()
+
+    override fun answer(session: IHTTPSession): Response {
         return when {
-            session.method == Method.GET && session.uri == "/" -> serveWebPage()
             session.method == Method.GET && session.uri == "/api/pattern" -> serveCurrentPattern()
             session.method == Method.POST && session.uri == "/api/pattern" -> handlePatternUpdate(session)
             session.method == Method.POST && session.uri == "/api/clear" -> handleClear()

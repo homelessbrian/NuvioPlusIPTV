@@ -56,13 +56,12 @@ internal class SportsVideos(
         val short: Boolean = SportsVideos.isShortLink(url)
     )
 
-    private val http: OkHttpClient = ForkHttp.builder()
+    private val http: OkHttpClient = com.nuvio.tv.livetv.data.OutsideVpn.skipVpn(ForkHttp.builder())
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
         // Video lists only (not the videos themselves): outside the app's VPN, like the scores.
-        .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         .build()
 
     private fun get(url: String, headers: Map<String, String> = emptyMap()): String {

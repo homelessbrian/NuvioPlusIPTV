@@ -145,7 +145,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.nuvio.tv.ui.util.recompositionHighlighter
+import com.nuvio.tv.ui.util.PinWhilePresent
 import com.nuvio.tv.ui.util.StableRef
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.asStable
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
@@ -959,7 +961,8 @@ internal fun ModernRowSection(
                     .focusRequester(rowFocusRequester)
                     .focusProperties {
                         onEnter = {
-                            itemFocusRequesters[focusedItemByRow[rowKey] ?: 0]?.requestFocus()
+                            // Moving fast, the remembered card can be in a row that was just removed.
+                            itemFocusRequesters[focusedItemByRow[rowKey] ?: 0]?.tryRequestFocus()
                         }
                     }
                     .focusGroup(),
@@ -984,7 +987,7 @@ internal fun ModernRowSection(
                             is ModernPayload.CollectionFolder -> "modern_collection_folder_card"
                         }
                     }
-                ) { index, item ->
+                ) { index, item -> PinWhilePresent {
                     val requester = itemFocusRequesters.getOrPut(index) { FocusRequester() }
                     val isContinueWatchingRow = row.key == MODERN_CONTINUE_WATCHING_ROW_KEY || row.key == MODERN_UPCOMING_ROW_KEY
                     val onFocused = remember(row.key, index, isContinueWatchingRow) {
@@ -1100,7 +1103,7 @@ internal fun ModernRowSection(
                             )
                         }
                     }
-                }
+                } }
             }
         }
     }
@@ -1595,7 +1598,8 @@ private fun ModernCarouselCard(
                 .recompositionHighlighter()
         ) {
             renderCard()
-            if (item.title.isNotBlank()) {
+            val reservesLabelSpace = item.imageUrl.isPlaceholder()
+            if (item.title.isNotBlank() || reservesLabelSpace) {
                 val resolvedLabelTitleStyle = remember(item.title, labelTitleStyle) {
                     labelTitleStyle.copy(textDirection = item.title.contentTextDirection())
                 }
@@ -1613,7 +1617,7 @@ private fun ModernCarouselCard(
                         end = labelHorizontalPadding
                     )
                 )
-                item.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
+                (item.subtitle?.takeIf { it.isNotBlank() } ?: "".takeIf { reservesLabelSpace })?.let { subtitle ->
                     val resolvedSubtitleStyle = remember(subtitle, labelSmallStyle) {
                         labelSmallStyle.copy(textDirection = subtitle.contentTextDirection())
                     }

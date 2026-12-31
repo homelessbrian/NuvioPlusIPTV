@@ -73,10 +73,11 @@ object LiveHomeHero {
  */
 internal object LiveHeroArt {
     private const val DIR = "live_hero"
-    private const val VERSION = "h2"
+    private const val VERSION = "h3"
     private const val W = 1280
     private const val H = 720
     private val BASE = 0xFF0E131C.toInt()
+    private const val GOLD = 0xFFF2B705.toInt()
     private val BOLD: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
 
     private fun dir(context: Context) = File(context.cacheDir, DIR).apply { mkdirs() }
@@ -99,35 +100,74 @@ internal object LiveHeroArt {
             if (bmp != null) fit(c, bmp, box) else initials(c, name, box, color)
         }
 
-    /** A game: each team's colour fills its half of the right side, split by a slanted line, with its logo big and sharp. */
+    /**
+     * A game, in the design picked in Sports settings: the two teams' colours over the right side as on its card (halves
+     * with a gold line, a fade through the theme's card colour, two bands, or two tiles), each with its logo big and sharp.
+     */
     suspend fun game(
-        context: Context,
-        awayLogo: String?, awayAbbr: String, awayColor: Int?,
-        homeLogo: String?, homeAbbr: String, homeColor: Int?
-    ): String? = drawn(context, listOf("g", awayLogo, awayAbbr, awayColor, homeLogo, homeAbbr, homeColor).joinToString("|")) { c ->
-        val a = awayColor ?: hueColor(awayAbbr)
-        val h = homeColor ?: hueColor(homeAbbr)
+        context: Context, style: com.nuvio.tv.livetv.mui.CardStyle, card: Int,
+        firstLogo: String?, firstAbbr: String, firstColor: Int,
+        secondLogo: String?, secondAbbr: String, secondColor: Int
+    ): String? = drawn(context, listOf("g", style, card, firstLogo, firstAbbr, firstColor, secondLogo, secondAbbr, secondColor).joinToString("|")) { c ->
+        val a = deepen(firstColor)
+        val b = deepen(secondColor)
         c.drawColor(BASE)
         val left = W * FIELD_LEFT
+        val right = W.toFloat()
         val bottom = H * FIELD_BOTTOM
-        val seamTop = W * 0.735f
-        val seamBottom = W * 0.695f
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val first = android.graphics.Path().apply {
-            moveTo(left, 0f); lineTo(seamTop, 0f); lineTo(seamBottom, bottom); lineTo(left, bottom); close()
+        fun plate(r: RectF, color: Int) {
+            p.shader = LinearGradient(r.left, r.top, r.left, r.bottom, color, darker(color), Shader.TileMode.CLAMP)
+            c.drawRoundRect(r, H * 0.03f, H * 0.03f, p)
+            p.shader = null
         }
-        p.color = deepen(a)
-        c.drawPath(first, p)
-        val second = android.graphics.Path().apply {
-            moveTo(seamTop, 0f); lineTo(W.toFloat(), 0f); lineTo(W.toFloat(), bottom); lineTo(seamBottom, bottom); close()
+        when (style) {
+            com.nuvio.tv.livetv.mui.CardStyle.STACKED, com.nuvio.tv.livetv.mui.CardStyle.TILES -> {
+                p.color = card
+                c.drawRect(left, 0f, right, bottom, p)
+                settle(c)
+                val stacked = style == com.nuvio.tv.livetv.mui.CardStyle.STACKED
+                val spots = if (stacked) listOf(RectF(W * 0.52f, H * 0.05f, W * 0.93f, H * 0.225f), RectF(W * 0.52f, H * 0.245f, W * 0.93f, H * 0.42f))
+                else listOf(RectF(W * 0.52f, H * 0.05f, W * 0.72f, H * 0.42f), RectF(W * 0.73f, H * 0.05f, W * 0.93f, H * 0.42f))
+                val size = H * (if (stacked) 0.15f else 0.27f)
+                plate(spots[0], a)
+                plate(spots[1], b)
+                spots.forEachIndexed { i, r ->
+                    val x = if (stacked) r.left + H * 0.13f else r.centerX()
+                    val box = RectF(x - size / 2, r.centerY() - size / 2, x + size / 2, r.centerY() + size / 2)
+                    val abbr = if (i == 0) firstAbbr else secondAbbr
+                    team(c, context, if (i == 0) firstLogo else secondLogo, abbr, if (i == 0) firstColor else secondColor, box)
+                    if (stacked) {
+                        val words = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); typeface = BOLD; textSize = H * 0.08f }
+                        val room = r.right - box.right - H * 0.08f
+                        words.measureText(abbr).let { if (it > room) words.textSize *= room / it }
+                        c.drawText(abbr, box.right + H * 0.04f, r.centerY() - (words.descent() + words.ascent()) / 2, words)
+                    }
+                }
+                return@drawn
+            }
+            com.nuvio.tv.livetv.mui.CardStyle.SPLIT -> {
+                val seamTop = W * 0.735f
+                val seamBottom = W * 0.695f
+                p.color = a
+                c.drawPath(android.graphics.Path().apply { moveTo(left, 0f); lineTo(seamTop, 0f); lineTo(seamBottom, bottom); lineTo(left, bottom); close() }, p)
+                p.color = b
+                c.drawPath(android.graphics.Path().apply { moveTo(seamTop, 0f); lineTo(right, 0f); lineTo(right, bottom); lineTo(seamBottom, bottom); close() }, p)
+                p.color = GOLD
+                p.strokeWidth = W * 0.004f
+                c.drawLine(seamTop, 0f, seamBottom, bottom, p)
+            }
+            else -> {
+                p.shader = LinearGradient(left, 0f, right, 0f, intArrayOf(a, a, card, card, b, b), floatArrayOf(0f, 0.3f, 0.5f, 0.58f, 0.8f, 1f), Shader.TileMode.CLAMP)
+                c.drawRect(left, 0f, right, bottom, p)
+                p.shader = null
+            }
         }
-        p.color = deepen(h)
-        c.drawPath(second, p)
         settle(c)
         val size = H * 0.27f
         val top = H * 0.11f
-        team(c, context, awayLogo, awayAbbr, a, RectF(W * 0.585f - size / 2, top, W * 0.585f + size / 2, top + size))
-        team(c, context, homeLogo, homeAbbr, h, RectF(W * 0.835f - size / 2, top, W * 0.835f + size / 2, top + size))
+        team(c, context, firstLogo, firstAbbr, firstColor, RectF(W * 0.585f - size / 2, top, W * 0.585f + size / 2, top + size))
+        team(c, context, secondLogo, secondAbbr, secondColor, RectF(W * 0.835f - size / 2, top, W * 0.835f + size / 2, top + size))
     }
 
     private fun team(c: Canvas, context: Context, logo: String?, abbr: String, color: Int, box: RectF) {

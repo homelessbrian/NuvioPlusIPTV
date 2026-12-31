@@ -141,6 +141,8 @@ private fun OverlayModeContent(
     val playlistNames by viewModel.playlistNames.collectAsStateWithLifecycle()
     val collapsed by viewModel.collapsedPlaylists.collectAsStateWithLifecycle()
     val use24h = settings.use24HourClock
+    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     val playingRow = remember(playback.channelKey, ui, viewModel.activeProfileId.value) {
         viewModel.backupReturn(playback.channelKey, ui)?.takeIf { it.group == ui.selectedGroupId }?.row
@@ -397,7 +399,7 @@ private fun OverlayModeContent(
     val actionFeeds = remember(modern, actionChannel?.key, ui.stations) {
         val c = actionChannel
         if (!modern || c == null) emptyList()
-        else ui.alternatives(c.key).takeIf { it.size > 1 } ?: runCatching { viewModel.backupsFor(c) }.getOrDefault(emptyList())
+        else runCatching { viewModel.backupsFor(c) }.getOrDefault(emptyList()).takeIf { it.size > 1 } ?: ui.alternatives(c.key)
     }
     val canRestart = remember(modern, actionChannel?.key, actionNow?.startMs) { modern && actionChannel != null && runCatching { viewModel.canWatchFromStart(actionChannel) }.getOrDefault(false) }
     val labelWatch = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_watch_now)
@@ -415,6 +417,7 @@ private fun OverlayModeContent(
         if (onNow != null && !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(onNow.title)) add(labelFind to { onFindInNuvio(onNow, c) })
     }
     if (actionIndex > actions.lastIndex) actionIndex = actions.lastIndex.coerceAtLeast(0)
+    val backHeld = (androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity)?.longPressBackHeld
 
     Box(
         modifier = Modifier
@@ -446,7 +449,7 @@ private fun OverlayModeContent(
                         e.key == Key.DirectionDown -> chIndex = (chIndex + 1).let { if (it > channels.lastIndex) 0 else it }
                         e.key == Key.PageUp || e.key == Key.ChannelUp -> chIndex = (chIndex - 8).coerceAtLeast(0)
                         e.key == Key.PageDown || e.key == Key.ChannelDown -> chIndex = (chIndex + 8).coerceAtMost((channels.size - 1).coerceAtLeast(0))
-                        e.key == Key.DirectionLeft -> {
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> {
                             groupIndex = groups.indexOfFirst { it.id == ui.selectedGroupId }.coerceAtLeast(0)
                             headingAt = null
                             // The group showing is in a folded playlist: unfold it, so it can be seen.
@@ -456,14 +459,19 @@ private fun OverlayModeContent(
                             level = OverlayLevel.GROUPS
                         }
                         // Modern: Right goes to the details card's buttons (Down from there: the schedule).
-                        e.key == Key.DirectionRight -> if (modern && focusedChannel != null) { actionIndex = 0; level = OverlayLevel.ACTIONS }
+                        e.key.forLayout(rtl) == Key.DirectionRight -> if (modern && focusedChannel != null) { actionIndex = 0; level = OverlayLevel.ACTIONS }
                             else focusedChannel?.let { scheduleFromActions = false; openSchedule(it) }
                         isOk -> if (e.nativeKeyEvent.repeatCount == 0) armOk()
-                        e.key == Key.Back -> onClose()
+                        e.key == Key.Back -> {
+                            // The rest of this Back press is swallowed: held a moment too long, its
+                            // repeats reached the player under the list and left full screen as well.
+                            backHeld?.value = true
+                            onClose()
+                        }
                     }
                     OverlayLevel.ACTIONS -> when {
-                        e.key == Key.DirectionLeft -> if (actionIndex > 0) actionIndex-- else level = OverlayLevel.CHANNELS
-                        e.key == Key.DirectionRight -> if (actionIndex < actions.lastIndex) actionIndex++
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> if (actionIndex > 0) actionIndex-- else level = OverlayLevel.CHANNELS
+                        e.key.forLayout(rtl) == Key.DirectionRight -> if (actionIndex < actions.lastIndex) actionIndex++
                         e.key == Key.DirectionDown -> focusedChannel?.let { scheduleFromActions = true; openSchedule(it) }
                         e.key == Key.DirectionUp || e.key == Key.Back -> level = OverlayLevel.CHANNELS
                         isOk -> if (e.nativeKeyEvent.repeatCount == 0) armOk()
@@ -473,24 +481,24 @@ private fun OverlayModeContent(
                         e.key == Key.DirectionDown -> moveGroup(1)
                         // OK on a playlist heading: fold or unfold it (the highlight stays on it).
                         isOk && headingAt != null -> headingAt?.let { viewModel.togglePlaylistCollapsed(it) }
-                        e.key == Key.DirectionRight || isOk || e.key == Key.Back -> { applyPendingGroup(); headingAt = null; level = OverlayLevel.CHANNELS }
+                        e.key.forLayout(rtl) == Key.DirectionRight || isOk || e.key == Key.Back -> { applyPendingGroup(); headingAt = null; level = OverlayLevel.CHANNELS }
                         // Left: straight back to the top of the group list.
-                        e.key == Key.DirectionLeft -> if (e.nativeKeyEvent.repeatCount == 0) moveGroup(-groupRows.size)
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> if (e.nativeKeyEvent.repeatCount == 0) moveGroup(-groupRows.size)
                     }
                     OverlayLevel.SCHEDULE -> when {
                         e.key == Key.DirectionUp -> moveShow(-1)
                         e.key == Key.DirectionDown -> moveShow(1)
                         e.key == Key.PageUp || e.key == Key.ChannelUp -> moveShow(-8)
                         e.key == Key.PageDown || e.key == Key.ChannelDown -> moveShow(8)
-                        e.key == Key.DirectionRight -> if (days.isNotEmpty()) level = OverlayLevel.DATES
-                        e.key == Key.DirectionLeft || e.key == Key.Back -> level = if (modern && scheduleFromActions) OverlayLevel.ACTIONS else OverlayLevel.CHANNELS
+                        e.key.forLayout(rtl) == Key.DirectionRight -> if (days.isNotEmpty()) level = OverlayLevel.DATES
+                        e.key.forLayout(rtl) == Key.DirectionLeft || e.key == Key.Back -> level = if (modern && scheduleFromActions) OverlayLevel.ACTIONS else OverlayLevel.CHANNELS
                         isOk -> if (e.nativeKeyEvent.repeatCount == 0) armOk()
                     }
                     OverlayLevel.DATES -> when {
                         e.key == Key.DirectionUp -> jumpToDate((dateIndex - 1).coerceAtLeast(0))
                         e.key == Key.DirectionDown -> jumpToDate((dateIndex + 1).coerceAtMost(days.lastIndex))
-                        e.key == Key.DirectionLeft || isOk || e.key == Key.Back -> level = OverlayLevel.SCHEDULE
-                        e.key == Key.DirectionRight -> Unit
+                        e.key.forLayout(rtl) == Key.DirectionLeft || isOk || e.key == Key.Back -> level = OverlayLevel.SCHEDULE
+                        e.key.forLayout(rtl) == Key.DirectionRight -> Unit
                     }
                 }
                 true
@@ -923,7 +931,7 @@ private fun ChannelsPanel(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex)
+                            LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), keepEnd = true, marquee = isFocused && i == restingIndex)
                             if (ch.catchup != null) {
                                 Spacer(Modifier.width(4.dp))
                                 Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
@@ -1271,13 +1279,14 @@ private fun ModernChannelsPanel(
     Column(Modifier.overlayPanel(360.dp, PanelDark).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
             val chip = Modifier.clip(RoundedCornerShape(50)).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
-            if (playlistTitle != null) {
-                LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
-                LiveText("  ›  ", color = mui.Dim, size = osp(13f))
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                if (playlistTitle != null) {
+                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.widthIn(max = 130.dp))
+                    LiveText("  ›  ", color = mui.Dim, size = osp(13f))
+                }
+                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.weight(1f, fill = false))
             }
-            LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.weight(1f, fill = false))
-            Spacer(Modifier.weight(1f))
-            LiveText("${channels.size}", color = mui.Dim, size = osp(12f))
+            LiveText("${channels.size}", color = mui.Dim, size = osp(12f), modifier = Modifier.padding(start = 8.dp))
         }
         LazyColumn(state = state, modifier = Modifier.weight(1f).fillMaxWidth()) {
             itemsIndexed(channels, key = { _, c -> c.key }) { i, ch ->
@@ -1302,24 +1311,26 @@ private fun ModernChannelsPanel(
                     }
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LiveText(
-                                (if (showNumbers) "${ch.number}  " else "") + ch.name, color = colors.text, size = osp(15f),
-                                weight = if (playing || isFocused) FontWeight.SemiBold else FontWeight.Normal,
-                                modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex
-                            )
-                            if (ch.key in recordingKeys) {
-                                Spacer(Modifier.width(6.dp))
-                                Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(mui.Live))
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                LiveText(
+                                    (if (showNumbers) "${ch.number}  " else "") + ch.name, color = colors.text, size = osp(15f),
+                                    weight = if (playing || isFocused) FontWeight.SemiBold else FontWeight.Normal,
+                                    modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex, keepEnd = true
+                                )
+                                if (ch.key in recordingKeys) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(mui.Live))
+                                }
+                                if (ch.catchup != null) {
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = mui.Dim, modifier = Modifier.size(odp(13f)))
+                                }
+                                if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
                             }
-                            if (ch.catchup != null) {
-                                Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = mui.Dim, modifier = Modifier.size(odp(13f)))
-                            }
-                            if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
-                            Spacer(Modifier.weight(1f))
                             if (playing) LiveText(
                                 androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mpb_playing).uppercase(),
-                                color = mui.accent, size = osp(10f), weight = FontWeight.Bold
+                                color = mui.accent, size = osp(10f), weight = FontWeight.Bold,
+                                modifier = Modifier.padding(start = 6.dp)
                             )
                         }
                         LiveText(
@@ -1378,7 +1389,8 @@ private fun ModernDetailsCard(
             delay(250); value = viewModel.channelPoster(channel, listed); return@produceState
         }
         if (listed == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(listed.title)) return@produceState
-        value = listed.icon?.takeIf { it.isNotBlank() }
+        // The guide's own image, but never for a game: its card or the channel's logo stands there.
+        value = listed.icon?.takeIf { it.isNotBlank() && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, listed) }
         delay(250) // no lookup for every channel while moving quickly
         runCatching { viewModel.posterFor(listed.title, listed, channel) }.getOrNull()?.let { value = it }
     }
@@ -1410,7 +1422,9 @@ private fun ModernDetailsCard(
                 contentAlignment = Alignment.Center
             ) {
                 val shown = poster
-                if (shown != null) coil3.compose.AsyncImage(
+                val game = if (showPosters) com.nuvio.tv.livetv.home.rememberGameOn(channel.key, listed) { viewModel.details(channel.key, it) } else null
+                if (game != null) com.nuvio.tv.livetv.home.GamePosterCard(game, Modifier.fillMaxSize(), aired = listed != null && listed.stopMs <= now)
+                else if (shown != null) coil3.compose.AsyncImage(
                     model = shown, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 ) else ChannelLogo(channel.logo, backup = channel.logoBackup, size = odp(44f))
@@ -1541,6 +1555,8 @@ private fun BackupFlyoutContent(
     gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?,
     onEditOrder: (() -> Unit)?
 ) {
+    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val modern = ModernLook.on
     val editable = modern && onEditOrder != null
     val programs by viewModel.programs.collectAsStateWithLifecycle()
@@ -1550,7 +1566,8 @@ private fun BackupFlyoutContent(
     val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, copies, showResults = true) else emptyMap()
     // A game's other channels and this channel's copies together, under the headings chosen in
     // Channel Order (playlist / add-on, quality or none); one list to move through.
-    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
+    val countries = remember(copies) { viewModel.copyCountries(copies) }
+    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames, countries)
     val channels = remember(sections) { sections.flatMap { it.channels } }
     val gameKeys = remember(gameChannels) { gameChannels.mapTo(HashSet()) { it.key } }
     val sameKeys = remember(copies, gameChannels, playingKey) { sameChannelKeys(copies, gameChannels, playingKey) }
@@ -1603,6 +1620,7 @@ private fun BackupFlyoutContent(
         delay(900)
         restingIndex = index
     }
+    val backHeld = (androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity)?.longPressBackHeld
     val keys = Modifier
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
@@ -1640,7 +1658,11 @@ private fun BackupFlyoutContent(
                         okHoldJob?.cancel()
                         openMenu()
                     }
-                    e.key == Key.DirectionLeft || e.key == Key.Back -> onClose()
+                    e.key.forLayout(rtl) == Key.DirectionLeft || e.key == Key.Back -> {
+                        // As in the channel list: a Back held a moment too long must not also leave full screen.
+                        if (e.key == Key.Back) backHeld?.value = true
+                        onClose()
+                    }
                 }
                 true
             }
@@ -1716,23 +1738,24 @@ private fun FlyoutSection(text: String, addon: Boolean, count: Int) {
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LiveText(
-            text.uppercase(),
-            color = NuvioTheme.colors.TextSecondary,
-            size = osp(11f),
-            weight = FontWeight.SemiBold,
-            maxLines = 1,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (addon) {
-            Spacer(Modifier.width(6.dp))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             LiveText(
-                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag),
-                color = NuvioTheme.colors.TextSecondary, size = osp(9f), weight = FontWeight.Bold,
-                modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                text.uppercase(),
+                color = NuvioTheme.colors.TextSecondary,
+                size = osp(11f),
+                weight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false)
             )
+            if (addon) {
+                Spacer(Modifier.width(6.dp))
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag),
+                    color = NuvioTheme.colors.TextSecondary, size = osp(9f), weight = FontWeight.Bold,
+                    modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         LiveText("$count", color = NuvioTheme.colors.TextSecondary, size = osp(11f))
     }
 }
@@ -1778,7 +1801,7 @@ private fun FlyoutRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && resting)
+                LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), keepEnd = true, marquee = isFocused && resting)
                 backupQuality(ch.name)?.let { q ->
                     Spacer(Modifier.width(6.dp))
                     LiveText(q, color = dim, size = osp(11f), weight = FontWeight.Bold)

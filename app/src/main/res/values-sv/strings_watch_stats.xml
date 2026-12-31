@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Tittaktivitet på den här TV:n</string>
     <string name="watch_stats_paused">Spårning är av. Tidigare spårad aktivitet finns fortfarande tillgänglig.</string>
     <string name="watch_stats_no_activity">Ingen tittaktivitet registrerad för den här perioden.</string>
-    <string name="watch_stats_live_time">Live TV-tid</string>
+    <string name="watch_stats_live_time">Live-tv-tid</string>
     <string name="watch_stats_on_demand_time">Tid för filmer och serier</string>
     <string name="watch_stats_movie_plays">Filmuppspelningar</string>
     <string name="watch_stats_episode_plays">Avsnittsuppspelningar</string>
@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Ingen aktivitet för genrer registrerad.</string>
     <string name="watch_stats_today">Idag</string>
     <string name="watch_stats_this_week">Den här veckan</string>
-    <string name="watch_stats_all_time">Hela tiden</string>
+    <string name="watch_stats_all_time">All tid</string>
     <string name="watch_stats_minutes">%1$d min</string>
     <string name="watch_stats_under_minute">&lt;1 min</string>
     <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>

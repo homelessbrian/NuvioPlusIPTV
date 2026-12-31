@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Informácie aplikácie mimo VPN</string>
+    <string name="iptv_vpn_around_fails">Keď zlyhajú</string>
+    <string name="iptv_vpn_around_off">Vypnuté</string>
+    <string name="iptv_vpn_around_detail">V režime celej aplikácie sa výsledky, programy, obrázky, hodnotenia a upútavky, ktoré sa cez VPN nenačítajú, načítajú cez bežné pripojenie. Tieto stránky potom vidia vašu domácu adresu a čo sa vyhľadáva. Kanály, filmy, playlisty, programoví sprievodcovia a doplnky ostávajú vo VPN.</string>
+</resources>

@@ -1,0 +1,75 @@
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/visitor/ClientVisitorService.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/visitor/ClientVisitorService.kt
+index 581516f..3d972a8 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/visitor/ClientVisitorService.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/visitor/ClientVisitorService.kt
+@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
+  * YouTube issues a visitor id per client. Reusing one visitor id for every client raises the
+  * bot score, which surfaces as 403s and missing formats. Keep a separate, persisted id for each
+  * client, and reuse the PoToken visitor when that client's token is bound to it.
++ * YouTube's own apps are the exception, see [ownerOf].
+  *
+  * This mirrors the visitor handling in Morphe's patched YouTube client, implemented against our
+  * own request stack instead of patching bytecode.
+@@ -46,6 +47,15 @@ object ClientVisitorService {
+             .build()
+     }
+ 
++    /**
++     * Whose visitor id [client] sends. TV and web clients send their own. The app clients (VISIONOS, iOS, Android) send
++     * the web's: with an id made for the app itself, YouTube answers 403 on its links after about 15 seconds or 10 MB.
++     * Found by Br0ck25 for NuvioTVLauncher (f8233f7).
++     */
++    @JvmStatic
++    fun ownerOf(client: AppClient): AppClient =
++        if (client.isTVClient || client.isWebClient) client else AppClient.WEB_DUMMY
++
+     @JvmStatic
+     fun getVisitorData(client: AppClient): String? {
+         // A PoToken is minted for a specific visitor. Sending a different visitor with it
+@@ -55,8 +65,9 @@ object ClientVisitorService {
+             return it
+         }
+ 
+-        load(client)?.let {
+-            Log.i(TAG, "using cached visitor for ${client.name}")
++        val owner = ownerOf(client)
++        load(owner)?.let {
++            Log.i(TAG, "using cached visitor of ${owner.name} for ${client.name}")
+             return it
+         }
+ 
+@@ -65,26 +76,26 @@ object ClientVisitorService {
+             return AppService.instance().visitorData
+         }
+ 
+-        if ((failedUntil[client.name] ?: 0L) > System.currentTimeMillis()) {
++        if ((failedUntil[owner.name] ?: 0L) > System.currentTimeMillis()) {
+             return AppService.instance().visitorData
+         }
+ 
+-        val fetched = fetch(client)
++        val fetched = fetch(owner)
+         if (fetched == null) {
+-            failedUntil[client.name] = System.currentTimeMillis() + FAILURE_BACKOFF_MS
++            failedUntil[owner.name] = System.currentTimeMillis() + FAILURE_BACKOFF_MS
+             return AppService.instance().visitorData
+         }
+ 
+-        failedUntil.remove(client.name)
+-        save(client, fetched)
+-        Log.i(TAG, "fetched visitor for ${client.name}")
++        failedUntil.remove(owner.name)
++        save(owner, fetched)
++        Log.i(TAG, "fetched visitor of ${owner.name} for ${client.name}")
+         return fetched
+     }
+ 
+-    /** The player response sometimes rotates the visitor id for that client. */
++    /** The player response sometimes rotates the visitor id for that client. One made for an app isn't kept, see [ownerOf]. */
+     @JvmStatic
+     fun updateFromPlayer(client: AppClient, visitorId: String?) {
+-        if (!visitorId.isNullOrBlank()) save(client, visitorId)
++        if (!visitorId.isNullOrBlank() && ownerOf(client) == client) save(client, visitorId)
+     }
+ 
+     private fun load(client: AppClient): String? {

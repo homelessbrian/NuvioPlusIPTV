@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Подкасти</string>
+    <string name="pod_label">Подкаст</string>
+    <string name="pod_min_left">Остават %1$d мин</string>
+    <string name="pod_resume">Биография</string>
+    <string name="pod_played">Изслушано</string>
+    <string name="pod_mark_podcast">Отбележи като подкаст</string>
+    <string name="pod_mark_podcast_sub">Отива в Подкасти и не влиза в разбъркването</string>
+    <string name="pod_mark_music">Отбележи като музика</string>
+    <string name="pod_mark_played">Отбележи като изслушано</string>
+    <string name="pod_mark_unplayed">Отбележи като неизслушано</string>
+    <string name="pod_play_from_start">Възпроизвеждане от началото</string>
+    <string name="pod_mark_all_title">Да се отбележи всичко от %1$s?</string>
+    <string name="pod_mark_all_count">Изтегляния сега: %d, както и новите от това предаване.</string>
+    <string name="pod_mark_all_new">Също и новите от това предаване.</string>
+    <string name="pod_only_this">Само това</string>
+    <string name="pod_whole_show">Цялото предаване</string>
+    <string name="pod_shuffle_all">Разбъркай всички</string>
+    <string name="pod_to_play">%d за слушане</string>
+    <string name="pod_ok_resumes">OK продължава</string>
+    <string name="pod_hint">Задръж OK върху епизод: Възпроизвеждане от началото · Отбележи като изслушано · Отбележи като музика · Премахни изтеглянето</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d епизод</item>
+        <item quantity="other">%d епизода</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d предаване</item>
+        <item quantity="other">%d предавания</item>
+    </plurals>
+</resources>

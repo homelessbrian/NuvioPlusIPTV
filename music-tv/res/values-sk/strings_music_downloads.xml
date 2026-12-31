@@ -11,5 +11,6 @@
         <item quantity="one">%d pieseň</item>
         <item quantity="few">%d piesne</item>
         <item quantity="other">%d piesní</item>
-    </plurals>
+            <item quantity="many">%d piesní</item>
+</plurals>
 </resources>

@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Tempat setiap unduhan disimpan dan kualitasnya</string>
     <string name="dls_where">Tempat penyimpanan</string>
     <string name="dls_movies">Film &amp; TV</string>
-    <string name="dls_movies_hint">On Demand, add-on, dan debrid</string>
+    <string name="dls_movies_hint">Sesuai Permintaan, add-on, dan debrid</string>
     <string name="dls_videos">Video NuTube</string>
     <string name="dls_videos_hint">Sama seperti Film &amp; TV kecuali Anda memilih folder</string>
     <string name="dls_music_hint">Setiap album punya foldernya sendiri: Artis - Album</string>

@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Este vídeo não tem canal para subscrever."</string>
     <string name="nutube_no_channel_hide">"Este vídeo não tem canal para ocultar."</string>
     <string name="nutube_this_channel">"Este canal"</string>
-    <string name="nutube_hidden">"Oculto: %1$s. Volte a mostrá-lo em Definições e depois no NuTube."</string>
+    <string name="nutube_hidden">"Oculto: %1$s. Recupere-o em Definições, TV em direto + e depois Música e NuTube."</string>
     <string name="nutube_comments_newest_off">"Mais recentes primeiro não está disponível para este vídeo."</string>
     <string name="nutube_comments_off">"Os comentários estão desativados neste vídeo."</string>
     <string name="nutube_comment_like_failed">"Não é possível gostar deste comentário daqui."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Alterar a ordem"</string>
     <string name="nutube_set_order_sub">"Escolha um separador e mova-o para cima ou para baixo"</string>
     <string name="nutube_set_drawer_sub">"Conta, reprodução e o que vê"</string>
+    <string name="nutube_playback_stopped">"A reprodução parou (%1$s). Prima OK para tentar novamente ou Voltar para regressar."</string>
 </resources>

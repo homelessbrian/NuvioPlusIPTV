@@ -3,6 +3,9 @@ package com.nuvio.tv.livetv.sports
 import org.json.JSONObject
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * One game in TheSportsDB's TV listings (nuvio-data's sportsdb/tv.json): its name, start, and
  * its channels by country (lowercase country name -> channel names).
@@ -178,7 +181,7 @@ internal object SportsTvListings {
 
     /** "BeIn Sports HD 1 France" -> "BeIn Sports 1": no quality mark, no country on the end. */
     fun cleanChannel(raw: String, countryKey: String): String {
-        var s = raw.replace(HD_WORDS, " ").replace(Regex("\\s+"), " ").trim()
+        var s = raw.replace(HD_WORDS, " ").replace(WHITE_SPACE_RUN, " ").trim()
         val info = BY_NAME[countryKey]
         val suffixes = (if (info != null) listOf(countryKey, info.second.lowercase(Locale.ROOT)) + info.third else listOf(countryKey))
             .distinct().sortedByDescending { it.length }

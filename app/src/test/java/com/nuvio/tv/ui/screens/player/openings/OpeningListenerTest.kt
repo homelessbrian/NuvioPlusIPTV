@@ -1,0 +1,161 @@
+package com.nuvio.tv.ui.screens.player.openings
+
+import com.nuvio.tv.openings.Olaf
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+
+/** With real sound, so only where Olaf is built for the machine the tests run on. */
+class OpeningListenerTest {
+    @Before
+    fun olafIsHere() = assumeTrue(Olaf.isAvailable)
+
+    /** Notes that never repeat, the same for the same seed. */
+    private fun melody(seconds: Int, seed: Long): FloatArray {
+        var state = seed
+        fun next(limit: Int): Int {
+            state = state * 6_364_136_223_846_793_005 + 1_442_695_040_888_963_407
+            return ((state ushr 33) % limit).toInt()
+        }
+        val note = Olaf.SAMPLE_RATE / 8
+        val samples = FloatArray(seconds * Olaf.SAMPLE_RATE)
+        for (start in samples.indices step note) repeat(4) {
+            val frequency = 200 * 2.0.pow(next(48) / 12.0)
+            for (index in start until min(start + note, samples.size)) {
+                val time = (index - start).toDouble() / Olaf.SAMPLE_RATE
+                samples[index] += (0.15 * exp(-6 * time) * sin(2 * PI * frequency * time)).toFloat()
+            }
+        }
+        return samples
+    }
+
+    private fun OpeningListener.play(sound: FloatArray, from: Int = 0, to: Int = Int.MAX_VALUE) {
+        var at = from * Olaf.SAMPLE_RATE
+        val end = min(sound.size.toLong(), to.toLong() * Olaf.SAMPLE_RATE).toInt()
+        while (at < end) {
+            val part = sound.copyOfRange(at, min(at + 1_600, end))
+            hear(part, part.size, at.toDouble() / Olaf.SAMPLE_RATE)
+            at += part.size
+        }
+    }
+
+    private fun listen(episode: Int, others: List<HeardEpisode>, sound: FloatArray, onFound: (HeardOpening, Basis) -> Unit = { _, _ -> }) =
+        OpeningListener(episode, onFound).apply {
+            add(others)
+            play(sound)
+        }
+
+    private fun assertTimes(start: Double, end: Double, opening: HeardOpening?, off: Double = 1.5) {
+        assertEquals(start, opening!!.start, off)
+        assertEquals(end, opening.end, off)
+    }
+
+    @Test
+    fun `three episodes tell their opening`() {
+        val song = melody(40, 7)
+        val second = melody(35, 3) + FloatArray(song.size) { song[it] * 0.6f } + melody(20, 4)
+        val third = melody(10, 5) + song + melody(10, 6)
+        val one = listen(1, emptyList(), melody(20, 1) + song + melody(20, 2)) { _, _ -> fail("nothing to compare with") }
+        assertNull(one.heard().opening)
+        var season = OpeningSoundStore.merged(emptyList(), one.heard(), one.taught)
+
+        val two = listen(2, season, second)
+        assertEquals(Basis.REPEATED, two.basis)
+        assertTimes(35.0, 75.0, two.heard().opening)
+        season = OpeningSoundStore.merged(season, two.heard(), two.taught)
+        assertTimes(20.0, 60.0, season.first().opening)
+        assertEquals("only two so far", List(2) { listOf(1, 2) }, season.map { it.sameIn })
+        assertEquals("one of them again is no third episode", Basis.PAIRED, listen(2, season.filter { it.episode == 1 }, second).basis)
+
+        val three = listen(3, season, third)
+        assertEquals(setOf(1, 2, 3), three.agreeing)
+        assertTrue(three.heard().isCertain)
+        assertTimes(10.0, 50.0, three.heard().opening)
+        assertTrue(OpeningSoundStore.merged(season, three.heard(), emptyMap(), three.agreeing).all { it.isCertain })
+        // Ten seconds of the opening are enough for the button, but they prove nothing yet.
+        val short = OpeningListener(3) { _, _ -> }
+        short.add(season)
+        short.play(third, to = 20)
+        assertTimes(10.0, 50.0, short.heard().opening)
+        assertEquals(listOf(1, 2), short.heard().sameIn)
+    }
+
+    /** The next episode has a middle that is 4 s longer, as real title sequences do. */
+    @Test
+    fun `a longer middle is heard to the end`() {
+        val a = melody(30, 7)
+        val b = melody(32, 9)
+        val known = listen(1, emptyList(), melody(20, 1) + a + melody(4, 2) + b + melody(10, 3)).heard().copy(opening = HeardOpening(20.0, 86.0))
+        val sound = melody(35, 4) + a + melody(8, 5) + b + melody(20, 6)
+        val ends = mutableListOf<Double>()
+        assertTimes(35.0, 105.0, listen(2, listOf(known), sound) { opening, _ -> ends += opening.end }.heard().opening, off = 0.5)
+        assertEquals("the button doesn't wait for it", listOf(101.0, 105.0), ends.map { Math.round(it).toDouble() })
+        // The same when nobody knows it yet.
+        assertTimes(35.0, 105.0, listen(2, listOf(known.copy(opening = null)), sound).heard().opening)
+    }
+
+    /** The sound is ahead of the picture, so an opening is often downloaded after it was heard. */
+    @Test
+    fun `an opening is recognized in what was heard before`() {
+        val song = melody(40, 7)
+        val known = listen(1, emptyList(), melody(20, 1) + song + melody(20, 2)).heard().copy(opening = HeardOpening(20.0, 60.0))
+        val late = listen(2, emptyList(), melody(35, 3) + song + melody(20, 4))
+        assertNull(late.basis)
+        late.add(listOf(known))
+        assertEquals(Basis.KNOWN, late.basis)
+        assertTimes(35.0, 75.0, late.heard().opening, off = 0.5)
+    }
+
+    /** A skip inside what was heard ahead goes on with the same sound. */
+    @Test
+    fun `a step back into what was heard is no gap`() {
+        val song = melody(40, 7)
+        val sound = melody(35, 3) + song + melody(20, 4)
+        val known = listen(1, emptyList(), melody(20, 1) + song + melody(20, 2)).heard()
+        val listener = OpeningListener(2) { _, _ -> }
+        listener.add(listOf(known))
+        listener.play(sound, to = 60)
+        listener.play(sound, from = 50)
+        assertTimes(35.0, 75.0, listener.heard().opening)
+        assertEquals(sound.size.toDouble() / Olaf.SAMPLE_RATE, listener.heard().seconds, 0.01)
+    }
+
+    /** What is sent is the opening alone, and another device knows it by that. */
+    @Test
+    fun `an opening's fingerprint goes to another device`() {
+        val song = melody(40, 7)
+        // Longer than one piece, so the fingerprint is put together again.
+        val heard = listen(1, emptyList(), melody(35, 1) + song + melody(20, 2)).heard().copy(opening = HeardOpening(35.0, 75.0))
+        assertEquals(2, heard.pieces.size)
+        val there = SharedOpenings.song(1, 40.0, OpeningContribution.print(heard)!!)
+        val other = listen(4, listOf(there), melody(12, 8) + song + melody(20, 9))
+        assertEquals(Basis.KNOWN, other.basis)
+        assertTimes(12.0, 52.0, other.heard().opening, off = 0.5)
+        assertNull("not all of it was heard", OpeningContribution.print(heard.copy(pieces = heard.pieces.take(1))))
+    }
+
+    @Test
+    fun `a new season's first episode knows the opening of the last one`() {
+        val song = melody(60, 7)
+        val last = listen(8, emptyList(), melody(20, 1) + song + melody(20, 2)).heard()
+            .copy(opening = HeardOpening(20.0, 80.0), isOfAnotherSeason = true)
+        val bases = mutableListOf<Basis>()
+        val first = listen(1, listOf(last), melody(35, 3) + song + melody(20, 4)) { _, basis -> bases += basis }
+        assertEquals(listOf(Basis.GUESSED, Basis.INHERITED), bases)
+        assertTimes(35.0, 95.0, first.heard().opening, off = 0.5)
+        // This season has a shorter cut of it.
+        val short = listen(1, listOf(last), melody(35, 3) + song.copyOf(40 * Olaf.SAMPLE_RATE) + melody(30, 4))
+        assertEquals(Basis.GUESSED, short.basis)
+        assertTimes(35.0, 75.0, short.heard().opening)
+    }
+}

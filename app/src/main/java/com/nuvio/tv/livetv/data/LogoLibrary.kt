@@ -8,8 +8,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 /** A logo the "Change Logo" panel can offer. */
 data class LogoChoice(
@@ -79,19 +77,17 @@ object LogoLibrary {
     }
 
     private fun download(url: String, accept: String, to: File): Boolean {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 10_000
-        c.readTimeout = 30_000
-        c.setRequestProperty("Accept", accept)
-        c.setRequestProperty("User-Agent", "NuvioPlusIPTV")
-        return try {
-            if (c.responseCode != 200) return false
+        val request = okhttp3.Request.Builder().url(url)
+            .header("Accept", accept)
+            .header("User-Agent", "NuvioPlusIPTV")
+            .build()
+        return InfoHttp.client.newCall(request).execute().use { r ->
+            val body = r.body
+            if (r.code != 200 || body == null) return false
             val tmp = File(to.parentFile, to.name + ".tmp")
-            c.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            body.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
             if (!tmp.renameTo(to)) { tmp.copyTo(to, overwrite = true); tmp.delete() }
             true
-        } finally {
-            c.disconnect()
         }
     }
 
@@ -216,16 +212,7 @@ object TmdbLogos {
         out
     }
 
-    private fun get(url: String): org.json.JSONObject? = runCatching {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 8_000
-        c.readTimeout = 12_000
-        try {
-            if (c.responseCode != 200) null else org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-        } finally {
-            c.disconnect()
-        }
-    }.getOrNull()
+    private fun get(url: String): org.json.JSONObject? = InfoHttp.json(url)
 }
 
 

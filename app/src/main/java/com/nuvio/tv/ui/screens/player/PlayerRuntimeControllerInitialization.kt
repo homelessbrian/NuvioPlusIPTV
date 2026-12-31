@@ -89,6 +89,7 @@ import com.nuvio.tv.data.repository.PlaybackIssueErrorInput
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.stalker.StalkerPlaybackLocator
 import com.nuvio.tv.livetv.multiview.StalkerPlayerEntryPoint
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.livetv.record.RecordingResume
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.async
@@ -644,11 +645,12 @@ internal fun PlayerRuntimeController.initializePlayer(
             currentParallelChunkOverheadMb = parallelOverheadMb
 
             val adaptiveBufferLimit = if (
-                playerSettings.adaptiveVodBufferEnabled &&
+                com.nuvio.tv.core.player.LowMemoryMovieBuffer.followsMemory(playerSettings, context) &&
                 !LivePlaybackUiPolicy.isLiveContentType(contentType) &&
                 !RecordingResume.isRecording(contentType)
             ) {
-                AdaptiveVodBufferLimit(context, scope, nativeAllocator = playerSettings.nuvioPerformanceModeEnabled)
+                AdaptiveVodBufferLimit(context, scope, nativeAllocator = playerSettings.nuvioPerformanceModeEnabled,
+                    minTargetBytes = com.nuvio.tv.core.player.LowMemoryMovieBuffer.floorBytes(playerSettings))
             } else {
                 null
             }
@@ -1013,10 +1015,12 @@ internal fun PlayerRuntimeController.initializePlayer(
                     isExperimentalDv7ToDv81ActiveForCurrentPlayback
             val forceSoftwareVideo = forceSoftwareVideoForStreamUrl == currentStreamUrl
             if (forceSoftwareVideo) Log.i(PlayerRuntimeController.TAG, "VIDEO_DECODER: this stream uses a software decoder after a hardware failure")
+            val hardwareCodecSelector = createDolbyVisionFallbackCodecSelector(convertToDv81Active = convertToDv81Active)
+                .withAmlogicVc1Fallback(Build.DEVICE)
             val codecSelector = if (forceSoftwareVideo) {
-                softwareVideoCodecSelector(createDolbyVisionFallbackCodecSelector(convertToDv81Active = convertToDv81Active))
+                softwareVideoCodecSelector(hardwareCodecSelector)
             } else {
-                createDolbyVisionFallbackCodecSelector(convertToDv81Active = convertToDv81Active)
+                hardwareCodecSelector
             }
             scope.launch(kotlinx.coroutines.Dispatchers.Default) { softwareOnlyDecoderNames }
             // Bluetooth media sink (A2DP / LE Audio): Media3 only advertises PCM. Do not attempt
@@ -1159,6 +1163,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         inspectDolbyVisionRpu = DoviBridge.isInspectionAvailable(),
                         statsGeneration = dvStatsGeneration
                     ).let { if (isStalker) it else autoSyncExtractorsFactory(it, url, headers) } // AutoSync hook
+                        .let { if (OpeningSound.isEnabled(playerSettings)) OpeningSound.wrapExtractors(it) else it }
             configureBdavAutoSync() // AutoSync hook for Blu-ray clips
 
             setLoadingStatus(
@@ -1239,6 +1244,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             } else {
                 buildDefaultPlayer()
             }
+            if (!isStalker) _exoPlayer?.let { OpeningSound.start(this@initializePlayer, it, playerSettings) }
             _loadControl = loadControl
             activePlayerUsesLibass = useLibass
             libassPipelineSwitchInFlight = false
@@ -2010,6 +2016,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                     }
                 })
 
+                maybeScheduleStallWatchdog(isInitialLoad = true)
+
                 addAnalyticsListener(object : AnalyticsListener {
                     override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {
                         playbackAnalyticsDiagnostics.onPlaybackStateChanged(eventTime, state)
@@ -2394,6 +2402,7 @@ internal fun PlayerRuntimeController.resetAddonSubtitleStateForNewStream() {
     stopSidecarAddonSubtitle(clearView = true)
     _uiState.update {
         it.copy(
+            subtitleTracks = emptyList(),
             addonSubtitles = emptyList(),
             selectedAddonSubtitle = null,
             selectedSubtitleTrackIndex = -1,
@@ -2559,7 +2568,7 @@ private class SubtitleOffsetRenderersFactory(
         for (renderer in built) {
             if (renderer::class.java == MediaCodecVideoRenderer::class.java) {
                 val builder = MediaCodecVideoRenderer.Builder(context)
-                    .setCodecAdapterFactory(observeStartupVideoCodecFactory(getCodecAdapterFactory(), startupTrace))
+                    .setCodecAdapterFactory(observeStartupVideoCodecFactory(OmxDvPrimingAdapter.factory(getCodecAdapterFactory()), startupTrace))
                     .setMediaCodecSelector(mediaCodecSelector)
                     .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
                     .setEnableDecoderFallback(enableDecoderFallback)
@@ -2597,11 +2606,15 @@ private class SubtitleOffsetRenderersFactory(
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessors(arrayOf(gainAudioProcessor, nightModeAudioProcessor))
+        // The onn 4K Pro: its DTS playback counter can jump back, which stalls the picture.
+        if (Build.DEVICE == "jarvis2" && !bluetoothForcePcm && !forceOpticalPassthrough) {
+            builder.setAudioTrackProvider(OnnDtsAudioTrackProvider)
+        }
         val baseAudioSink = builder.build()
         // Audio sync hook: tap the base sink so the returned sink stays a PlaybackSpeedAwareAudioSink
         // and buildAudioRenderers keeps installing PlaybackSpeedAwareAudioRenderer.
         val playbackSpeedAwareAudioSink = PlaybackSpeedAwareAudioSink(
-            sink = AudioSyncTaps.wrapAudioSink(baseAudioSink),
+            sink = AudioSyncTaps.wrapAudioSink(OpeningSound.wrapAudioSink(baseAudioSink)),
             initialForcePcm = initialForcePcm,
             forcePcmForBluetooth = bluetoothForcePcm
         )

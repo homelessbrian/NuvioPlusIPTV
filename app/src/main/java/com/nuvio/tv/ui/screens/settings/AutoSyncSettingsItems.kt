@@ -21,6 +21,7 @@ internal fun autoSyncSettingsItems(enabled: Boolean) {
         checked = checked,
         onToggle = { AutoSyncPreferences.setEnabled(context, !checked) },
         enabled = enabled,
+        choice = "shared:nuvio_tv_autosync/automatic_subtitle_sync_enabled"
     )
 
     // Tolerance only matters while AutoSync is on.
@@ -39,6 +40,7 @@ internal fun autoSyncSettingsItems(enabled: Boolean) {
             },
             onValueChange = { AutoSyncPreferences.setSyncToleranceMs(context, it) },
             enabled = enabled,
+            choice = "shared:nuvio_tv_autosync/automatic_subtitle_sync_tolerance_ms"
         )
     }
 }

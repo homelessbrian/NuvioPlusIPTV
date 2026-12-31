@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Prepoznaj uvodne špice po zvuku</string>
+    <string name="playback_recognize_openings_sub">Pronalazi uvodnu špicu po muzici u datoteci koju puštate, poređenjem epizoda sezone međusobno i sa otvorenom bazom nuvio-openings na GitHub-u. Zvuk nikada ne napušta ovaj uređaj.</string>
+    <string name="playback_share_openings">Deli pronađene špice</string>
+    <string name="playback_share_openings_sub">Šalje vremena i otisak špice u tu javnu bazu, uz epizodu i veličinu, trajanje i heširano ime datoteke. Ništa o vama ili vašim dodacima.</string>
+</resources>

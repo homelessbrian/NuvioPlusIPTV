@@ -219,11 +219,30 @@ internal fun playerBackOpensCurrentEpisodeStreams(
     autoPlayEnabled: Boolean
 ): Boolean = episodeChangedInPlace && !autoPlayEnabled
 
+/** Whether the player moved on to another episode since it opened on [initialSeason] / [initialEpisode]. */
+internal fun playerEpisodeChangedInPlace(
+    initialSeason: Int?,
+    initialEpisode: Int?,
+    currentSeason: Int?,
+    currentEpisode: Int?
+): Boolean = (currentSeason != null || currentEpisode != null) &&
+    (currentSeason != initialSeason || currentEpisode != initialEpisode)
+
+/**
+ * Whether Back from a playback error opens the streams of the episode now playing, rather than the
+ * Stream screen below the player, which lists the episode playback started with.
+ */
+internal fun playerErrorBackOpensCurrentEpisodeStreams(
+    currentVideoId: String?,
+    episodeChangedInPlace: Boolean
+): Boolean = episodeChangedInPlace && !currentVideoId.isNullOrBlank()
+
 @Composable
 fun PlayerScreen(
     viewModel: PlayerViewModel = hiltViewModel(),
     onBackPress: (currentVideoId: String?, currentSeason: Int?, currentEpisode: Int?, autoPlayEnabled: Boolean, playbackCompleted: Boolean) -> Unit,
-    onPlaybackErrorBack: () -> Unit = { onBackPress(null, null, null, false, false) },
+    onPlaybackErrorBack: (currentVideoId: String?, currentSeason: Int?, currentEpisode: Int?) -> Unit =
+        { _, _, _ -> onBackPress(null, null, null, false, false) },
     onPlaybackEnded: ((nextVideoId: String?, nextSeason: Int?, nextEpisode: Int?, exitReason: PlayerExitReason?) -> Unit)? = null,
     onPlayRecommendation: (PostPlayRecommendation, manualSelection: Boolean) -> Unit = { _, _ -> },
     onOpenRecommendationDetails: (PostPlayRecommendation) -> Unit = {},
@@ -305,7 +324,7 @@ fun PlayerScreen(
         if (exitDispatched) return@exitPlayerFromError
         exitDispatched = true
         viewModel.stopAndRelease()
-        onPlaybackErrorBack()
+        onPlaybackErrorBack(uiState.currentVideoId, uiState.currentSeason, uiState.currentEpisode)
     }
     val dismissStreamInfoOverlay = {
         viewModel.onEvent(PlayerEvent.OnDismissStreamInfo)
@@ -1227,6 +1246,7 @@ fun PlayerScreen(
 
             Box(modifier = playerSurfaceModifier) {
                 val renderedSubtitleStyle = uiState.effectiveSubtitleStyle
+                val subtitleTextSizePx = subtitleTextSizePx(renderedSubtitleStyle.size)
                 val subtitleTrackKey = remember(
                     uiState.selectedSubtitleTrackIndex,
                     uiState.selectedAddonSubtitle
@@ -1261,7 +1281,8 @@ fun PlayerScreen(
                         isPlaying = uiState.isPlaying,
                         isBuffering = uiState.isBuffering,
                         aspectMode = uiState.aspectMode,
-                        subtitleStyle = uiState.effectiveSubtitleStyle,
+                        subtitleStyle = renderedSubtitleStyle,
+                        subtitleTextSizePx = subtitleTextSizePx,
                         assSubtitleStyle = uiState.effectiveAssSubtitleStyle,
                         subtitleLiftPx = subtitleLiftPx,
                         subtitleTrackKey = subtitleTrackKey,
@@ -1282,7 +1303,8 @@ fun PlayerScreen(
                             libassRenderMode = uiState.libassRenderMode,
                             libassOverlayHidden = postPlayRecommendationState.isVisible,
                             letterboxMaskEnabled = !(transparentLetterbox && playerSurfaceIsFullscreen),
-                            subtitleStyle = uiState.effectiveSubtitleStyle,
+                            subtitleStyle = renderedSubtitleStyle,
+                            subtitleTextSizePx = subtitleTextSizePx,
                             assSubtitleStyle = uiState.effectiveAssSubtitleStyle,
                             subtitleLiftPx = subtitleLiftPx,
                             onBindSubtitleView = viewModel::bindExoSubtitleView,
@@ -1293,13 +1315,10 @@ fun PlayerScreen(
                 }
 
                 if (!postPlayRecommendationState.isVisible) {
-                    val fallbackSubtitleTextSizePx = with(LocalDensity.current) {
-                        (SUBTITLE_BASE_TEXT_SP * renderedSubtitleStyle.size / 100f).sp.toPx()
-                    }
                     StyledSubtitleOverlayHost(
                         viewModel = viewModel,
                         style = renderedSubtitleStyle,
-                        textSizePx = subtitleTextMetrics?.textSizePx ?: fallbackSubtitleTextSizePx,
+                        textSizePx = subtitleTextSizePx,
                         liftPx = subtitleLiftPx,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -2294,6 +2313,7 @@ private fun MpvPlayerSurface(
     isBuffering: Boolean,
     aspectMode: AspectMode,
     subtitleStyle: SubtitleStyleSettings,
+    subtitleTextSizePx: Float,
     assSubtitleStyle: SubtitleStyleSettings,
     subtitleLiftPx: Float,
     subtitleTrackKey: Any?,
@@ -2303,6 +2323,7 @@ private fun MpvPlayerSurface(
     val context = LocalContext.current
     val latestAspectMode by rememberUpdatedState(aspectMode)
     val latestSubtitleStyle by rememberUpdatedState(subtitleStyle)
+    val latestTextSizePx by rememberUpdatedState(subtitleTextSizePx)
     val latestMetricsCallback by rememberUpdatedState(onSubtitleTextMetricsChanged)
     val mpvView = remember(context) {
         NuvioMpvSurfaceView(context).apply {
@@ -2326,7 +2347,7 @@ private fun MpvPlayerSurface(
     DisposableEffect(mpvView) {
         val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             mpvView.applyAspectMode(latestAspectMode)
-            latestMetricsCallback(mpvView.subtitleTextMetrics(latestSubtitleStyle))
+            latestMetricsCallback(mpvView.subtitleTextMetrics(latestSubtitleStyle, latestTextSizePx))
         }
         mpvView.addOnLayoutChangeListener(listener)
         onDispose {
@@ -2355,8 +2376,8 @@ private fun MpvPlayerSurface(
         mpvView.applySubtitleStyle(subtitleStyle, assSubtitleStyle)
     }
 
-    LaunchedEffect(mpvView, subtitleStyle, subtitleTrackKey) {
-        latestMetricsCallback(mpvView.subtitleTextMetrics(subtitleStyle))
+    LaunchedEffect(mpvView, subtitleStyle, subtitleTrackKey, subtitleTextSizePx) {
+        latestMetricsCallback(mpvView.subtitleTextMetrics(subtitleStyle, subtitleTextSizePx))
     }
 }
 
@@ -2374,6 +2395,7 @@ private fun ExoPlayerSurface(
     libassOverlayHidden: Boolean,
     letterboxMaskEnabled: Boolean,
     subtitleStyle: SubtitleStyleSettings,
+    subtitleTextSizePx: Float,
     assSubtitleStyle: SubtitleStyleSettings,
     subtitleLiftPx: Float,
     onBindSubtitleView: (androidx.media3.ui.SubtitleView?) -> Unit = {},
@@ -2386,6 +2408,7 @@ private fun ExoPlayerSurface(
     val latestTunneledSurfaceFill by rememberUpdatedState(tunneledSurfaceFill)
     val latestBindSubtitleView by rememberUpdatedState(onBindSubtitleView)
     val latestSubtitleStyle by rememberUpdatedState(subtitleStyle)
+    val latestTextSizePx by rememberUpdatedState(subtitleTextSizePx)
     val latestAssSubtitleStyle by rememberUpdatedState(assSubtitleStyle)
     val latestSubtitleLiftPx by rememberUpdatedState(subtitleLiftPx)
     val latestMetricsCallback by rememberUpdatedState(onSubtitleTextMetricsChanged)
@@ -2479,6 +2502,7 @@ private fun ExoPlayerSurface(
                         latestSubtitleStyle,
                         latestAssSubtitleStyle,
                         latestSubtitleLiftPx,
+                        latestTextSizePx,
                         force = true
                     )
                 }
@@ -2544,8 +2568,8 @@ private fun ExoPlayerSurface(
         }
     }
 
-    LaunchedEffect(playerView, subtitleStyle, assSubtitleStyle, subtitleLiftPx) {
-        playerView.applySubtitleStyleIfNeeded(subtitleStyle, assSubtitleStyle, subtitleLiftPx)
+    LaunchedEffect(playerView, subtitleStyle, assSubtitleStyle, subtitleLiftPx, subtitleTextSizePx) {
+        playerView.applySubtitleStyleIfNeeded(subtitleStyle, assSubtitleStyle, subtitleLiftPx, subtitleTextSizePx)
     }
 }
 
@@ -2645,7 +2669,8 @@ private data class SubtitleAppliedConfig(
     val style: SubtitleStyleSettings,
     val assSize: Int,
     val isAss: Boolean,
-    val liftPx: Float
+    val liftPx: Float,
+    val textSizePx: Float
 )
 
 private val SUBTITLE_CONTROLS_LIFT = 130.dp
@@ -2829,10 +2854,11 @@ private fun PlayerView.applySubtitleStyleIfNeeded(
     subtitleStyle: SubtitleStyleSettings,
     assSubtitleStyle: SubtitleStyleSettings,
     liftPx: Float,
+    textSizePx: Float,
     force: Boolean = false
 ) {
     val isAss = isAssOrSsaSubtitleSelected()
-    val config = SubtitleAppliedConfig(subtitleStyle, assSubtitleStyle.size, isAss, liftPx)
+    val config = SubtitleAppliedConfig(subtitleStyle, assSubtitleStyle.size, isAss, liftPx, textSizePx)
     if (!force && getTag(R.id.player_view_subtitle_style_tag) == config) {
         return
     }
@@ -2850,8 +2876,7 @@ private fun PlayerView.applySubtitleStyleIfNeeded(
     }
     setTag(R.id.player_view_subtitle_style_tag, config)
     subView.apply {
-        val scaledFontSize = SUBTITLE_BASE_TEXT_SP * (subtitleStyle.size / 100f)
-        setFixedTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, scaledFontSize)
+        setFixedTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textSizePx)
         setApplyEmbeddedFontSizes(false)
 
         val typeface = if (subtitleStyle.bold) {
@@ -2900,11 +2925,7 @@ private fun PlayerView.exoSubtitleTextMetrics(): SubtitleTextMetrics? {
     if (applied.isAss) return null
     val subView = subtitleView ?: return null
     if (subView.width <= 0) return null
-    val textSizePx = android.util.TypedValue.applyDimension(
-        android.util.TypedValue.COMPLEX_UNIT_SP,
-        SUBTITLE_BASE_TEXT_SP * (applied.style.size / 100f),
-        resources.displayMetrics
-    )
+    val textSizePx = applied.textSizePx
     val innerPaddingPx = textSizePx * EXO_SUBTITLE_INNER_PADDING_RATIO
     val location = IntArray(2)
     subView.getLocationInWindow(location)

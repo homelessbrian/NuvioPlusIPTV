@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabelle %1$s</string>
     <string name="msp_your_teams_live_today">Live und heute</string>
     <string name="msp_upcoming">Demnächst</string>
+    <string name="msp_spread">Handicap</string>
+    <string name="msp_spread_opened">Anfängliches Handicap</string>
+    <string name="msp_spread_result">Gegen das Handicap</string>
+    <string name="msp_spread_covering" formatted="true">%1$s wird geschafft</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s wird nicht geschafft</string>
+    <string name="msp_spread_covered" formatted="true">%1$s geschafft</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s nicht geschafft</string>
+    <string name="msp_spread_push" formatted="true">%1$s unentschieden</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s liegt %2$s über dem Handicap</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s lag %2$s über dem Handicap</string>
+    <string name="msp_spread_push_now">Genau auf dem Handicap</string>
+    <string name="msp_spread_push_final">Unentschieden zum Handicap</string>
 </resources>

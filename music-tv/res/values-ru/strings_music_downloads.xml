@@ -12,5 +12,6 @@
         <item quantity="one">%d песня</item>
         <item quantity="few">%d песни</item>
         <item quantity="other">%d песен</item>
-    </plurals>
+            <item quantity="many">%d песен</item>
+</plurals>
 </resources>

@@ -9,6 +9,8 @@
 
 package com.nuvio.tv.youtube
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,40 +21,52 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.FormatColorText
-import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -64,16 +78,22 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +110,6 @@ import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiTheme
 import com.nuvio.tv.livetv.mui.muiOwnsRemote
 import com.nuvio.tv.livetv.mui.muiTakeFocus
-import com.nuvio.tv.livetv.ui.FitButtonsRow
 import com.nuvio.tv.livetv.ui.LIVE_RED
 import com.nuvio.tv.livetv.ui.LiveInterfaceSize
 import com.nuvio.tv.livetv.ui.LiveText
@@ -109,10 +128,16 @@ import java.util.Locale
  */
 
 /** Which pop-up is open over the NuTube player. */
-internal enum class PlayerSheet { NONE, DETAILS, CHAT_STYLE, CAPTIONS, AUDIO, QUALITY, SPEED, DOWNLOAD }
+internal enum class PlayerSheet {
+    NONE, DETAILS, DESCRIPTION, COMMENTS, PLAYLISTS, CHAPTERS, SETTINGS, CHAT_STYLE, CAPTIONS, AUDIO, QUALITY, SPEED, DOWNLOAD
+}
 
 /** The NuTube play bar's buttons, in the order they sit on the bar. */
-internal enum class BarButton { PLAY, BACK, FORWARD, NEXT, CHAT, CHAT_STYLE, CAPTIONS, AUDIO, DOWNLOAD, QUALITY, SPEED, LOOP, DETAILS }
+internal enum class BarButton {
+    CHANNEL, DESCRIPTION, SUBSCRIBE,
+    BACK, PREVIOUS, PLAY, NEXT, FORWARD,
+    GO_LIVE, LIKE, DISLIKE, COMMENTS, CHAT, SAVE, DOWNLOAD, CAPTIONS, SETTINGS,
+}
 
 /** Where the video is, for the seek line. */
 internal class BarTimeline(val position: Long, val duration: Long, val buffered: Long)
@@ -124,7 +149,7 @@ internal const val NUTUBE_FORWARD_MS = 30_000L
 internal const val NUTUBE_BACK_MS = 10_000L
 
 /** The speeds the Speed pop-up offers. */
-internal val NUTUBE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+internal val NUTUBE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 
 internal fun speedText(speed: Float): String =
     if (speed % 1f == 0f) "${speed.toInt()}×" else "${speed.toString().trimEnd('0')}×"
@@ -200,11 +225,20 @@ internal fun audioChoices(player: Player, unnamed: (Int) -> String): List<SheetC
 
 // ------------------------------------------------------------------------------------------------- the bar
 
+/** How much of the suggestions peeks out under the buttons: the tops of their pictures. */
+private val PEEK_HEIGHT = 50.dp
+
+/**
+ * The bar, laid out like YouTube's: the title at the top of the screen; at the bottom the seek line, then who made
+ * the video on the left, playing in the middle, what you can do with it on the right, and the tops of the next
+ * videos peeking out below. Its colours are the Nuvio theme's.
+ */
 @Composable
-internal fun NuTubePlayBar(
+internal fun BoxScope.NuTubePlayBar(
     title: String,
     channel: String?,
     avatar: String?,
+    subscribers: String?,
     meta: String?,
     live: Boolean,
     paused: Boolean,
@@ -219,88 +253,269 @@ internal fun NuTubePlayBar(
     preview: ImageBitmap?,
     qualityChip: String?,
     captionsOn: Boolean,
-    looping: Boolean,
     chatOn: Boolean,
-    speed: Float,
-    qualityText: String,
-    modifier: Modifier = Modifier,
+    liked: Boolean,
+    disliked: Boolean,
+    likeCount: String?,
+    subscribed: Boolean,
+    /** What came of the button just pressed ("Liked", "Sign in first…"); null when there's nothing to say. */
+    message: String?,
     /** This video is saved in Downloads (or on its way there). */
-    downloaded: Boolean = false,
+    downloaded: Boolean,
+    /** A live stream playing this far behind live; null at live, and for videos. */
+    behindLiveMs: Long?,
+    suggestions: List<YtItem>,
+    suggestionsLoading: Boolean,
+    /** The remote is in the suggestions: the row is open, not only peeking. */
+    browsing: Boolean,
+    /** The suggestion the remote is on. */
+    suggestion: Int,
 ) {
     val colors = NuvioTheme.colors
     val fade = ModernPrefs.fullBar != "panel"
     val glass = glassColor(ModernPrefs.barGlass)
     val barShape = RoundedCornerShape(20.dp)
+    val side = if (fade) 40.dp else 18.dp
     LiveInterfaceSize {
-        Column(modifier.fillMaxWidth()) {
-            Column(
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = if (fade) 0.dp else 18.dp)
-                    .then(
-                        if (fade) Modifier.background(Brush.verticalGradient(
-                            0f to glass.copy(alpha = 0f),
-                            0.5f to glass.copy(alpha = (glass.alpha - 0.14f).coerceIn(0f, 1f)),
-                            1f to glass.copy(alpha = (glass.alpha + 0.18f).coerceAtMost(1f))
-                        ))
-                        else Modifier.background(glass, barShape).border(1.dp, Color.White.copy(alpha = 0.10f), barShape)
-                    )
-                    .padding(start = if (fade) 40.dp else 18.dp, end = if (fade) 40.dp else 18.dp, top = if (fade) 30.dp else 14.dp, bottom = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+        Box(Modifier.matchParentSize()) {
+            // ---- the title, who made it and when, at the top
+            Row(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(glass, glass.copy(alpha = 0f))))
+                    .padding(start = 40.dp, end = 40.dp, top = 28.dp, bottom = 44.dp),
+                verticalAlignment = Alignment.Top
             ) {
-                // ---- the channel's picture, the title, who made it, tags
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!avatar.isNullOrBlank()) {
-                        AsyncImage(
-                            model = avatar, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LiveText(title, size = 20.sp, weight = FontWeight.Bold, color = colors.TextPrimary, maxLines = 2, shadow = true, modifier = Modifier.widthIn(max = 640.dp))
+                    val second = listOfNotNull(channel?.takeIf { it.isNotBlank() }, meta?.takeIf { it.isNotBlank() }).joinToString("  ·  ")
+                    if (second.isNotEmpty()) LiveText(second, size = 12.sp, color = colors.TextPrimary, maxLines = 1, shadow = true)
+                }
+                Spacer(Modifier.width(16.dp))
+                if (live) BarTag("● " + stringResource(R.string.mpb_live).uppercase(), LIVE_RED, Color.White)
+                qualityChip?.let { Spacer(Modifier.width(6.dp)); BarChip(it) }
+            }
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                if (message != null) LiveText(
+                    message, size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 2,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 40.dp)
+                        .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(14.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = if (fade) 0.dp else 18.dp)
+                        .then(
+                            if (fade) Modifier.background(Brush.verticalGradient(
+                                0f to glass.copy(alpha = 0f),
+                                0.5f to glass.copy(alpha = (glass.alpha - 0.14f).coerceIn(0f, 1f)),
+                                1f to glass.copy(alpha = (glass.alpha + 0.18f).coerceAtMost(1f))
+                            ))
+                            else Modifier.background(glass, barShape).border(1.dp, Color.White.copy(alpha = 0.10f), barShape)
                         )
-                        Spacer(Modifier.width(12.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        LiveText(title, size = 15.sp, weight = FontWeight.Bold, color = colors.TextPrimary, maxLines = 1)
-                        val second = listOfNotNull(channel?.takeIf { it.isNotBlank() }, meta?.takeIf { it.isNotBlank() }).joinToString("  ·  ")
-                        if (second.isNotEmpty()) LiveText(second, size = 12.sp, color = colors.TextSecondary, maxLines = 1, marquee = true)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    if (live) BarTag("● " + stringResource(R.string.mpb_live).uppercase(), LIVE_RED, Color.White)
-                    qualityChip?.let { Spacer(Modifier.width(6.dp)); BarChip(it) }
-                    if (captionsOn) { Spacer(Modifier.width(6.dp)); BarChip("CC") }
-                    if (paused) { Spacer(Modifier.width(6.dp)); BarChip(stringResource(R.string.mpb_paused).uppercase()) }
-                }
-                // ---- the seek line
-                if (canSeek && time.duration > 0L) {
-                    SeekLine(time, pending, seekFocused, sponsor, chapters, preview)
-                }
-                // ---- the buttons. Too many for the bar: the ones not highlighted show only their icon.
-                FitButtonsRow { compact ->
-                    buttons.forEach { b ->
-                        val f = b == focused && !seekFocused
-                        val io = compact && !f
-                        when (b) {
-                            BarButton.PLAY -> BarPill(
-                                if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                                stringResource(if (paused) R.string.mpb_play else R.string.mpb_pause), f, iconOnly = !f,
-                            )
-                            BarButton.BACK -> BarPill(null, stringResource(R.string.remote_action_seek_back) + " " + NUTUBE_BACK_MS / 1000, f, iconOnly = !f, jump = -1)
-                            BarButton.FORWARD -> BarPill(null, stringResource(R.string.remote_action_seek_forward) + " " + NUTUBE_FORWARD_MS / 1000, f, iconOnly = !f, jump = 1)
-                            BarButton.NEXT -> BarPill(Icons.Default.SkipNext, stringResource(R.string.remote_button_next), f, iconOnly = !f)
-                            BarButton.CHAT -> BarPill(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.nutube_live_chat), f, on = chatOn, iconOnly = io)
-                            BarButton.CHAT_STYLE -> BarPill(Icons.Default.FormatColorText, stringResource(R.string.nutube_chat_appearance), f, iconOnly = io)
-                            BarButton.CAPTIONS -> BarPill(Icons.Default.ClosedCaption, stringResource(R.string.iptv_player_captions), f, on = captionsOn, iconOnly = io)
-                            BarButton.AUDIO -> BarPill(Icons.Default.Audiotrack, stringResource(R.string.mpb_audio), f, iconOnly = io)
-                            BarButton.DOWNLOAD -> BarPill(
-                                if (downloaded) Icons.Default.DownloadDone else Icons.Default.Download,
-                                stringResource(if (downloaded) R.string.nutube_downloaded else R.string.nutube_download), f, on = downloaded, iconOnly = io,
-                            )
-                            BarButton.QUALITY -> BarPill(Icons.Default.HighQuality, qualityText, f, iconOnly = io)
-                            BarButton.SPEED -> BarPill(Icons.Default.Speed, speedText(speed), f, on = speed != 1f, iconOnly = io)
-                            BarButton.LOOP -> BarPill(Icons.Default.Repeat, stringResource(R.string.nutube_loop), f, on = looping, iconOnly = io)
-                            BarButton.DETAILS -> BarPill(Icons.AutoMirrored.Filled.Comment, stringResource(R.string.nutube_details_comments), f, iconOnly = io)
+                        .padding(top = if (fade) 40.dp else 14.dp)
+                ) {
+                    Column(Modifier.padding(horizontal = side), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        if (canSeek && time.duration > 0L) {
+                            SeekLine(time, pending, seekFocused, sponsor, if (live) emptyList() else chapters, preview, live, behindLiveMs)
                         }
+                        BarButtons(
+                            buttons, focused.takeIf { !seekFocused && !browsing }, paused, channel, avatar, subscribers,
+                            captionsOn, chatOn, liked, disliked, likeCount, subscribed, downloaded,
+                        )
                     }
+                    val cards = suggestions.isNotEmpty() || suggestionsLoading || browsing
+                    Spacer(Modifier.height(14.dp))
+                    if (cards) Suggestions(suggestions, suggestionsLoading, browsing, suggestion, side)
+                }
+                if (!fade) Spacer(Modifier.height(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarButtons(
+    buttons: List<BarButton>,
+    focused: BarButton?,
+    paused: Boolean,
+    channel: String?,
+    avatar: String?,
+    subscribers: String?,
+    captionsOn: Boolean,
+    chatOn: Boolean,
+    liked: Boolean,
+    disliked: Boolean,
+    likeCount: String?,
+    subscribed: Boolean,
+    downloaded: Boolean,
+) {
+    @Composable
+    fun plain(b: BarButton, icon: ImageVector, label: String, on: Boolean = false) {
+        if (b in buttons) BarIcon(icon, label, focused == b, on = on, plain = true)
+    }
+    ThreePartRow(
+        left = {
+            if (BarButton.CHANNEL in buttons) ChannelButton(channel, avatar, subscribers, focused == BarButton.CHANNEL)
+            if (BarButton.DESCRIPTION in buttons) BarWord(stringResource(R.string.nutube_description), focused == BarButton.DESCRIPTION)
+            if (BarButton.SUBSCRIBE in buttons) BarWord(
+                stringResource(if (subscribed) R.string.nutube_subscribed else R.string.nutube_subscribe), focused == BarButton.SUBSCRIBE,
+            )
+        },
+        middle = {
+            if (BarButton.BACK in buttons) BarIcon(
+                Icons.Default.Replay, stringResource(R.string.remote_action_seek_back), focused == BarButton.BACK, named = false, jump = -1,
+            )
+            BarIcon(Icons.Default.SkipPrevious, stringResource(R.string.remote_button_previous), focused == BarButton.PREVIOUS, named = false)
+            PlayButton(paused, focused == BarButton.PLAY)
+            BarIcon(Icons.Default.SkipNext, stringResource(R.string.remote_button_next), focused == BarButton.NEXT, named = false)
+            if (BarButton.FORWARD in buttons) BarIcon(
+                Icons.Default.Replay, stringResource(R.string.remote_action_seek_forward), focused == BarButton.FORWARD, named = false, jump = 1,
+            )
+        },
+        right = {
+            if (BarButton.GO_LIVE in buttons) BarWord(stringResource(R.string.mpb_go_live), focused == BarButton.GO_LIVE)
+            BarGroup {
+                val like = stringResource(if (liked) R.string.nutube_liked else R.string.nutube_like).substringBefore('✓').trim()
+                plain(
+                    BarButton.LIKE, if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                    listOfNotNull(like, likeCount?.takeIf { it.isNotBlank() }).joinToString("  ·  "), liked,
+                )
+                plain(
+                    BarButton.DISLIKE, if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                    stringResource(if (disliked) R.string.nutube_disliked else R.string.nutube_dislike).substringBefore('✓').trim(), disliked,
+                )
+                plain(BarButton.COMMENTS, Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.nutube_comments))
+                plain(
+                    BarButton.CHAT, if (chatOn) Icons.AutoMirrored.Filled.Chat else Icons.AutoMirrored.Outlined.Chat,
+                    stringResource(R.string.nutube_live_chat), chatOn,
+                )
+                plain(BarButton.SAVE, Icons.Outlined.BookmarkBorder, stringResource(R.string.nutube_save_to_playlist))
+                plain(
+                    BarButton.DOWNLOAD, if (downloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+                    stringResource(if (downloaded) R.string.nutube_downloaded else R.string.nutube_download), downloaded,
+                )
+            }
+            BarGroup {
+                plain(
+                    BarButton.CAPTIONS, if (captionsOn) Icons.Filled.ClosedCaption else Icons.Outlined.ClosedCaption,
+                    stringResource(R.string.iptv_player_captions), captionsOn,
+                )
+                plain(BarButton.SETTINGS, Icons.Default.Settings, stringResource(R.string.mpb_settings))
+            }
+        },
+    )
+}
+
+/**
+ * The bar's three groups: one at each end and one in the middle of the screen. A long name on a highlighted button
+ * moves the middle group aside; when all three don't fit (large Interface size, long words) they are drawn smaller.
+ */
+@Composable
+private fun ThreePartRow(
+    left: @Composable RowScope.() -> Unit,
+    middle: @Composable RowScope.() -> Unit,
+    right: @Composable RowScope.() -> Unit,
+) {
+    val part: @Composable (@Composable RowScope.() -> Unit) -> Unit = { content ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+    Layout(
+        content = { part(left); part(middle); part(right) },
+        modifier = Modifier.fillMaxWidth()
+    ) { parts, constraints ->
+        val placed = parts.map { it.measure(Constraints()) }
+        val width = constraints.maxWidth
+        val gap = 14.dp.roundToPx()
+        val needed = placed.sumOf { it.width } + gap * 2
+        val k = if (needed > width) width.toFloat() / needed else 1f
+        val sizes = placed.map { (it.width * k).toInt() }
+        val space = (gap * k).toInt()
+        val rightX = width - sizes[2]
+        val middleX = ((width - sizes[1]) / 2)
+            .coerceAtMost(rightX - space - sizes[1])
+            .coerceAtLeast(sizes[0] + space)
+        val height = ((placed.maxOfOrNull { it.height } ?: 0) * k).toInt()
+        layout(width, height) {
+            listOf(0, middleX, rightX).forEachIndexed { i, x ->
+                val item = placed[i]
+                item.placeWithLayer(x, ((height - item.height * k) / 2f).toInt()) {
+                    scaleX = k
+                    scaleY = k
+                    transformOrigin = TransformOrigin(0f, 0f)
                 }
             }
-            if (!fade) Spacer(Modifier.height(18.dp))
+        }
+    }
+}
+
+/**
+ * "Up next and suggestions" under the buttons. Closed, only the tops of the cards show; Down opens the row, then
+ * Left / Right picks a video, OK plays it, Up or Back goes back up.
+ */
+@Composable
+private fun Suggestions(items: List<YtItem>, loading: Boolean, open: Boolean, at: Int, side: Dp) {
+    val colors = NuvioTheme.colors
+    val row = rememberLazyListState()
+    LaunchedEffect(at) { row.animateScrollToItem((at - 1).coerceAtLeast(0)) }
+    Column(
+        Modifier.fillMaxWidth()
+            .animateContentSize(tween(220))
+            .then(if (open) Modifier.padding(bottom = 14.dp) else Modifier.height(PEEK_HEIGHT))
+            .clipToBounds()
+            .wrapContentHeight(align = Alignment.Top, unbounded = true)
+    ) {
+        if (open) LiveText(
+            stringResource(R.string.nutube_more_title), size = 14.sp, weight = FontWeight.Bold, color = colors.TextPrimary,
+            modifier = Modifier.padding(start = side, bottom = 4.dp),
+        )
+        when {
+            items.isNotEmpty() -> LazyRow(
+                state = row, userScrollEnabled = false,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(start = side, end = side, top = 4.dp, bottom = 4.dp),
+            ) {
+                itemsIndexed(items, key = { i, item -> item.videoId + "#" + i }) { i, item -> SuggestionCard(item, open && i == at) }
+            }
+            // The cards' places while YouTube answers, so the bar doesn't jump up when they arrive.
+            loading -> LazyRow(
+                userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(start = side, end = side, top = 4.dp, bottom = 4.dp),
+            ) {
+                items(5) { Box(Modifier.width(188.dp).aspectRatio(16f / 9f).background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(11.dp))) }
+            }
+            else -> LiveText(
+                stringResource(R.string.nutube_no_recommendations), size = 12.sp, color = colors.TextSecondary,
+                modifier = Modifier.padding(horizontal = side),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SuggestionCard(item: YtItem, focused: Boolean) {
+    val colors = NuvioTheme.colors
+    val shape = RoundedCornerShape(11.dp)
+    // Every card as tall as one with a two-line title, so the row keeps its height while you move along it.
+    val words = with(LocalDensity.current) { 48.sp.toDp() } + 6.dp
+    Column(Modifier.width(188.dp)) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                .border(if (focused) 2.dp else 0.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+                .padding(if (focused) 4.dp else 0.dp).clip(shape).background(Color.White.copy(alpha = 0.10f))
+        ) {
+            AsyncImage(model = item.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            val badge = item.badge?.takeIf { it.isNotBlank() }
+            if (badge != null) LiveText(
+                badge, size = 10.sp, weight = FontWeight.SemiBold, color = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp)
+                    .background(if (item.isLive) LIVE_RED else Color.Black.copy(alpha = 0.8f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 5.dp, vertical = 1.dp)
+            )
+        }
+        Column(Modifier.heightIn(min = words).padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            LiveText(item.title, size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 2, lineHeight = 15.sp)
+            item.author?.takeIf { it.isNotBlank() }?.let { LiveText(it, size = 11.sp, color = colors.TextSecondary, maxLines = 1, lineHeight = 14.sp) }
         }
     }
 }
@@ -321,37 +536,116 @@ private fun BarChip(text: String) {
     )
 }
 
+/** The highlighted button is filled with the theme's highlight colour; what's drawn on it stays readable on any theme. */
+@Composable
+private fun onHighlight(): Color =
+    if (NuvioTheme.colors.FocusRing.luminance() > 0.3f) NuvioTheme.colors.TextInverse else NuvioTheme.colors.TextPrimary
+
+/** Buttons that sit together in one rounded shape. */
+@Composable
+private fun BarGroup(content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier.height(32.dp).background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(16.dp)).padding(horizontal = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
+}
+
+/** A button that is a word (Description, Subscribe, Go live). */
+@Composable
+private fun BarWord(label: String, focused: Boolean) {
+    val colors = NuvioTheme.colors
+    Box(
+        Modifier.height(32.dp)
+            .background(if (focused) colors.FocusRing else Color.White.copy(alpha = 0.14f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        LiveText(label, size = 12.sp, weight = FontWeight.SemiBold, color = if (focused) onHighlight() else colors.TextPrimary)
+    }
+}
+
 /**
- * A button on the bar, as on the Live TV play bar: the theme's focus colour and ring where the remote is, the
- * accent on the icon when it is switched on. [jump] draws the back 10 / forward 30 seconds icon.
+ * An icon button. Highlighted it shows its name too, unless it isn't [named]; the theme's accent is on the icon when
+ * it is switched on. [plain]: inside a [BarGroup], so it has no background of its own. [jump] draws the back 10 /
+ * forward 30 seconds icon.
  */
 @Composable
-private fun BarPill(icon: ImageVector?, label: String, focused: Boolean, on: Boolean = false, iconOnly: Boolean = false, jump: Int = 0) {
+private fun BarIcon(
+    icon: ImageVector,
+    label: String,
+    focused: Boolean,
+    on: Boolean = false,
+    plain: Boolean = false,
+    named: Boolean = true,
+    jump: Int = 0,
+) {
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(16.dp)
-    val bg = if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.08f)
-    val fg = colors.TextPrimary
-    val tint = if (on) colors.Secondary else fg
+    val size = if (plain) 28.dp else 32.dp
+    val fg = if (focused) onHighlight() else colors.TextPrimary
+    val tint = if (on && !focused) colors.Secondary else fg
+    val words = focused && named
     Row(
-        Modifier.height(30.dp)
-            .background(bg, shape)
-            .border(if (focused) 2.dp else 0.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
-            .padding(horizontal = if (iconOnly) 7.dp else 11.dp),
+        Modifier.height(size)
+            .then(if (words) Modifier else Modifier.width(size))
+            .background(
+                when { focused -> colors.FocusRing; plain -> Color.Transparent; else -> Color.White.copy(alpha = 0.14f) },
+                RoundedCornerShape(size / 2)
+            )
+            .padding(horizontal = if (words) 11.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
         if (jump != 0) {
-            Box(Modifier.size(17.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
                 Icon(
-                    Icons.Default.Replay, contentDescription = if (iconOnly) label else null, tint = tint,
+                    icon, contentDescription = label, tint = tint,
                     modifier = Modifier.fillMaxSize().graphicsLayer { if (jump > 0) scaleX = -1f }
                 )
-                LiveText(((if (jump > 0) NUTUBE_FORWARD_MS else NUTUBE_BACK_MS) / 1000).toString(), size = 6.sp, weight = FontWeight.Bold, color = tint, modifier = Modifier.offset(y = 1.dp))
+                LiveText(((if (jump > 0) NUTUBE_FORWARD_MS else NUTUBE_BACK_MS) / 1000).toString(), size = 7.sp, weight = FontWeight.Bold, color = tint, modifier = Modifier.offset(y = 1.dp))
             }
-        } else if (icon != null) {
-            Icon(icon, contentDescription = if (iconOnly) label else null, tint = tint, modifier = Modifier.size(15.dp))
+        } else Icon(icon, contentDescription = if (words) null else label, tint = tint, modifier = Modifier.size(17.dp))
+        if (words) LiveText(label, size = 12.sp, weight = FontWeight.Bold, color = fg)
+    }
+}
+
+/** Play / Pause, the big round one in the middle. */
+@Composable
+private fun PlayButton(paused: Boolean, focused: Boolean) {
+    val colors = NuvioTheme.colors
+    Box(
+        Modifier.size(44.dp).background(if (focused) colors.FocusRing else Color.White.copy(alpha = 0.20f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
+            contentDescription = stringResource(if (paused) R.string.mpb_play else R.string.mpb_pause),
+            tint = if (focused) onHighlight() else colors.TextPrimary, modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+/** The channel's picture. Highlighted it also says whose channel it opens, and how many follow it. */
+@Composable
+private fun ChannelButton(name: String?, avatar: String?, subscribers: String?, focused: Boolean) {
+    val colors = NuvioTheme.colors
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.height(32.dp).background(if (focused) colors.FocusRing else Color.White.copy(alpha = 0.14f), shape).padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(colors.BackgroundCard), contentAlignment = Alignment.Center) {
+            LiveText(name.orEmpty().trim().take(1).uppercase(), size = 14.sp, weight = FontWeight.Bold, color = colors.TextPrimary)
+            if (!avatar.isNullOrBlank()) AsyncImage(
+                model = avatar, contentDescription = stringResource(R.string.nutube_open_channel), contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
         }
-        if (!iconOnly) LiveText(label, size = 11.sp, weight = if (focused) FontWeight.Bold else FontWeight.SemiBold, color = fg)
+        val words = listOfNotNull(name?.takeIf { it.isNotBlank() }, subscribers?.takeIf { it.isNotBlank() }).joinToString("  ·  ")
+        if (focused && words.isNotEmpty()) LiveText(
+            words, size = 12.sp, weight = FontWeight.Bold, color = onHighlight(), maxLines = 1,
+            modifier = Modifier.padding(start = 8.dp, end = 10.dp).widthIn(max = 200.dp)
+        )
     }
 }
 
@@ -367,15 +661,36 @@ private fun SeekLine(
     sponsor: List<Pair<Long, Long>>,
     chapters: List<Pair<String, Long>>,
     preview: ImageBitmap?,
+    /** A live stream: the line runs from its start to the live moment, and says so instead of the times. */
+    live: Boolean = false,
+    /** A live stream: how far behind live it plays; null at live. */
+    behindLiveMs: Long? = null,
 ) {
     val colors = NuvioTheme.colors
     val span = t.duration.coerceAtLeast(1L).toFloat()
     fun frac(ms: Long) = (ms / span).coerceIn(0f, 1f)
     val marker = pending ?: t.position
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        LiveText(shortDuration(marker), size = 11.sp, color = if (pending != null) colors.TextPrimary else colors.TextSecondary)
-        Spacer(Modifier.width(10.dp))
-        BoxWithConstraints(Modifier.weight(1f).height(18.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Where it is and the chapter's name on the left, how long it is on the right.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val behind = if (pending != null) (t.duration - pending).takeIf { it >= 1_000L } else behindLiveMs
+            val here = when {
+                !live -> listOfNotNull(shortDuration(marker), chapters.lastOrNull { it.second <= marker }?.first).joinToString("  ·  ")
+                behind != null -> stringResource(R.string.mpb_behind_live, shortDuration(behind))
+                else -> stringResource(R.string.mpb_live)
+            }
+            LiveText(here, size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, modifier = Modifier.weight(1f))
+            if (grabbed) {
+                Spacer(Modifier.width(12.dp))
+                LiveText(stringResource(R.string.mpb_seek_hint), size = 11.sp, color = colors.TextSecondary)
+            }
+            Spacer(Modifier.width(12.dp))
+            LiveText(
+                if (live) stringResource(R.string.mpb_live) else shortDuration(t.duration),
+                size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary,
+            )
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().height(18.dp)) {
             val w = maxWidth
             val thin = if (grabbed) 7.dp else 5.dp
             val line = RoundedCornerShape(4.dp)
@@ -397,7 +712,7 @@ private fun SeekLine(
             }
             // A small gap where each chapter starts.
             chapters.forEach { (_, start) ->
-                if (start > 0L) Box(Modifier.align(Alignment.CenterStart).offset(x = w * frac(start) - 1.dp).width(2.dp).height(thin).background(Color.Black.copy(alpha = 0.7f)))
+                if (start > 0L) Box(Modifier.align(Alignment.CenterStart).offset(x = w * frac(start) - 1.5.dp).width(3.dp).height(thin).background(Color.Black.copy(alpha = 0.7f)))
             }
             val knob: Dp = if (grabbed) 16.dp else 10.dp
             Box(
@@ -430,7 +745,12 @@ private fun SeekLine(
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
-                            LiveText(shortDuration(pending), size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
+                            LiveText(
+                                when {
+                                    !live -> shortDuration(pending)
+                                    t.duration - pending < 1_000L -> stringResource(R.string.mpb_live)
+                                    else -> stringResource(R.string.mpb_behind_live, shortDuration(t.duration - pending))
+                                }, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
                             Spacer(Modifier.weight(1f))
                             LiveText(deltaText, size = 10.sp, weight = FontWeight.Bold, color = colors.FocusRing)
                         }
@@ -442,14 +762,6 @@ private fun SeekLine(
                 }
             }
         }
-        Spacer(Modifier.width(10.dp))
-        if (grabbed) {
-            LiveText(stringResource(R.string.mpb_seek_hint), size = 11.sp, color = colors.TextSecondary)
-        } else {
-            LiveText(shortDuration(t.duration), size = 11.sp, color = colors.TextSecondary)
-            Spacer(Modifier.width(10.dp))
-            LiveText(stringResource(R.string.mpb_up_to_seek), size = 11.sp, color = colors.TextTertiary)
-        }
     }
 }
 
@@ -458,7 +770,12 @@ private fun SeekLine(
  * and a thin line along the bottom of the screen.
  */
 @Composable
-internal fun BoxScope.NuTubeJumpTag(totalMs: Long, time: BarTimeline) {
+internal fun BoxScope.NuTubeJumpTag(
+    totalMs: Long,
+    time: BarTimeline,
+    /** A live stream: how far behind live it plays (0 at live), said instead of the times. */
+    behindLiveMs: Long? = null,
+) {
     val colors = NuvioTheme.colors
     val forward = totalMs >= 0
     val seconds = kotlin.math.abs(totalMs) / 1000
@@ -479,7 +796,12 @@ internal fun BoxScope.NuTubeJumpTag(totalMs: Long, time: BarTimeline) {
                 Column {
                     LiveText(amount, size = 20.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
                     if (time.duration > 0L) {
-                        LiveText(shortDuration(time.position) + " / " + shortDuration(time.duration), size = 11.sp, color = colors.TextSecondary)
+                        LiveText(
+                            when {
+                                behindLiveMs == null -> shortDuration(time.position) + " / " + shortDuration(time.duration)
+                                behindLiveMs <= 0L -> stringResource(R.string.mpb_live)
+                                else -> stringResource(R.string.mpb_behind_live, shortDuration(behindLiveMs))
+                            }, size = 11.sp, color = colors.TextSecondary)
                     }
                 }
             }
@@ -588,6 +910,23 @@ internal fun NuTubeChoiceSheet(title: String, choices: List<SheetChoice>, onClos
             NuTubeSheetRow(c.label, selected = c.selected, requester = if (i == start) first else null) {
                 c.apply()
                 onClose()
+            }
+        }
+    }
+}
+
+/** One line of the player's Settings pop-up. */
+internal class PlayerSetting(val label: String, val value: String? = null, val onClick: () -> Unit)
+
+/** The gear on the bar: everything about the video that isn't a button of its own. [start] takes the highlight first. */
+@Composable
+internal fun NuTubeSettingsSheet(rows: List<PlayerSetting>, start: Int, onPicked: (Int) -> Unit, onClose: () -> Unit) {
+    val at = start.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
+    NuTubeSheet(stringResource(R.string.mpb_settings), onClose) { first ->
+        rows.forEachIndexed { i, row ->
+            NuTubeSheetRow(row.label, value = row.value, requester = if (i == at) first else null) {
+                onPicked(i)
+                row.onClick()
             }
         }
     }

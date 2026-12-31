@@ -594,12 +594,12 @@ class StalkerClient(
     private suspend fun profile(endpoint: String, token: String?, epoch: Long, second: Boolean,
                                 handshake: JsonObject, rememberEndpoint: (String) -> Unit): JsonObject {
         val metrics = buildJsonObject {
-            put("mac", config.mac.replace('-', ':').uppercase()); put("model", "MAG250"); put("type", "STB")
+            put("mac", config.mac.replace('-', ':').uppercase()); put("model", config.boxType); put("type", "STB")
             if (config.serialNumber.isNotBlank()) put("sn", config.serialNumber)
             if (config.deviceId.isNotBlank()) put("uid", config.deviceId)
             handshake.text("random")?.let { put("random", it) }
         }
-        val params = linkedMapOf("type" to "stb", "action" to "get_profile", "stb_type" to "MAG250", "hd" to "1",
+        val params = linkedMapOf("type" to "stb", "action" to "get_profile", "stb_type" to config.boxType, "hd" to "1",
             "auth_second_step" to if (second) "1" else "0", "metrics" to metrics.toString())
         params.putAll(deviceParameters())
         handshake.text("not_valid")?.let { params["not_valid_token"] = it }
@@ -676,8 +676,8 @@ class StalkerClient(
 
     private fun requestHeaders(token: String?, endpoint: String): Map<String, String> = buildMap {
             put("Accept", "application/json")
-            put("User-Agent", "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 250 Safari/533.3")
-            put("X-User-Agent", "Model: MAG250; Link: Ethernet")
+            put("User-Agent", StalkerBoxTypes.userAgent(config.boxType))
+            put("X-User-Agent", "Model: ${config.boxType}; Link: Ethernet")
             put("Referer", StalkerWire.installationBase(endpoint) + "c/")
             put("Origin", StalkerWire.origin(endpoint))
             put("Cookie", "mac=${config.mac.replace('-', ':').uppercase().encodeURLParameter()}; stb_lang=${config.language.encodeURLParameter()}; timezone=${config.timezone.encodeURLParameter()}")

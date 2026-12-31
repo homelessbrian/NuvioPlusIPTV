@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Подкасты</string>
+    <string name="pod_label">Подкаст</string>
+    <string name="pod_min_left">Осталось %1$d мин</string>
+    <string name="pod_resume">Продолжить</string>
+    <string name="pod_played">Прослушано</string>
+    <string name="pod_mark_podcast">Отметить как подкаст</string>
+    <string name="pod_mark_podcast_sub">Попадёт в «Подкасты» и не войдёт в перемешивание</string>
+    <string name="pod_mark_music">Отметить как музыку</string>
+    <string name="pod_mark_played">Отметить как прослушанное</string>
+    <string name="pod_mark_unplayed">Отметить как непрослушанное</string>
+    <string name="pod_play_from_start">Смотреть сначала</string>
+    <string name="pod_mark_all_title">Отметить всё из %1$s?</string>
+    <string name="pod_mark_all_count">Загрузок сейчас: %d, а также новые из этого шоу.</string>
+    <string name="pod_mark_all_new">Также новые из этого шоу.</string>
+    <string name="pod_only_this">Только это</string>
+    <string name="pod_whole_show">Всё шоу</string>
+    <string name="pod_shuffle_all">Перемешать всё</string>
+    <string name="pod_to_play">Осталось: %d</string>
+    <string name="pod_ok_resumes">OK — продолжить</string>
+    <string name="pod_hint">Удерживайте OK на выпуске: Смотреть сначала · Отметить как прослушанное · Отметить как музыку · Удалить загрузку</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d выпуск</item>
+        <item quantity="few">%d выпуска</item>
+        <item quantity="many">%d выпусков</item>
+        <item quantity="other">%d выпуска</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d шоу</item>
+        <item quantity="few">%d шоу</item>
+        <item quantity="many">%d шоу</item>
+        <item quantity="other">%d шоу</item>
+    </plurals>
+</resources>

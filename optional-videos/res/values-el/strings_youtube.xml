@@ -6,7 +6,7 @@
     <string name="nutube_tab_playlists">Λίστες αναπαραγωγής</string>
     <string name="nutube_tab_live">Ζωντανά</string>
     <string name="nutube_tab_music">Μουσική</string>
-    <string name="nutube_tab_gaming">Gaming</string>
+    <string name="nutube_tab_gaming">Παιχνίδια</string>
     <string name="nutube_tab_news">Ειδήσεις</string>
     <string name="nutube_tab_sports">Αθλητικά</string>
     <string name="nutube_tab_shorts">Shorts</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Αυτό το βίντεο δεν έχει κανάλι για εγγραφή."</string>
     <string name="nutube_no_channel_hide">"Αυτό το βίντεο δεν έχει κανάλι για απόκρυψη."</string>
     <string name="nutube_this_channel">"Αυτό το κανάλι"</string>
-    <string name="nutube_hidden">"Κρυφό: %1$s. Επαναφέρετέ το στις Ρυθμίσεις και μετά στο NuTube."</string>
+    <string name="nutube_hidden">"Κρυφό: %1$s. Επαναφέρετέ το στο Ρυθμίσεις, Ζωντανή TV + και μετά Μουσική και NuTube."</string>
     <string name="nutube_comments_newest_off">"Τα νεότερα πρώτα δεν είναι διαθέσιμα για αυτό το βίντεο."</string>
     <string name="nutube_comments_off">"Τα σχόλια είναι απενεργοποιημένα για αυτό το βίντεο."</string>
     <string name="nutube_comment_like_failed">"Δεν μπορείτε να δηλώσετε ότι σας αρέσει αυτό το σχόλιο από εδώ."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Αλλαγή σειράς"</string>
     <string name="nutube_set_order_sub">"Επιλέξτε καρτέλα και μετά μετακινήστε την πάνω ή κάτω"</string>
     <string name="nutube_set_drawer_sub">"Λογαριασμός, αναπαραγωγή και όσα βλέπετε"</string>
+    <string name="nutube_playback_stopped">"Η αναπαραγωγή σταμάτησε (%1$s). Πατήστε OK για επανάληψη ή Πίσω για επιστροφή."</string>
 </resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Wat wil je instellen?</string>
+    <string name="setup_subtitle">Kies wat je gebruikt. Wat je overslaat, kun je later toevoegen in Instellingen.</string>
+    <string name="setup_skip">Voorlopig overslaan</string>
+    <string name="setup_checking">Je account wordt gecontroleerd…</string>
+    <string name="setup_welcome_back">Welkom terug</string>
+    <string name="setup_bringing_back">Je instellingen worden teruggezet…</string>
+    <string name="setup_iptv_text">Live-tv via M3U, Xtream, Stalker of een add-on</string>
+    <string name="setup_addons_text">Films en series uit je add-ons</string>
+    <string name="setup_server">Mediaserver</string>
+    <string name="setup_nutube_text">YouTube-video’s in de app</string>
+    <string name="setup_music_text">Nummers, albums en afspeellijsten</string>
+    <string name="setup_usenet_text">Je provider en indexer</string>
+    <string name="setup_tag_loading">Zenders laden…</string>
+    <string name="setup_tag_check">Controleer de inlog</string>
+    <string name="setup_scan_phone">Scan met je telefoon</string>
+    <string name="setup_type_remote">Of typ het met de afstandsbediening</string>
+    <string name="setup_iptv_title">Voeg je zenders toe</string>
+    <string name="setup_iptv_subtitle">Je zenders laden terwijl je de rest instelt.</string>
+    <string name="setup_iptv_try_again">Verwijderen en opnieuw proberen</string>
+    <string name="setup_addons_title">Voeg je add-ons toe</string>
+    <string name="setup_addon_link">Add-onlink</string>
+    <string name="setup_debrid_title">Verbind je debriddienst</string>
+    <string name="setup_debrid_real">Gebruik je Real-Debrid? Stel het in binnen je add-on.</string>
+    <string name="setup_server_title">Verbind je mediaserver</string>
+    <string name="setup_with_code">Verbinden met een code</string>
+    <string name="setup_with_login">Serveradres en inlog</string>
+    <string name="setup_code_scan">Scan met je telefoon en log in. Vraagt het om een code, voer dan deze in:</string>
+    <string name="setup_code_moves_on">Deze pagina gaat vanzelf verder zodra je verbonden bent.</string>
+    <string name="setup_turn_on">%1$s aanzetten</string>
+    <string name="setup_adds_to_menu">Voegt %1$s toe aan het menu</string>
+    <string name="setup_nutube_signin">Met inloggen komen je abonnementen, afspeellijsten en geschiedenis mee.</string>
+    <string name="setup_music_signin">Met inloggen komen je favoriete nummers en afspeellijsten mee.</string>
+    <string name="setup_google_title">Inloggen met Google (optioneel)</string>
+    <string name="setup_google_skip">Sla dit over om het zonder account te gebruiken.</string>
+    <string name="setup_tracking_title">Houd bij wat je kijkt</string>
+    <string name="setup_tracking_subtitle">Haalt je kijkgeschiedenis en lijsten op.</string>
+    <string name="setup_usenet_title">Voeg je Usenet-diensten toe</string>
+    <string name="setup_usenet_subtitle">Je hebt beide nodig: de provider downloadt de bestanden, de indexer vindt ze.</string>
+    <string name="setup_usenet_save">Controleren en opslaan</string>
+    <string name="setup_debrid_text">Torbox of Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby of Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl of MDBList</string>
+</resources>

@@ -48,6 +48,8 @@ class AddonPreferences @Inject constructor(
     private val legacyUrlsKey = stringSetPreferencesKey("installed_addon_urls")
     private val userSetNamesKey = stringPreferencesKey("addon_user_set_names")
     private val addonEnabledStatesKey = stringPreferencesKey("installed_addon_enabled_states")
+    /** The account whose add-on list this one was last matched to. Kept beside the list, so both go together. */
+    private val listAccountKey = stringPreferencesKey("installed_addon_list_account")
     private val manifestSuffix = "/manifest.json"
 
     private fun canonicalizeUrl(url: String): String {
@@ -238,7 +240,13 @@ class AddonPreferences @Inject constructor(
         }
     }
 
-    private fun getDefaultAddons(): Set<String> = setOf(
+    suspend fun listAccount(): String? = store().data.first()[listAccountKey]
+
+    suspend fun setListAccount(userId: String, profileId: Int) {
+        store(profileId).edit { it[listAccountKey] = userId }
+    }
+
+    internal fun getDefaultAddons(): Set<String> = setOf(
         "https://v3-cinemeta.strem.io",
         "https://opensubtitles-v3.strem.io"
     )

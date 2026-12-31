@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.youtube.HttpStreamRecovery
+import com.nuvio.tv.youtube.STREAM_REFRESH_TRIES
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -127,7 +128,7 @@ internal fun MusicVideoPlayerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val musicState by MusicPlayer.state.collectAsState()
     val scope = rememberCoroutineScope()
-    val recovery = remember(video.videoId) { HttpStreamRecovery("Music video") }
+    val recovery = remember(video.videoId) { HttpStreamRecovery("Music video", tries = STREAM_REFRESH_TRIES) }
     DisposableEffect(recovery) { onDispose { recovery.cancel() } }
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -268,6 +269,9 @@ internal fun MusicVideoPlayerScreen(
                         }
                     }
 
+                    /** The links playing now: the video's own, or the newest ones that replaced them. */
+                    private var playing: ResolvedMusicStream = stream
+
                     override fun onPlayerError(e: PlaybackException) {
                         val owner = this@apply
                         fun showFailure() {
@@ -277,9 +281,10 @@ internal fun MusicVideoPlayerScreen(
                         if (recovery.attempt(
                             scope, e, owner.currentPosition,
                             eligible = player === owner && stream.refreshable && owner.playWhenReady,
-                            refresh = { resolver.refreshPlayback(stream) },
+                            refresh = { resolver.refreshPlayback(playing) },
                             current = { player === owner },
                             resume = { fresh, position ->
+                                playing = fresh
                                 val source = DefaultMediaSourceFactory(com.nuvio.tv.youtube.videoDataSource(fresh.headers))
                                     .createMediaSource(MediaItem.fromUri(fresh.url))
                                 owner.setMediaSource(source, position)

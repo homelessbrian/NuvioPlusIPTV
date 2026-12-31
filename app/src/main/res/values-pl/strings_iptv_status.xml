@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Konfiguracja telewizji na żywo jest za duża, aby zapisać ją w chmurze."</string>
     <string name="iptv_status_sync_limit">"Za dużo zapisów dzisiaj. Synchronizacja będzie kontynuowana jutro."</string>
     <string name="iptv_status_sync_unreachable">"Nie udało się połączyć z synchronizacją. Ponowna próba wkrótce."</string>
+    <string name="iptv_status_drive_no_local_backup">Nie udało się zapisać kopii zapasowej ustawień tego telewizora, więc nic nie przywrócono. Zaloguj się ponownie, aby spróbować jeszcze raz.</string>
 </resources>

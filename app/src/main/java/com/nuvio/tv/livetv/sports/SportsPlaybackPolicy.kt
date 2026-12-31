@@ -30,6 +30,8 @@ internal object SportsPlaybackPolicy {
             }
             out += follows.leagues
         }
+        // "Follow every game" pins the league.
+        if (settings.scoringAlerts && settings.leagueAlerts) out += follows.pins
         if (settings.remindMyTeams) {
             out += follows.pins.filter { SportsCatalog.league(it)?.kind == LeagueKind.EVENT }
         }

@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Prestani pratiti %1$s</string>
     <string name="mui_pin_league">Zakači %1$s</string>
     <string name="mui_league_off_hint">Uklanja ga iz Mojih sportova i Tabela</string>
-    <string name="mui_league_on_hint">Prikazuje ga u Mojim sportovima i Tabelama</string>
+    <string name="mui_league_on_hint">Prikazuje ga u Mojim sportovima i Tabelama. I lige koje pratite dobijaju upozorenja o pogocima.</string>
     <string name="mui_league_from_team">%1$s dolazi od tima koji pratite</string>
     <string name="mui_unfollow_team_hint">Prestanite pratiti tim da ga uklonite</string>
     <string name="mui_no_league_matches">Nema utakmica: %1$s</string>

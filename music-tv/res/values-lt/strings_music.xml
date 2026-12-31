@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">Atsisiuntimo kokybė</string>
     <string name="music_settings_wifi_only">Tik Wi-Fi</string>
     <string name="music_settings_sleep_timer">Miego laikmatis</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">Muzika</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">Pridėkite dainų iš „Dabar groja“ → Grojaraštis.</string>
     <string name="music_p2_add_to_playlist">Pridėti prie grojaraščio</string>
@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Be tarpų naudoja iš anksto gautą kitą srautą; išblukimas sušvelnina sujungimą."</string>
     <string name="music_settings_downloads_wait">"Atsisiuntimai laukia nemokamo tinklo."</string>
     <string name="music_account_waiting_approval">"Laukiama prisijungimo patvirtinimo"</string>
-    <string name="music_settings_detail_keep_playing">"Muzika tęsiasi naršant filmus, Live TV ir bibliotekas. Ji pristabdoma vaizdo įrašui prasidėjus."</string>
+    <string name="music_settings_detail_keep_playing">"Muzika tęsiasi naršant filmus, Tiesioginė TV ir bibliotekas. Ji pristabdoma vaizdo įrašui prasidėjus."</string>
     <string name="music_settings_downloads_mobile">"Atsisiuntimai gali naudoti mobilųjį ryšį."</string>
     <string name="music_settings_detail_lyrics_speed">"Dainų tekstai ir eiga seka greitį."</string>
     <string name="music_settings_pauses_after">"Pristabdo atkūrimą po pasirinkto laiko."</string>
@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Jūsų grojaraščiai"</string>
     <string name="music_home_from_account">"Iš jūsų paskyros"</string>
     <string name="music_discover_learning">"„Atrasti“ vis dar mokosi"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Savaitiniai atradimai"</string>
     <string name="music_discover_weekly_sub">"Jūsų savaitinis naujos muzikos rinkinys — kas savaitę naujas"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Naujų leidinių radaras"</string>
     <string name="music_discover_radar_sub">"Naujausi albumai ir singlai atlikėjų, kuriuos leidžiate"</string>
     <string name="music_discover_fans">"Gerbėjams taip pat patinka"</string>
     <string name="music_discover_fans_sub">"Atlikėjai, artimi tiems, kuriuos leidžiate, bet kurių dar neleidote"</string>

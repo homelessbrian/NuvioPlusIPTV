@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Dejavnost gledanja na tem televizorju</string>
     <string name="watch_stats_paused">Sledenje je izklopljeno. Predhodno sledena dejavnost je še vedno na voljo.</string>
     <string name="watch_stats_no_activity">Za to obdobje ni zabeležene dejavnosti gledanja.</string>
-    <string name="watch_stats_live_time">Čas Live TV</string>
+    <string name="watch_stats_live_time">Čas TV v živo</string>
     <string name="watch_stats_on_demand_time">Čas filmov in serij</string>
     <string name="watch_stats_movie_plays">Predvajanja filmov</string>
     <string name="watch_stats_episode_plays">Predvajanja epizod</string>
@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Ni zabeležene dejavnosti žanrov.</string>
     <string name="watch_stats_today">Danes</string>
     <string name="watch_stats_this_week">Ta teden</string>
-    <string name="watch_stats_all_time">Ves čas</string>
+    <string name="watch_stats_all_time">Od začetka</string>
     <string name="watch_stats_minutes">%1$d min</string>
     <string name="watch_stats_under_minute">&lt;1 min</string>
     <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>

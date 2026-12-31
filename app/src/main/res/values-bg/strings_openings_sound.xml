@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Разпознаване на начални надписи по звук</string>
+    <string name="playback_recognize_openings_sub">Намира началото по музиката му във файла, който гледате, като сравнява епизодите от сезона помежду им и с отворената база nuvio-openings в GitHub. Звукът никога не напуска това устройство.</string>
+    <string name="playback_share_openings">Споделяне на намерените начала</string>
+    <string name="playback_share_openings_sub">Изпраща времената и отпечатъка на началото към тази публична база, заедно с епизода и размера, дължината и хешираното име на файла. Нищо за вас или добавките ви.</string>
+</resources>

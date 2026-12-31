@@ -8,6 +8,7 @@ import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.livetv.data.LiveTvPosterResolver
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.home.HomeLiveRow
+import com.nuvio.tv.livetv.home.TidyHomeRows
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -142,6 +143,9 @@ class OnDemandViewModel @Inject constructor(
         return id
     }
 
+    /** This title's match was found with another add-on list than today's (it's shown, and looked up again). */
+    private fun foundWithOldList(uid: String) = homeHits[uid]?.let { it.list != resolver.listNow } == true
+
     private fun matchTitle(item: VodItem) = OnDemandDatabase.displayTitle(item.name)
 
     /**
@@ -164,8 +168,13 @@ class OnDemandViewModel @Inject constructor(
      * names. [imdb]: the provider's own id for it, when known, which picks out the right one
      * among same-named titles.
      */
-    private suspend fun matchAny(item: VodItem, urgent: Boolean, imdb: String? = null): LiveTvPosterResolver.Hit? {
-        pinned(item)?.let { return it }
+    private suspend fun matchAny(item: VodItem, urgent: Boolean, imdb: String? = null, forPoster: Boolean = true): LiveTvPosterResolver.Hit? {
+        // Picked with Fix match (from TMDB): that title, with your add-ons' poster for it.
+        pinned(item)?.let { pick ->
+            if (!forPoster) return pick
+            val own = if (settings.value.onDemandAddonPosters) resolver.addonPoster(pick.meta.id, pick.meta.imdbId, pick.type) else null
+            return pick.copy(meta = if (own == null) pick.meta else pick.meta.copy(poster = own, rawPosterUrl = null), list = resolver.addonListKey())
+        }
         repository.posterFix(item)?.let { (title, year) ->
             return resolver.matchFor(title, item.kind == VodKind.SERIES, year, urgent = urgent)
         }
@@ -199,7 +208,8 @@ class OnDemandViewModel @Inject constructor(
             type = if (series) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE,
             rawType = if (series) "series" else "movie",
             name = f.title?.takeIf { it.isNotBlank() } ?: OnDemandDatabase.displayTitle(item.name),
-            poster = f.poster,
+            // Known by its id now: your add-ons' poster for it (in their order), else TMDB's.
+            poster = (if (settings.value.onDemandAddonPosters) resolver.addonPoster("tmdb:$id", null, if (series) "series" else "movie") else null) ?: f.poster,
             posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
             background = f.backdrop,
             logo = null,
@@ -208,7 +218,7 @@ class OnDemandViewModel @Inject constructor(
             imdbRating = f.rating?.toFloat(),
             genres = item.genre?.split(',')?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
         )
-        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, if (series) "series" else "movie")
+        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, if (series) "series" else "movie", resolver.addonListKey())
     }
 
     /** True when the provider's id says the match is another title (a same-named film, a remake). */
@@ -295,6 +305,12 @@ class OnDemandViewModel @Inject constructor(
             tidy.updates.drop(1).collect {
                 if (homeActive && _home.value.tidy) {
                     if (homeLoadJob?.isActive == true) tidyRedrawPending = true else loadHome()
+                }
+                // Its rows on Home: read again now, or when Home is back on screen.
+                val rows = homeRowSpecs.filter { it.isTidy }
+                if (rows.isNotEmpty()) {
+                    homeRowsPending.addAll(rows.map { it.rowId })
+                    if (homeScreenRowsActive) readHomeScreenRows(homeRowSpecs)
                 }
             }
         }
@@ -448,13 +464,19 @@ class OnDemandViewModel @Inject constructor(
         if (!settings.value.onDemandAddonPosters) return item.icon
         // Picked with Fix match (maybe on another TV): that title's poster.
         matchFixes.fixes.value[com.nuvio.tv.livetv.data.TitleMatchFixes.vodKey(item.uid)]?.let { p ->
-            (p.meta.rawPosterUrl ?: p.meta.poster)?.let { posters[item.uid] = it; return withProvider(item, it, p.meta) }
+            (resolver.addonPoster(p.meta.id, p.meta.imdbId, p.type) ?: p.meta.rawPosterUrl ?: p.meta.poster)
+                ?.let { posters[item.uid] = it; return withProvider(item, it, p.meta) }
         }
         // Remembered from an earlier visit (kept between app starts).
+        // (Found with another add-on list, or before these were noted: looked up again, and kept if that finds nothing.)
+        var older: String? = null
         repository.cachedPoster(item)?.let { (cached, checked) ->
             val fresh = System.currentTimeMillis() - checked < WEEK_MS
-            if (cached.isNotBlank()) { posters[item.uid] = cached; return withProvider(item, cached) }
-            if (fresh) return item.icon
+            val foundWith = if (cached.isBlank()) null else repository.savedMatches(listOf(item))[item.uid]?.first?.list
+            val current = if (foundWith != null) foundWith == resolver.addonListKey() else fresh
+            if (cached.isNotBlank() && !current) older = cached
+            else if (cached.isNotBlank()) { posters[item.uid] = cached; return withProvider(item, cached) }
+            if (cached.isBlank() && fresh) return item.icon
         }
         // The provider's TMDB id, when it sends one, says exactly which title it is: same-named
         // films, remakes and titles in another language no longer get another title's poster.
@@ -472,11 +494,11 @@ class OnDemandViewModel @Inject constructor(
         // Nothing found only because lookups were paused or your addons didn't answer: not
         // remembered as "no poster" (that kept the provider's picture for a week).
         val raw = hit?.meta?.let { it.rawPosterUrl ?: it.poster }
-        if (hit != null || answered) repository.cachePoster(item, raw ?: byId, hit?.meta?.name)
+        if (hit != null || answered) repository.cachePoster(item, raw ?: byId ?: older, hit?.meta?.name)
         hit?.meta?.name?.let { names[item.uid] = it }
         // The same match carries the title's genres: keep them for "By genre".
         hit?.meta?.genres?.takeIf { it.isNotEmpty() }?.let { repository.fillGenres(item, it) }
-        val poster = raw ?: byId ?: item.icon
+        val poster = raw ?: byId ?: older ?: item.icon
         if (poster != null) posters[item.uid] = poster
         return poster?.let { withProvider(item, it, hit?.meta) }
     }
@@ -488,6 +510,47 @@ class OnDemandViewModel @Inject constructor(
     /** Adult titles (by their own name or their category's): played without saving their place. */
     suspend fun isAdult(item: VodItem): Boolean = runCatching { repository.isAdult(item) }.getOrDefault(false)
 
+    /**
+     * The title a card was matched to earlier, or the one TMDB knows by its name and year, so it opens on
+     * Nuvio's details page too. A TMDB match gets its IMDb id here (your add-ons know titles by it), kept for next time.
+     */
+    private suspend fun cardMatch(item: VodItem): LiveTvPosterResolver.Hit? {
+        // A title or name you picked yourself decides alone.
+        if (pinned(item) != null || repository.posterFix(item) != null) return null
+        val known = homeHits[item.uid] ?: repository.savedMatches(listOf(item))[item.uid]?.first
+        // From an add-on: only while your add-on list is the same (it may be gone since).
+        if (known != null && known.addonBaseUrl != VodMatchJson.TMDB_SOURCE && known.list == resolver.addonListKey()) return known
+        val onTmdb = known?.takeIf { it.addonBaseUrl == VodMatchJson.TMDB_SOURCE }
+        if (onTmdb?.meta?.imdbId != null) return onTmdb
+        val type = if (item.kind == VodKind.SERIES) "series" else "movie"
+        val tmdbId = onTmdb?.meta?.id?.removePrefix("tmdb:")?.toIntOrNull()
+            ?: runCatching { repository.tmdbFacts(item) }.rethrowCancel().getOrNull()?.tmdbId ?: return null
+        val imdb = runCatching { tmdb.tmdbToImdb(tmdbId, if (item.kind == VodKind.SERIES) "tv" else "movie") }
+            .rethrowCancel().getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        if (onTmdb != null) {
+            val named = onTmdb.copy(meta = onTmdb.meta.copy(imdbId = imdb))
+            if (homeHits[item.uid] === onTmdb) { homeHits[item.uid] = named; homeMatched[item.uid] = named.meta }
+            repository.saveMatch(item, VodMatchJson.encode(named), detailed = true)
+            return named
+        }
+        val meta = com.nuvio.tv.domain.model.MetaPreview(
+            id = "tmdb:$tmdbId",
+            type = if (item.kind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE,
+            rawType = type,
+            name = OnDemandDatabase.displayTitle(item.name),
+            poster = null,
+            posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
+            background = null,
+            logo = null,
+            description = null,
+            releaseInfo = item.year?.toString(),
+            imdbRating = null,
+            genres = emptyList(),
+            imdbId = imdb
+        )
+        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, type)
+    }
+
     suspend fun targetFor(item: VodItem): OnDemandTarget {
         // Adult titles never open Nuvio's details page (which would put them in Continue watching).
         if (repository.isAdult(item)) return OnDemandTarget.Provider(item)
@@ -497,12 +560,20 @@ class OnDemandViewModel @Inject constructor(
         val (hit, imdb) = kotlinx.coroutines.coroutineScope {
             val idJob = async { kotlinx.coroutines.withTimeoutOrNull(3_000) { imdbFor(item) } }
             val hitJob = async {
-                kotlinx.coroutines.withTimeoutOrNull(4_000) { matchAny(item, urgent = true) }
+                kotlinx.coroutines.withTimeoutOrNull(4_000) { matchAny(item, urgent = true, forPoster = false) }
             }
-            hitJob.await() to idJob.await()
+            // Not needed when the provider's own id leads somewhere (at once when it sends none).
+            val cardJob = async {
+                if (idJob.await() != null) null else kotlinx.coroutines.withTimeoutOrNull(4_000) { cardMatch(item) }
+            }
+            val found = hitJob.await()
+            val id = idJob.await()
+            // Your add-ons don't have it (or were too slow) and the provider gave no id: what its card shows.
+            if (found == null && id == null) cardJob.await() to null
+            else { cardJob.cancel(); found to id }
         }
         hit?.meta?.genres?.takeIf { it.isNotEmpty() }?.let { repository.fillGenres(item, it) }
-        // Picked with Fix match from TMDB: opens by its IMDb id with your own addons.
+        // Known from TMDB (its card's match, or picked with Fix match): opens by its IMDb id with your own addons.
         if (hit != null && hit.addonBaseUrl == VodMatchJson.TMDB_SOURCE) {
             return hit.meta.imdbId?.let { OnDemandTarget.Details(it, type, null, item.uid) } ?: OnDemandTarget.Provider(item)
         }
@@ -791,6 +862,16 @@ class OnDemandViewModel @Inject constructor(
         return state.copy(groups = groups, rows = rows)
     }
 
+    private var homeAddonList = ""
+
+    /** Add-ons added, removed or moved since the last time: every title's poster is looked at again. */
+    private suspend fun checkAddonList() {
+        val list = resolver.addonListKey()
+        if (list == homeAddonList) return
+        if (homeAddonList.isNotEmpty()) { posters.clear(); homeTried.retain(emptySet()); homeDetailed.retain(emptySet()) }
+        homeAddonList = list
+    }
+
     /** Builds the page: every group in your order, hidden and locked ones left out. */
     fun loadHome() {
         homeLoadJob?.cancel()
@@ -807,6 +888,7 @@ class OnDemandViewModel @Inject constructor(
         tidyRedrawPending = false
         homeLoadJob = viewModelScope.launch {
           try {
+            checkAddonList()
             val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
             val labelsBeforeRead = groupLabels
             val user = prefs.userState.first()
@@ -830,42 +912,26 @@ class OnDemandViewModel @Inject constructor(
                 )
             }
             // The playlist picked at the top of the page (every playlist when none is).
-            val picked = pickedPlaylistOf(user, cats)
+            val picked = if (folderOnly != null) null else pickedPlaylistOf(user, cats)
             publishPlaylistChoices(user, cats, picked)
             val visible = ordered.filter { c ->
                 !user.hidesVodCategory(c.uid) && (picked == null || c.playlistId == picked) &&
                     !ParentalControls.isLocked("vod:${c.uid}", c.name, settings.value, user.lockedGroups)
             }
-            val tidyOn = user.vodTidy
+            val tidyOn = user.vodTidy || folderOnly != null
             var collections: List<com.nuvio.tv.domain.model.Collection> = emptyList()
             var tidyExtra: Map<String, String> = emptyMap()
             if (tidyOn) {
                 // Tidy View: Trending rows and the Genres / Directors folders instead of the groups.
-                val visibleUids = visible.mapTo(HashSet()) { it.uid }
-                // Adult groups (by name, as parental controls see them) only go in the Adult
-                // folder, and only while they're shown (not locked); never in genres, Trending or Directors.
-                fun adultGroup(c: VodCategory) = ParentalControls.isAdult(c.name) ||
-                    user.vodGroupNames[c.uid]?.let { ParentalControls.isAdult(it) } == true
-                tidyAdult = visible.filter { adultGroup(it) }.map { it.uid }.toSet()
-                // Adult titles in ordinary groups: in the Adult folder only while adult content isn't locked.
-                tidyAdultLocked = ParentalControls.adultLocked(s)
-                tidyAdultTitles = !tidyAdultLocked
-                // Locked adult groups (not ones this profile hid): the Adult card still shows, with a lock.
-                tidyAdultHidden = cats.any { c ->
-                    adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
-                        c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
-                }
-                // Titles in adult groups are marked adult, except regular movies and shows (TMDB
-                // knows them): those go in their genres like any other title.
-                // If they couldn't be checked, adult groups are left out of everything as before.
-                val marked = repository.tagAdultTitles(cats.filter { adultGroup(it) }.mapTo(HashSet()) { it.uid })
-                if (marked > 0) adultRev++
-                tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || (marked < 0 && it.uid in tidyAdult)) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
-                tidyPlaylist = picked
-                tidyHidden = user.vodTidyHidden
-                tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}|$adultRev"
-                val built = buildTidy(visible)
-                homeGroups = built.groups.map { it to it.name }
+                prepareTidy(user, s, cats, visible, picked)
+                // Only a folder opened from Home: nothing of the page around it is needed.
+                val built = if (folderOnly == null) buildTidy(visible)
+                    else buildTidy(visible, lists = false, genres = true, directors = true, adult = false)
+                // A director from a row on Home who isn't among the ones Tidy View shows now.
+                val other = folderOnly?.takeIf { it.startsWith("dir") }?.removePrefix("dir")?.toIntOrNull()
+                    ?.takeIf { id -> built.groups.none { TidyIds.directorOf(it) == id } }
+                    ?.let { TidyIds.director(it).copy(name = tidy.directorName(it).orEmpty()) }
+                homeGroups = (built.groups + listOfNotNull(other)).map { it to it.name }
                 collections = built.collections
                 tidyExtra = built.extra
             } else {
@@ -918,6 +984,7 @@ class OnDemandViewModel @Inject constructor(
             // Only a screenful per tab initially. Each completed row is published; more
             // groups follow the focused row instead of loading hundreds before first paint.
             VodKind.entries.forEach { requestHomeWindow(it, homeFocusRow) }
+            openFolder?.let { id -> homeGroups.map { it.first }.filter { TidyIds.folderIdOf(it) == id }.forEach { loadInitialHomeRow(it) } }
             warmHomeWorkingSet()
             // Something new came in while this page was worked out: redraw it once now.
             if (tidyRedrawPending && tidyOn) {
@@ -937,6 +1004,36 @@ class OnDemandViewModel @Inject constructor(
 
     // ---- Tidy View
 
+    /** Set by the page of one genre or director opened from Home: that folder is shown whether Tidy View is on or off. */
+    private var folderOnly: String? = null
+    fun openFolderOnly(folderId: String) { folderOnly = folderId }
+
+    /** Works out what Tidy View leaves out for this profile now ([visible] are the groups it shows), before any of its reads. */
+    private suspend fun prepareTidy(user: LiveUserState, s: LiveTvSettings, cats: List<VodCategory>, visible: List<VodCategory>, picked: String?) {
+        val visibleUids = visible.mapTo(HashSet()) { it.uid }
+        // Adult groups (by name, as parental controls see them) only go in the Adult
+        // folder, and only while they're shown (not locked); never in genres, Trending or Directors.
+        fun adultGroup(c: VodCategory) = ParentalControls.isAdult(c.name) ||
+            user.vodGroupNames[c.uid]?.let { ParentalControls.isAdult(it) } == true
+        tidyAdult = visible.filter { adultGroup(it) }.map { it.uid }.toSet()
+        // Adult titles in ordinary groups: in the Adult folder only while adult content isn't locked.
+        tidyAdultLocked = ParentalControls.adultLocked(s)
+        tidyAdultTitles = !tidyAdultLocked
+        // Locked adult groups (not ones this profile hid): the Adult card still shows, with a lock.
+        tidyAdultHidden = cats.any { c ->
+            adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
+                c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
+        }
+        // Titles in adult groups are marked adult, except regular movies and shows (TMDB
+        // knows them): those go in their genres like any other title.
+        // If they couldn't be checked, adult groups are left out of everything as before.
+        val marked = repository.tagAdultTitles(cats.filter { adultGroup(it) }.mapTo(HashSet()) { it.uid })
+        if (marked > 0) tidy.titlesRemarked()
+        tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || (marked < 0 && it.uid in tidyAdult)) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
+        tidyPlaylist = picked
+        tidyHidden = user.vodTidyHidden
+    }
+
     /** Tidy View's reads: what's left out (hidden, locked, other playlists), the one playlist, the catalog version. */
     @Volatile private var tidyExclude: Set<String> = emptySet()
     @Volatile private var tidyPlaylist: String? = null
@@ -952,9 +1049,6 @@ class OnDemandViewModel @Inject constructor(
     /** The parental PIN for On Demand's adult content (stays open until the app closes); the page redraws. */
     fun unlockAdult(pin: String): Boolean = ParentalControls.unlockAdult(pin, settings.value)
     private fun adultFilter() = TidyFilter(adult = true, adultGroups = tidyAdult, adultTitles = tidyAdultTitles)
-    @Volatile private var tidyStamp: String = ""
-    /** Goes up when titles' adult marks change, so Tidy View's rows are worked out again. */
-    @Volatile private var adultRev = 0
     /** Tidy View parts switched off ("part:<id>") and hidden genres / directors (folder ids), for this profile. */
     @Volatile private var tidyHidden: Set<String> = emptySet()
     /** Every genre's and director's name by folder id (also hidden ones), for the hidden list in the settings. */
@@ -982,27 +1076,39 @@ class OnDemandViewModel @Inject constructor(
     /**
      * Tidy View's rows and folders: Trending Movies, Trending Series, then the Genres collection
      * (one folder per genre, movies and series) and the Directors collection. Everything here
-     * comes from lists kept on the device, so the page doesn't wait for TMDB.
+     * comes from lists kept on the device, so the page doesn't wait for TMDB. Home and a folder
+     * opened from it ask for the parts they show, whatever is switched off on the page itself.
      */
-    private suspend fun buildTidy(visible: List<VodCategory>): TidyBuild {
+    private suspend fun buildTidy(
+        visible: List<VodCategory>,
+        lists: Boolean = true,
+        genres: Boolean = TidyParts.GENRES !in tidyHidden,
+        directors: Boolean = TidyParts.DIRECTORS !in tidyHidden,
+        adult: Boolean = true,
+        firstWaitMs: Long = TIDY_FIRST_SORT_WAIT_MS
+    ): TidyBuild {
         val kinds = VodKind.entries.filter { k -> visible.any { it.kind == k } }
         val folderNames = LinkedHashMap<String, String>()
         val folderCounts = HashMap<String, Int>()
+        val wide = HashMap<String, String>()
         val groups = ArrayList<VodCategory>()
         val extra = HashMap<String, String>()
-        val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
+        val trendRows = HashMap<VodKind, TidyPages.Row>()
         // Genres: one short, fixed list (TidyGenres), each title's genres worked out in the
         // background. The very first time, the page waits a little for that (alongside Trending)
         // and otherwise shows a "Sorting" card until it's done, never a half-sorted list.
         val genresReady = kotlinx.coroutines.coroutineScope {
-            val ready = async { tidyTry { tidy.genresReady(TIDY_FIRST_SORT_WAIT_MS) } ?: true }
+            val ready = async { tidyTry { tidy.genresReady(firstWaitMs) } ?: true }
             tidyTry { tidy.warmLists() }
             // Trending, Popular and Top Rated: a Movies row and a Series row each.
             for (which in TidyList.entries) for (k in kinds) {
-                if (TidyParts.of(which) in tidyHidden) continue
-                val row = tidyTry { tidy.listRow(which, k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
-                if (row.items.isEmpty()) continue
+                // Without the rows themselves, Trending is still where the genres' pictures come from.
+                if (if (lists) TidyParts.of(which) in tidyHidden else !(genres && which == TidyList.TRENDING)) continue
+                val row = tidyTry { tidy.listRow(which, k, tidyExclude, tidyPlaylist) } ?: continue
+                if (row.uids.isEmpty()) continue
                 if (which == TidyList.TRENDING) trendRows[k] = row
+                row.uids.forEachIndexed { i, uid -> row.backdrops[i]?.let { wide[uid] = it } }
+                if (!lists) continue
                 val series = k == VodKind.SERIES
                 val c = TidyIds.list(which, k, str(when (which) {
                     TidyList.TRENDING -> if (series) R.string.iptv_od_trending_series else R.string.iptv_od_trending_movies
@@ -1010,11 +1116,11 @@ class OnDemandViewModel @Inject constructor(
                     TidyList.TOP_RATED -> if (series) R.string.iptv_od_top_rated_series else R.string.iptv_od_top_rated_movies
                 }))
                 groups += c
-                extra[c.uid] = "${row.items.size}:${row.items.firstOrNull()?.uid}:${row.items.lastOrNull()?.uid}"
+                extra[c.uid] = row.content
             }
             ready.await()
         }
-        val genresOn = TidyParts.GENRES !in tidyHidden
+        val genresOn = genres
         // Only genres this playlist really has titles in are shown.
         val counts = kinds.associateWith { k ->
             (if (genresReady && genresOn) tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) } else null)
@@ -1040,7 +1146,7 @@ class OnDemandViewModel @Inject constructor(
         // else any of this week's trending ones), never one another card already has. Genres
         // with the fewest pictures to pick from choose first.
         val trendTitles = trendRows.values.flatMap { row ->
-            row.items.mapIndexedNotNull { i, item -> row.backdrops.getOrNull(i)?.let { Triple(i, item.tidyGenres ?: 0, it) } }
+            row.uids.indices.mapNotNull { i -> row.backdrops[i]?.let { Triple(i, row.genres[i], it) } }
         }.sortedBy { it.first }
         val tmdbTrends = kinds.flatMap { k -> (tidyTry { tidy.trending(k) } ?: emptyList()).withIndex().map { it } }
             .sortedBy { it.index }.mapNotNull { (_, t) -> t.backdrop?.let { t.genres to it } }
@@ -1072,7 +1178,7 @@ class OnDemandViewModel @Inject constructor(
                 }
             }
             folderNames[TidyIds.genreFolder(g)] = name
-            folderCounts[TidyIds.genreFolder(g)] = kinds.sumOf { counts[it]!![g.bit] }
+            kinds.forEach { k -> folderCounts["${k.key}:${TidyIds.genreFolder(g)}"] = counts[k]!![g.bit] }
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
                 id = TidyIds.genreFolder(g), title = name, heroBackdropUrl = covers[g.key],
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(g.key)
@@ -1089,14 +1195,14 @@ class OnDemandViewModel @Inject constructor(
             }
             val cover = pictures(-1).firstOrNull { it !in used }
             folderNames[TidyIds.OTHER_FOLDER] = otherName
-            folderCounts[TidyIds.OTHER_FOLDER] = otherKinds.sumOf { counts[it]!![TidyGenres.ALL.size] }
+            otherKinds.forEach { k -> folderCounts["${k.key}:${TidyIds.OTHER_FOLDER}"] = counts[k]!![TidyGenres.ALL.size] }
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
                 id = TidyIds.OTHER_FOLDER, title = otherName, heroBackdropUrl = cover,
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
             )
         }
         // Adult: last, only while parental controls let its groups show.
-        val adultOn = genresOn && TidyIds.ADULT_FOLDER !in tidyHidden
+        val adultOn = adult && genresOn && TidyIds.ADULT_FOLDER !in tidyHidden
         val adultKinds = if (!adultOn) emptyList() else kinds.filter { k ->
             (tidyAdultTitles || tidyAdult.any { it.startsWith(k.key + ":") }) && (tidyTry {
                 repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist, tidy = adultFilter())
@@ -1128,8 +1234,8 @@ class OnDemandViewModel @Inject constructor(
             )
         }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
-        val directorsOn = TidyParts.DIRECTORS !in tidyHidden
-        val directors = (if (VodKind.MOVIE in kinds && directorsOn) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList())
+        val directorsOn = directors
+        val shownDirectors = (if (VodKind.MOVIE in kinds && directorsOn) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList())
             .filter { "dir${it.first.id}" !in tidyHidden }
         // Names for the settings' hidden list (genres in the app's language, directors by name).
         tidyAllNames = buildMap {
@@ -1140,17 +1246,17 @@ class OnDemandViewModel @Inject constructor(
         }
         val directorWord = str(R.string.cast_role_director)
         // The very first look for directors (a few hundred TMDB lookups): a card says so meanwhile.
-        val findingDirectors = directors.isEmpty() && directorsOn && VodKind.MOVIE in kinds && tidy.directorsPending()
+        val findingDirectors = shownDirectors.isEmpty() && directorsOn && VodKind.MOVIE in kinds && tidy.directorsPending()
         val directorFolders = if (findingDirectors) listOf(com.nuvio.tv.domain.model.CollectionFolder(
             id = TidyIds.FINDING_FOLDER, title = str(R.string.iptv_od_finding_directors),
             tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
             heroDescription = str(R.string.iptv_od_finding_directors_info)
-        )) else directors.map { (d, owned) ->
+        )) else shownDirectors.map { (d, owned) ->
             val c = TidyIds.director(d, owned)
             groups += c
             extra[c.uid] = owned.toString()
             folderNames["dir${d.id}"] = d.name
-            folderCounts["dir${d.id}"] = owned
+            folderCounts["${VodKind.MOVIE.key}:dir${d.id}"] = owned
             // The headshot is the card; the page's top shows a wide picture from one of their films
             // (a tall headshot there only showed the top of their head).
             com.nuvio.tv.domain.model.CollectionFolder(
@@ -1167,6 +1273,8 @@ class OnDemandViewModel @Inject constructor(
         }
         tidyFolderNames = folderNames
         tidyFolderCounts = folderCounts
+        tidyWide = wide
+        synchronized(folderHeroes) { folderHeroes.clear(); genrePictures.clear() }
         return TidyBuild(groups, collections, extra)
     }
 
@@ -1216,7 +1324,7 @@ class OnDemandViewModel @Inject constructor(
 
     /** Tidy View's folders' names, by folder id (the folder page's title). */
     @Volatile private var tidyFolderNames: Map<String, String> = emptyMap()
-    /** How many titles each Tidy View folder holds (genres, Other, directors), for the Modern Interface's tiles. */
+    /** How many titles of each kind a Tidy View folder holds ("movie:comedy"), for the Modern Interface's tiles. */
     @Volatile private var tidyFolderCounts: Map<String, Int> = emptyMap()
 
     /** One page of a row: the provider's group, or a Tidy View row or folder. */
@@ -1235,7 +1343,7 @@ class OnDemandViewModel @Inject constructor(
         if (TidyIds.isAdult(c)) return repository.items(c.kind, null, tidyExclude - tidyAdult, false, limit, offset, sort, merge = merge, seed = seed,
             playlist = tidyPlaylist, tidy = adultFilter())
         val all = TidyIds.directorOf(c)?.let { id -> tidy.directorItems(id, tidyExclude, tidyPlaylist) }
-            ?: tidy.listRow(TidyIds.listOfRow(c) ?: TidyList.TRENDING, c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
+            ?: tidy.rowItems(tidy.listRow(TidyIds.listOfRow(c) ?: TidyList.TRENDING, c.kind, tidyExclude, tidyPlaylist), tidyExclude)
         return all.drop(offset).take(limit)
     }
 
@@ -1245,10 +1353,110 @@ class OnDemandViewModel @Inject constructor(
 
     /** A Tidy View folder's name ("Comedy", a director's name). */
     fun tidyFolderName(folderId: String): String? = tidyFolderNames[folderId]
-    fun tidyFolderCount(folderId: String): Int? = tidyFolderCounts[folderId]
+    fun tidyFolderCount(folderId: String, kind: VodKind): Int? = tidyFolderCounts["${kind.key}:$folderId"]
+
+    // ---- The hero at the top of the page
+
+    /** TMDB's wide picture for the titles in the Trending, Popular and Top Rated rows, by item uid (before they're matched). */
+    @Volatile private var tidyWide: Map<String, String> = emptyMap()
+
+    /** A card with the wide picture the hero shows: its own, else TMDB's from Tidy View's lists (null when it has none). */
+    fun widePicture(card: com.nuvio.tv.domain.model.MetaPreview): String? =
+        (card.background?.takeIf { it.isNotBlank() } ?: VodHomeIds.uidOf(card.id)?.let { tidyWide[it] }
+            ?: card.landscapePoster?.takeIf { it.isNotBlank() })?.let(::heroSize)
+
+    /** The hero is drawn much bigger than a card: TMDB's larger copy of the same picture. */
+    private fun heroSize(url: String) = url.replace("/t/p/w780/", "/t/p/w1280/")
+
+    /** What the hero shows for a genre or director: how many titles, a few of their names, and a wide picture of its own. */
+    data class TidyFolderHero(val picture: String?, val names: List<String>, val count: Int?)
+
+    private val folderHeroes = HashMap<String, TidyFolderHero>()
+    /** Per kind, each genre's picture (by genre key; "" is Other). */
+    private val genrePictures = HashMap<VodKind, Map<String, String>>()
+
+    fun knownFolderHero(folderId: String, kind: VodKind): TidyFolderHero? = synchronized(folderHeroes) { folderHeroes["${kind.key}:$folderId"] }
+
+    suspend fun tidyFolderHero(folderId: String, kind: VodKind): TidyFolderHero {
+        knownFolderHero(folderId, kind)?.let { return it }
+        val counts = tidyFolderCounts
+        val filter = if (folderId == TidyIds.OTHER_FOLDER) TidyFilter(other = true, trendFirst = true)
+            else TidyGenres.ALL.firstOrNull { TidyIds.genreFolder(it) == folderId }?.let { TidyFilter(genreMask = it.mask, trendFirst = true) }
+        // Adult, and the first-time "Sorting" and "Finding" cards: no picture and no names. Directors bring their own picture.
+        if (filter == null) return TidyFolderHero(
+            picture = folderId.takeIf { it.startsWith("dir") }?.removePrefix("dir")?.toIntOrNull()?.let { tidy.director(it)?.backdrop }?.let(::heroSize),
+            names = emptyList(), count = counts["${kind.key}:$folderId"]
+        )
+        // The titles the folder opens with.
+        val first = tidyTry {
+            repository.items(kind, null, tidyExclude, false, 4, 0, merge = settings.value.vodMergeDuplicates, playlist = tidyPlaylist, tidy = filter)
+        } ?: emptyList()
+        val picture = genrePicturesOf(kind)[TidyGenres.ALL.firstOrNull { it.mask == filter.genreMask }?.key.orEmpty()]
+        val hero = TidyFolderHero(picture?.let(::heroSize), first.map { nameFor(it) }.distinct(), counts["${kind.key}:$folderId"])
+        // Kept only while the page it was worked out for is still the one showing.
+        synchronized(folderHeroes) { if (counts === tidyFolderCounts) folderHeroes["${kind.key}:$folderId"] = hero }
+        return hero
+    }
+
+    /**
+     * Each genre's own picture for [kind]: from a title of yours in that genre (this week's trending ones first, then
+     * Popular and Top Rated, then any that was matched before), and only when you have none with a picture, from TMDB's
+     * trending list. No two genres share one while there are others to pick from.
+     */
+    private suspend fun genrePicturesOf(kind: VodKind): Map<String, String> {
+        synchronized(folderHeroes) { genrePictures[kind] }?.let { return it }
+        val counts = tidyFolderCounts
+        val yours = TidyList.entries.flatMap { which ->
+            val row = tidyTry { tidy.listRow(which, kind, tidyExclude, tidyPlaylist) } ?: return@flatMap emptyList()
+            row.uids.indices.mapNotNull { i -> row.backdrops[i]?.let { row.genres[i] to it } }
+        }
+        val trending = (tidyTry { tidy.trending(kind) } ?: emptyList()).mapNotNull { t -> t.backdrop?.let { t.genres to it } }
+        suspend fun matchedBefore(filter: TidyFilter): List<String> {
+            val some = tidyTry { repository.items(kind, null, tidyExclude, false, 60, 0, playlist = tidyPlaylist, tidy = filter) } ?: return emptyList()
+            val matches = tidyTry { repository.savedMatches(some) } ?: return emptyList()
+            return some.mapNotNull { matches[it.uid]?.first?.meta?.background?.takeIf(String::isNotBlank) }
+        }
+        val shown = TidyGenres.ALL.filter { (counts["${kind.key}:${TidyIds.genreFolder(it)}"] ?: 0) > 0 }
+        val choices = HashMap<String, List<String>>()
+        shown.forEach { g ->
+            choices[g.key] = yours.filter { it.first and g.mask != 0 }.map { it.second }.distinct()
+                .ifEmpty { matchedBefore(TidyFilter(genreMask = g.mask, trendFirst = true)) }
+                .ifEmpty { trending.filter { it.first and g.mask != 0 }.map { it.second } }
+        }
+        if ((counts["${kind.key}:${TidyIds.OTHER_FOLDER}"] ?: 0) > 0) choices[""] = matchedBefore(TidyFilter(other = true, trendFirst = true))
+        val used = HashSet<String>()
+        val picked = HashMap<String, String>()
+        // Genres with the fewest pictures to pick from choose first.
+        choices.entries.sortedBy { it.value.size }.forEach { (key, from) ->
+            (from.firstOrNull { it !in used } ?: from.firstOrNull())?.let { used += it; picked[key] = it }
+        }
+        synchronized(folderHeroes) { if (counts === tidyFolderCounts) genrePictures[kind] = picked }
+        return picked
+    }
+
+    private var bannerJob: Job? = null
+
+    /** The banner's titles: matched, with their logo and description, before each one's turn comes. */
+    fun warmBanner(cardIds: List<String>) {
+        bannerJob?.cancel()
+        bannerJob = viewModelScope.launch {
+            for (id in cardIds) {
+                val uid = VodHomeIds.uidOf(id) ?: continue
+                if (uid in homeDetailed) continue
+                val item = homeItemByUid(uid) ?: continue
+                if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid) || foundWithOldList(uid)) enrichOne(item)
+                if (homeMatched.containsKey(uid)) fetchDetails(uid)
+                updateHomeRows()
+            }
+        }
+    }
+
+    /** The folder last opened: read again when Tidy View finds something new while it's on screen. */
+    private var openFolder: String? = null
 
     /** A Tidy View folder was opened: read the first page of each of its rows now. */
     fun openTidyFolderPage(folderId: String) {
+        openFolder = folderId
         val rows = tidyFolderRows(folderId)
         homeFocusRow = rows.firstOrNull()
         rows.forEach { uid -> homeGroups.firstOrNull { it.first.uid == uid }?.first?.let { loadInitialHomeRow(it) } }
@@ -1398,6 +1606,7 @@ class OnDemandViewModel @Inject constructor(
         homeActive = false
         ++homeGeneration
         homeLoadJob?.cancel()
+        bannerJob?.cancel()
         homeInitialJobs.values.toList().forEach { it.cancel() }
         homeInitialJobs.clear()
         homeMoreJobs.values.toList().forEach { it.cancel() }
@@ -1662,6 +1871,7 @@ class OnDemandViewModel @Inject constructor(
         // details), with no lookup, like a row from your addons.
         val saved = if (withDetails) repository.savedMatches(items.filter { !homeMatched.containsKey(it.uid) || !homeHits.containsKey(it.uid) }) else emptyMap()
         val cachedPosters = repository.cachedPosters(items.filter { !posters.containsKey(it.uid) })
+        val list = resolver.addonListKey()
         for (item in items) {
             var changed = false
             val previousPoster = posters[item.uid]
@@ -1676,7 +1886,8 @@ class OnDemandViewModel @Inject constructor(
                 homeMatched[item.uid] = hit.meta
                 rememberHomeMatch(item.uid, hit.meta.id)
                 changed = true
-                if (homeMatched.containsKey(item.uid) && homeHits.containsKey(item.uid)) {
+                // Found with another add-on list: shown, but looked up again.
+                if (homeMatched.containsKey(item.uid) && homeHits.containsKey(item.uid) && hit.list == list) {
                     homeTried += item.uid
                     if (detailed) homeDetailed += item.uid
                 }
@@ -1728,6 +1939,9 @@ class OnDemandViewModel @Inject constructor(
     /** One On Demand row added to Home: what it shows (see HomeLiveRow.source) and how many titles. */
     data class HomeScreenRowSpec(val rowId: String, val source: String, val limit: Int, val name: String, val wide: Boolean = false) {
         internal val isContinue get() = source == HomeLiveRow.VOD_CONTINUE
+        internal val isTidy get() = TidyHomeRows.isTidy(source)
+        /** A row of genre or director tiles, not of titles. */
+        internal val isTiles get() = TidyHomeRows.isTiles(source)
     }
     private data class HomeContinueUpdate(
         val pages: Map<HomeScreenRowSpec, List<VodItem>>,
@@ -1748,6 +1962,10 @@ class OnDemandViewModel @Inject constructor(
 
     /** Home's On Demand rows as Nuvio catalog rows, by row id (a row with no titles is left out). */
     val homeScreenRows: StateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>> = _homeScreenRows
+
+    private val _homeScreenTiles = MutableStateFlow<Map<String, com.nuvio.tv.domain.model.Collection>>(emptyMap())
+    /** Home's Genres and Directors rows as Nuvio collections, by row id (left out while there's nothing in them). */
+    val homeScreenTiles: StateFlow<Map<String, com.nuvio.tv.domain.model.Collection>> = _homeScreenTiles.asStateFlow()
 
     /** The catalog's version: changes when a playlist's movies and series are read again. */
     val catalogVersion: StateFlow<Int> = repository.version
@@ -1778,6 +1996,7 @@ class OnDemandViewModel @Inject constructor(
         val generation = ++homeRowsGeneration
         val revision = repository.version.value
         homeRowsJob = viewModelScope.launch {
+            checkAddonList()
             val user = prefs.userState.first()
             val s = prefs.settings.first()
             val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
@@ -1786,22 +2005,37 @@ class OnDemandViewModel @Inject constructor(
                 ParentalControls.isLocked("vod:${c.uid}", c.name, s, user.lockedGroups)
             }.map { it.uid }
             val merge = s.vodMergeDuplicates
+            val tidyVisible = if (specs.none { it.isTidy }) emptyList() else {
+                // Every playlist, like Home's other rows: the one picked on the On Demand page is for that page.
+                cats.filter { c -> !user.hidesVodCategory(c.uid) && c.uid !in excluded }
+                    .also { prepareTidy(user, s, cats, it, picked = null) }
+            }
+            homeSorts = user.vodSorts
             homeItems.keys.filter { it.startsWith("homerow:") && specs.none { sp -> homeRowKey(sp.rowId) == it } }
                 .forEach { homeItems.remove(it) }
             val rowIds = specs.mapTo(HashSet()) { it.rowId }
             homeRowRead.keys.retainAll(rowIds)
+            homeRowCatalog.keys.retainAll(rowIds)
             homeRowEnded.retainAll(rowIds)
             homeRowVersions.keys.filter { it.startsWith("homerow:") && it.removePrefix("homerow:") !in rowIds }
                 .forEach { homeRowVersions.remove(it) }
             for (spec in specs) {
-                if (spec.rowId !in homeRowsPending) continue
+                if (spec.isTiles || spec.rowId !in homeRowsPending) continue
                 // A row set to show all its titles reads a page now and more as you scroll along it.
                 val size = if (spec.limit == 0) HOME_PAGE else spec.limit
                 val (kind, raw) = readHomeRow(spec, 0, size, user, s, cats, excluded, merge)
                 val page = dedupe(emptyList(), withoutRemovedFromHome(raw, user))
+                // Tidy View looked again and this row starts the same: it stays as it is, with what was already scrolled in.
+                val have = homeItems[homeRowKey(spec.rowId)].orEmpty()
+                if (spec.isTidy && homeRowCatalog[spec.rowId] == revision && page.isNotEmpty() && have.size >= page.size &&
+                    page.indices.all { have[it].uid == page[it].uid }) {
+                    homeRowsPending.remove(spec.rowId)
+                    continue
+                }
                 primePosters(page, withDetails = homeRowKey(spec.rowId) in homeWorkingRowKeys())
                 if (generation != homeRowsGeneration || revision != repository.version.value) return@launch
                 setHomeItems(homeRowKey(spec.rowId), page)
+                homeRowCatalog[spec.rowId] = revision
                 homeRowRead[spec.rowId] = raw.size
                 if (spec.limit != 0 || raw.size < size) homeRowEnded += spec.rowId
                 else homeRowEnded -= spec.rowId
@@ -1809,6 +2043,8 @@ class OnDemandViewModel @Inject constructor(
                 homeRowsPending.remove(spec.rowId)
             }
             publishHomeScreenRows()
+            readHomeScreenTiles(specs.filter { it.isTiles }, tidyVisible)
+            if (generation != homeRowsGeneration || revision != repository.version.value) return@launch
             // Posters and names from your addons, the titles still showing the provider's picture first.
             val queue = homeWorkingItems()
             if (queue.any { !homeMatched.containsKey(it.uid) || !homeHits.containsKey(it.uid) }) {
@@ -1817,6 +2053,27 @@ class OnDemandViewModel @Inject constructor(
             }
             enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null })
             warmHomeScreenRowDetails(specs.filterNot { it.isContinue })
+        }
+    }
+
+    /** Home's Genres and Directors rows: Tidy View's own collections, under the row's name. Never the Adult tile. */
+    private suspend fun readHomeScreenTiles(specs: List<HomeScreenRowSpec>, visible: List<VodCategory>) {
+        val ids = specs.mapTo(HashSet()) { it.rowId }
+        if (specs.any { it.rowId in homeRowsPending }) {
+            val built = tidyTry {
+                buildTidy(visible, lists = false, genres = specs.any { it.source == TidyHomeRows.GENRES },
+                    directors = specs.any { it.source == TidyHomeRows.DIRECTORS }, adult = false, firstWaitMs = 0L)
+            } ?: return
+            _homeScreenTiles.value = specs.mapNotNull { spec ->
+                val from = built.collections.firstOrNull { it.id == if (spec.source == TidyHomeRows.GENRES) TidyIds.GENRES else TidyIds.DIRECTORS }
+                // (The first-time "Sorting" and "Finding" cards open nothing: the row waits until there are tiles.)
+                val folders = from?.folders?.filter { canHideTidyFolder(it.id) }.orEmpty()
+                if (from == null || folders.isEmpty()) null
+                else spec.rowId to from.copy(id = HomeLiveRow.KEY_PREFIX + spec.rowId, title = spec.name, folders = folders)
+            }.toMap()
+            homeRowsPending.removeAll(ids)
+        } else if (_homeScreenTiles.value.keys.any { it !in ids }) {
+            _homeScreenTiles.value = _homeScreenTiles.value.filterKeys { it in ids }
         }
     }
 
@@ -1919,6 +2176,12 @@ class OnDemandViewModel @Inject constructor(
         spec: HomeScreenRowSpec, offset: Int, size: Int,
         user: LiveUserState, s: LiveTvSettings, cats: List<VodCategory>, excluded: Set<String>, merge: Boolean
     ): Pair<VodKind?, List<VodItem>> {
+        TidyHomeRows.category(spec.source)?.let { c ->
+            // A genre or director hidden in Tidy View is hidden here too.
+            if (TidyIds.folderIdOf(c)?.let { it in tidyHidden } == true) return null to emptyList()
+            val (sort, seed) = sortOf(c.uid)
+            return c.kind to (tidyTry { readHomePage(c, size, offset, sort, seed) } ?: emptyList())
+        }
         val recentKind = when (spec.source) {
             "recent:movie" -> VodKind.MOVIE
             "recent:series" -> VodKind.SERIES
@@ -1939,6 +2202,8 @@ class OnDemandViewModel @Inject constructor(
 
     /** How far each Home row has read, which rows have no more, and which are loading more. */
     private val homeRowRead = ConcurrentHashMap<String, Int>()
+    /** The catalog version each Home row's titles were read from. */
+    private val homeRowCatalog = ConcurrentHashMap<String, Int>()
     private val homeRowEnded = ConcurrentHashMap.newKeySet<String>()
     private val homeRowLoading = ConcurrentHashMap.newKeySet<String>()
 
@@ -2228,7 +2493,16 @@ class OnDemandViewModel @Inject constructor(
             if (t != null) { useMatch(item, t, detailed = true); return false }
             // Lookups paused or your addons not answering: tried again later (a title that came
             // up during a pause used to keep the provider's picture until the app restarted).
-            if (found == null) return !matchAnswered(item, imdb)
+            if (found == null) {
+                val answered = matchAnswered(item, imdb)
+                // Nothing better with today's add-ons: what it had stays, and isn't looked up again.
+                if (answered) homeHits[item.uid]?.takeIf { it.list != resolver.listNow }?.let { old ->
+                    val kept = old.copy(list = resolver.listNow)
+                    homeHits[item.uid] = kept
+                    repository.saveMatch(item, VodMatchJson.encode(kept), item.uid in homeDetailed)
+                }
+                return !answered
+            }
         }
         useMatch(item, found ?: return false, detailed = false)
         return false
@@ -2289,7 +2563,7 @@ class OnDemandViewModel @Inject constructor(
             if (refreshPictures(listOf(item))) updateHomeRows()
             if (uid in homeDetailed) return@launch
             homeTried += uid
-            if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid)) enrichOne(item, urgent = true)
+            if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid) || foundWithOldList(uid)) enrichOne(item, urgent = true)
             if (!homeMatched.containsKey(uid)) {
                 savePictures(listOf(item))
                 return@launch

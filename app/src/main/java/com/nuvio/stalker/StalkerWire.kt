@@ -112,7 +112,8 @@ internal object StalkerWire {
         val trimmed = command.trim()
         val separator = trimmed.indexOfFirst { it.isWhitespace() }
         if (separator < 0) return trimmed
-        val prefix = trimmed.substring(0, separator).lowercase()
+        // Some portals put the player's name in quotes: 'ffmpeg' http://...
+        val prefix = trimmed.substring(0, separator).trim('\'', '"').lowercase()
         return if (prefix in wrappers) trimmed.substring(separator).trim() else trimmed
     }
 

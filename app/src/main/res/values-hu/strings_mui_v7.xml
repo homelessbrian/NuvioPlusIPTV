@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Ismétlődő csatornák csoportosítása</string>
     <string name="mui7_hidden">Rejtett</string>
     <string name="mui7_hide_group">„%1$s” csoport elrejtése</string>
-    <string name="mui7_live_settings">Live TV beállítások</string>
+    <string name="mui7_live_settings">Élő TV beállítások</string>
     <string name="mui7_lock_removed">Zár eltávolítva</string>
     <string name="mui7_manage_visibility">Láthatóság kezelése</string>
     <string name="mui7_manage_visibility_hint">Válaszd ki, mely csoportok jelenjenek meg</string>

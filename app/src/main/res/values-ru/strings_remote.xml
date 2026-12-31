@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">Добавить в ваш гид</string>
     <string name="remote_guide_entry_subtitle">Узнайте, что делает каждая кнопка, или измените её для этого телевизора</string>
     <string name="remote_guide_subtitle">Выберите кнопку. Нажмите OK, чтобы использовать её параметры справа.</string>
-    <string name="remote_guide_close">Назад к настройкам Live TV</string>
+    <string name="remote_guide_close">Назад к настройкам «Прямой эфир»</string>
     <string name="remote_guide_context">При использовании</string>
-    <string name="remote_screen_live_tv">Просмотр Live TV</string>
+    <string name="remote_screen_live_tv">Просмотр «Прямой эфир»</string>
     <string name="remote_screen_tv_guide">"Телегид"</string>
     <string name="remote_screen_sports">Спорт</string>
     <string name="remote_screen_multiview">Мультипросмотр</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">Показать сведения о потоке</string>
     <string name="remote_action_stream_info_help">Показать технические сведения о видео, звуке и кодеках во встроенном плеере Nuvio.</string>
     <string name="remote_action_channel_info">Показать сведения о канале</string>
-    <string name="remote_action_channel_info_help">Показать небольшой баннер с каналом и текущей передачей, пока Live TV продолжает играть.</string>
+    <string name="remote_action_channel_info_help">Показать небольшой баннер с каналом и текущей передачей, пока «Прямой эфир» продолжает играть.</string>
     <string name="remote_action_next_channel">Следующий канал</string>
     <string name="remote_action_next_channel_help">Перейти к следующему каналу в текущем списке каналов.</string>
     <string name="remote_action_previous_channel">Предыдущий канал в списке</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">Вернуться к последнему просмотренному каналу</string>
     <string name="remote_action_last_channel_help">Во время просмотра канала используйте эту кнопку, чтобы вернуться к последнему каналу, который вы смотрели.</string>
     <string name="remote_action_play_pause">Воспроизведение или пауза</string>
-    <string name="remote_action_play_pause_help">Ставить играющее на паузу или продолжать. Для Live TV нужна доступная пауза / перемотка.</string>
+    <string name="remote_action_play_pause_help">Ставить играющее на паузу или продолжать. Для «Прямой эфир» нужна доступная пауза / перемотка.</string>
     <string name="remote_action_play">Смотреть</string>
     <string name="remote_action_play_help">Запускать или продолжать видео.</string>
     <string name="remote_action_pause">Пауза</string>
-    <string name="remote_action_pause_help">Ставить видео на паузу. Для Live TV нужна доступная пауза / перемотка.</string>
+    <string name="remote_action_pause_help">Ставить видео на паузу. Для «Прямой эфир» нужна доступная пауза / перемотка.</string>
     <string name="remote_action_next_chapter">Следующая глава</string>
     <string name="remote_action_next_chapter_help">Перейти к следующей главе, если у видео есть главы.</string>
     <string name="remote_action_previous_chapter">Предыдущая глава</string>

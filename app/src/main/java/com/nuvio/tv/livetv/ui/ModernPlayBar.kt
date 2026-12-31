@@ -87,6 +87,9 @@ internal fun ModernPlayBar(
     meta: String,
     description: String?,
     poster: String?,
+    /** The game on: its card stands in the poster's place. [gameAired]: a replay, so without the score. */
+    game: com.nuvio.tv.livetv.sports.SportsEvent?,
+    gameAired: Boolean,
     showPosters: Boolean,
     timeline: PanelTimeline?,
     paused: Boolean,
@@ -135,8 +138,6 @@ internal fun ModernPlayBar(
     val inRow = recentFocus != null || rowPillsFocused
     val rowOpen = withRow && inRow
     val selectedTab = rowLists.firstOrNull { it.id == rowSelected } ?: rowLists.firstOrNull()
-    // A game on now: its game card stands in the poster's place, as in the guide.
-    val game = if (mode == PanelMode.LIVE && !browsing) com.nuvio.tv.livetv.sports.rememberLiveGameOn(channel.key) else null
     val posterShown = on(BarPart.POSTER) && showPosters && (!poster.isNullOrBlank() || game != null)
     val marks = androidx.compose.runtime.remember(title) { titleMarks(title) }
 
@@ -319,7 +320,7 @@ internal fun ModernPlayBar(
                         .clip(shape),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (game != null) com.nuvio.tv.livetv.sports.SportsPosterCard(game, Modifier.fillMaxSize())
+                    if (game != null) com.nuvio.tv.livetv.home.GamePosterCard(game, Modifier.fillMaxSize(), aired = gameAired)
                     else LivePosterImage(poster!!, Modifier.fillMaxSize()) {
                         ChannelLogo(channel.logo, backup = channel.logoBackup, size = 34.dp)
                     }
@@ -537,7 +538,7 @@ private fun ModernSeekLine(
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                                     modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
                                 )
-                            } else if (message != null) {
+                            } else if (!message.isNullOrEmpty()) {
                                 Box(
                                     Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
                                         .background(Color.Black.copy(alpha = 0.55f)),

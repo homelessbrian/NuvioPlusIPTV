@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">आगे और सुझाव</string>
+    <string name="nutube_live_start">स्ट्रीम की शुरुआत</string>
+    <string name="nutube_not_interested_done">यह वीडियो यहाँ फिर नहीं दिखेगा।</string>
+    <string name="nutube_description">विवरण</string>
+    <string name="nutube_description_hint">OK पूरा टेक्स्ट खोलता है, ▲ / ▼ से पढ़ें</string>
+</resources>

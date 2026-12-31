@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">See all</string>
     <string name="iptv_od_nothing_yet">Nothing to show yet</string>
-    <string name="iptv_od_nothing_yet_hint">Turn on On Demand for a playlist in Settings → Live TV, or show some groups with the settings button.</string>
+    <string name="iptv_od_nothing_yet_hint">Turn on On Demand for a playlist in Settings → Live TV &amp; extras → Channels &amp; playlists, or show some groups with the settings button.</string>
     <string name="iptv_od_folder_empty">Nothing here from your playlists</string>
     <string name="iptv_od_sort_title">Sort %1$s</string>
     <string name="iptv_od_sort_this_group">Sort this group</string>
@@ -133,7 +133,7 @@
     <string name="iptv_od_err_no_end">The provider did not supply a verifiable end for this video file.</string>
     <string name="iptv_od_err_exists">A file with this name already exists in the folder.</string>
     <string name="iptv_od_err_direct_only">This source is not a supported direct video file. HLS and DASH playlists cannot be downloaded.</string>
-    <string name="iptv_od_network_folder_hint">Use your Network Folder for downloads. Set it up under Live TV → Recordings.</string>
+    <string name="iptv_od_network_folder_hint">Use your Network Folder for downloads. Set it up under Live TV &amp; extras › Recordings &amp; downloads.</string>
     <string name="iptv_od_err_network_folder">Reconnect the Network Folder used for this download.</string>
     <string name="iptv_od_err_reconnect_folder">Reconnect the drive or choose a writable download folder.</string>
     <string name="iptv_od_err_protected">Protected video cannot be saved for offline playback.</string>
@@ -211,4 +211,6 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
 <string name="iptv_od_dl_cant_open_folder">Couldn\'t open the download folder.</string>
+    <string name="iptv_od_episodes_failed">Couldn\'t load the episodes</string>
+    <string name="iptv_od_remove_not_connected">This drive isn\'t connected. The title will be removed from your list. If the file is still on the drive, it stays there.</string>
 </resources>

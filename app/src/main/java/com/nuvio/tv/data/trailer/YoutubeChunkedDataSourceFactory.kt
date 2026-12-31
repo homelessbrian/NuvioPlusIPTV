@@ -19,7 +19,9 @@ import androidx.media3.datasource.TransferListener
  */
 @UnstableApi
 class YoutubeChunkedDataSourceFactory(
-    private val chunkSizeBytes: Long = CHUNK_SIZE
+    private val chunkSizeBytes: Long = CHUNK_SIZE,
+    /** Trailers only: they can be set to go outside the app's VPN. */
+    private val trailer: Boolean = false
 ) : DataSource.Factory {
 
     companion object {
@@ -33,12 +35,13 @@ class YoutubeChunkedDataSourceFactory(
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(15_000)
             .setAllowCrossProtocolRedirects(true)
-            .createDataSource()
-        return YoutubeChunkedDataSource(upstream, chunkSizeBytes)
+        val source = if (trailer) com.nuvio.tv.core.vpn.TrailerVpnRoute.dataSource(upstream)
+            else upstream.createDataSource()
+        return StaysEndedDataSource(YoutubeChunkedDataSource(source, chunkSizeBytes))
     }
 
     private class YoutubeChunkedDataSource(
-        private val upstream: DefaultHttpDataSource,
+        private val upstream: DataSource,
         private val chunkSize: Long
     ) : DataSource {
 
@@ -57,7 +60,9 @@ class YoutubeChunkedDataSourceFactory(
         override fun open(dataSpec: DataSpec): Long {
             val uri = dataSpec.uri
             val host = uri.host.orEmpty()
-            isYouTubeStream = host.contains("googlevideo.com")
+            // Only whole video files take the range parameter below. A streamed trailer's playlists and
+            // pieces carry their settings in the path, and YouTube answers 400 to an added parameter.
+            isYouTubeStream = host.contains("googlevideo.com") && uri.path == "/videoplayback"
 
             if (!isYouTubeStream) {
                 return upstream.open(dataSpec)

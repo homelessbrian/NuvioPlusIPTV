@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Χρήση του Seekr</string>
+    <string name="iptv_seekr_subtitle">Δείχνει εικόνες του Seekr όπου δεν υπάρχει ακόμη εικόνα, σε ταινίες και σειρές. Στέλνει τον τίτλο και τη θέση σας στο seekr.tv</string>
+    <string name="iptv_seekr_key">Κλειδί API Seekr</string>
+    <string name="iptv_seekr_key_desc">Δωρεάν κλειδί στο app.seekr.tv. Μένει σε αυτή την τηλεόραση</string>
+    <string name="iptv_seekr_key_set">Αποθηκεύτηκε</string>
+    <string name="iptv_seekr_key_none">Δεν έχει οριστεί</string>
+    <string name="iptv_seekr_key_hint">Πληκτρολογήστε ή επικολλήστε το κλειδί</string>
+    <string name="iptv_seekr_phone">Εισαγωγή από κινητό</string>
+    <string name="iptv_seekr_phone_scan">Σαρώστε με κινητό στο ίδιο δίκτυο και επικολλήστε το κλειδί</string>
+    <string name="iptv_seekr_key_bad">Το Seekr δεν μπόρεσε να επιβεβαιώσει το κλειδί</string>
+    <string name="iptv_seekr_page_label">Κλειδί API Seekr</string>
+    <string name="iptv_seekr_page_saved">Αποθηκεύτηκε. Μπορείτε να κλείσετε τη σελίδα</string>
+    <string name="iptv_seekr_page_invalid">Αυτό δεν μοιάζει με κλειδί</string>
+</resources>

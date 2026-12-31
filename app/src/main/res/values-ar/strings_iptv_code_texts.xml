@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">رجوع 30 ثانية</string>
+    <string name="iptv_code_forward_30_seconds">تقديم 30 ثانية</string>
+    <string name="iptv_code_picture_quality">جودة الصورة</string>
+    <string name="iptv_code_reload_video">إعادة تحميل الفيديو</string>
+    <string name="iptv_code_replay_video">إعادة التشغيل</string>
+    <string name="iptv_code_channel_hidden">تم الإخفاء. يمكنك استعادتها من إدارة الظهور.</string>
+    <string name="iptv_code_series_premiere">العرض الأول للمسلسل</string>
+    <string name="iptv_code_season_premiere">العرض الأول للموسم</string>
+    <string name="iptv_code_season_finale">ختام الموسم</string>
+    <string name="iptv_code_series_finale">ختام المسلسل</string>
+    <string name="iptv_code_in_theaters">في دور السينما</string>
+    <string name="iptv_code_at_home">للمشاهدة في المنزل</string>
+    <string name="iptv_code_on_disc">على قرص</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="zero">%1$d نسخة</item>
+        <item quantity="one">نسخة واحدة (%1$d)</item>
+        <item quantity="two">نسختان (%1$d)</item>
+        <item quantity="few">%1$d نسخ</item>
+        <item quantity="many">%1$d نسخة</item>
+        <item quantity="other">%1$d نسخة</item>
+    </plurals>
+</resources>

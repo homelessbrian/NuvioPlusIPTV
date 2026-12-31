@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Denne skærm kan skifte opdateringshastighed (%1$s Hz), så film spiller i deres egen hastighed uden ryk.</string>
     <string name="tv_setup_afr_already">Allerede slået til. Denne skærm kan skifte opdateringshastighed (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Denne skærm tilbyder kun %1$s Hz, så skift gør intet, men kan gøre billedet sort.</string>
-    <string name="tv_setup_live_afr_title">Matchning af billedhastighed (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Matchning af billedhastighed (Live-tv)</string>
     <string name="tv_setup_live_afr_on_reason">Denne skærm kan skifte opdateringshastighed, så 50 Hz- og 60 Hz-kanaler spiller jævnt.</string>
     <string name="tv_setup_res_title">Opløsningstilpasning</string>
     <string name="tv_setup_res_choice">Afgør, om tv eller denne boks opskalerer lavere opløsninger. Hvad der ser bedst ud, afhænger af dit tv, så det er op til dig.</string>

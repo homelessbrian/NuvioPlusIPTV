@@ -1,0 +1,232 @@
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
+index a552626..e1a063d 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
+@@ -75,7 +75,10 @@ enum class AppClient(
+     VISIONOS(CLIENTS.VISIONOS.NAME, CLIENTS.VISIONOS.VERSION, CLIENT_NAME_IDS[CLIENTS.VISIONOS.NAME],
+         userAgent = CLIENTS.VISIONOS.USER_AGENT!!, referer = null, postData = String.format(POST_DATA_IOS_MODEL, CLIENTS.VISIONOS.DEVICE_MODEL, CLIENTS.VISIONOS.OS_VERSION)),
+     INITIAL(WEB),
+-    GEO(WEB);
++    GEO(WEB),
++    // Supports auth and still gets plain DASH links. As SmartTube's; last, because positions in this list are stored.
++    TV_SAMSUNG(TV, clientVersion = "5.20260707",
++        userAgent = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1");
+ 
+     constructor(baseClient: AppClient, clientVersion: String? = null, userAgent: String? = null, postData: String? = null, postDataBrowse: String? = null):
+             this(baseClient.clientName, clientVersion ?: baseClient.clientVersion, baseClient.innerTubeName,
+@@ -109,9 +112,9 @@ enum class AppClient(
+     val baseTemplate by lazy { String.format(JSON_POST_DATA_BASE, clientName, clientVersion, clientScreen, userAgent,
+         (postDataBrowser ?: "") + (postData ?: "")) }
+ 
+-    val isAuthSupported by lazy { Helpers.equalsAny(this, TV, TV_LEGACY, TV_EMBED, TV_KIDS, TV_DOWNGRADED) } // NOTE: TV_SIMPLY doesn't support auth
++    val isAuthSupported by lazy { Helpers.equalsAny(this, TV, TV_LEGACY, TV_EMBED, TV_KIDS, TV_DOWNGRADED, TV_SAMSUNG) } // NOTE: TV_SIMPLY doesn't support auth
+     val isWebPotRequired by lazy { Helpers.equalsAny(this, WEB, MWEB, WEB_EMBED, WEB_SAFARI, INITIAL, GEO) }
+-    val isTvPotRequired by lazy { Helpers.equalsAny(this, TV) }
++    val isTvPotRequired by lazy { Helpers.equalsAny(this, TV, TV_SAMSUNG) }
+     // TODO: remove after implement SABR
+     val isPlaybackBroken by lazy { Helpers.equalsAny(this, INITIAL, WEB, WEB_CREATOR, WEB_MUSIC, WEB_SAFARI, ANDROID_VR, GEO, MWEB, WEB_EMBED, TV_EMBED, IOS) }
+     val isReelClient by lazy { Helpers.equalsAny(this, ANDROID_REEL) }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
+index dab0a19..aa50263 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
+@@ -36,11 +36,12 @@ public class VideoInfoService extends VideoInfoServiceBase {
+     private final VideoInfoApi mVideoInfoApi;
+     // TODO: TV clients are broken because of recently introduced '-tcl' player variant (different nParam and nSignature)
+     private final static AppClient[] CLIENT_LIST = {
+-            // Nuvio fork: first, because it returns plain DASH streams without a proof-of-origin token.
+-            // The TV client below is SABR-only and spends seconds on that token before giving up.
+-            AppClient.VISIONOS, // no url formats
+-            AppClient.TV, // Supports auth. Fixes "please sign in" bug! (the best for Premium users)
++            // The TV clients that still get plain DASH links go first, as in SmartTube. VISIONOS was first until YouTube began
++            // to answer 403 on its links (December 2026). See setFirstClient.
+             AppClient.TV_DOWNGRADED, // works with old UAs like old Cobalt and old Xbox (non-tcl players)
++            AppClient.TV_SAMSUNG, // Supports auth. Still contains DASH formats
++            AppClient.VISIONOS, // no url formats
++            AppClient.TV, // Mostly SABR-only, and spends seconds on its token before that shows
+             AppClient.WEB, // Fix video clip blocked in current location
+             AppClient.WEB_EMBED, // Restricted (18+) videos (not working)
+             //AppClient.ANDROID_REEL, // doesn't require pot and cipher (hangs on all engines)
+@@ -58,6 +59,9 @@ public class VideoInfoService extends VideoInfoServiceBase {
+     private AppClient mActualClient = null;
+     @Nullable
+     private AppClient mNextClient = null;
++    /** Where a lookup starts: the client whose links worked last. Null: the first of the list. */
++    @Nullable
++    private static volatile AppClient sFirstClient = null;
+     private boolean mUseAuth;
+     private List<TranslationLanguage> mCachedTranslationLanguages;
+     private boolean mIsUnplayable;
+@@ -147,7 +151,24 @@ public class VideoInfoService extends VideoInfoServiceBase {
+ 
+         // And last, try to switch the client
+         switchNextClientInt();
+-        return mNextClient == CLIENT_LIST[0];
++        // Not true at the end of the list: the caller would then ask the web client first from there on, whose links don't play.
++        return false;
++    }
++
++    /** Lookups start with the client called [name] from the next reset on; an unknown name is the first of the list. */
++    public static void setFirstClient(@Nullable String name) {
++        AppClient first = null;
++        for (AppClient client : CLIENT_LIST) {
++            if (client.name().equals(name)) {
++                first = client;
++            }
++        }
++        sFirstClient = first;
++    }
++
++    private static AppClient firstClient() {
++        AppClient first = sFirstClient;
++        return first != null ? first : CLIENT_LIST[0];
+     }
+ 
+     public void switchNextSubtitle() {
+@@ -160,7 +181,7 @@ public class VideoInfoService extends VideoInfoServiceBase {
+     }
+ 
+     public AppClient getClient() {
+-        return mNextClient != null ? mNextClient : CLIENT_LIST[0];
++        return mNextClient != null ? mNextClient : firstClient();
+     }
+ 
+     private void switchNextClientInt() {
+@@ -307,7 +328,7 @@ public class VideoInfoService extends VideoInfoServiceBase {
+ 
+     private void resetClientInt() {
+         mNextClient = null;
+-        mActualClient = CLIENT_LIST[0];
++        mActualClient = firstClient();
+         persistClient();
+     }
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/VideoInfoServiceBase.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/VideoInfoServiceBase.java
+index 5b4efd4..c05f74d 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/VideoInfoServiceBase.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/VideoInfoServiceBase.java
+@@ -14,17 +14,22 @@ import com.liskovsoft.youtubeapi.videoinfo.models.DashInfo;
+ import com.liskovsoft.youtubeapi.videoinfo.models.DashInfoContent;
+ import com.liskovsoft.youtubeapi.videoinfo.models.DashInfoHeaders;
+ import com.liskovsoft.youtubeapi.videoinfo.models.DashInfoUrl;
++import com.liskovsoft.youtubeapi.videoinfo.models.LiveHead;
+ import com.liskovsoft.youtubeapi.videoinfo.models.VideoInfo;
+ import com.liskovsoft.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat;
+ import com.liskovsoft.youtubeapi.videoinfo.models.formats.VideoFormat;
+ 
+ import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.List;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
+ 
+ import kotlin.Pair;
+ 
+ public abstract class VideoInfoServiceBase {
+     private static final String TAG = VideoInfoServiceBase.class.getSimpleName();
++    private static final Pattern PLAYLIST_N = Pattern.compile("/n/([^/?]+)");
+     private final DashInfoApi mDashInfoApi;
+     private final FileApi mFileApi;
+     protected final AppService mAppService;
+@@ -44,7 +49,10 @@ public abstract class VideoInfoServiceBase {
+ 
+         if (videoInfo.isLive()) {
+             Log.d(TAG, "Enable seeking support on live streams...");
+-            videoInfo.sync(getDashInfo(videoInfo));
++            DashInfo dashInfo = getDashInfo(videoInfo);
++            videoInfo.sync(dashInfo);
++            LiveHead.keep(videoInfo.getVideoDetails().getVideoId(), dashInfo);
++            unlockLivePlaylist(videoInfo);
+         }
+ 
+         videoInfo.setVisitorCookie(getData().getVisitorCookie());
+@@ -80,6 +88,28 @@ public abstract class VideoInfoServiceBase {
+         applySessionPoToken(urlHolders, poToken);
+     }
+ 
++    /** The live playlist's address has the same scrambled n as the links, but in its path: left as it is, its pieces answer 403. */
++    private void unlockLivePlaylist(VideoInfo videoInfo) {
++        String url = videoInfo.getHlsManifestUrl();
++        Matcher found = url != null ? PLAYLIST_N.matcher(url) : null;
++
++        if (found == null || !found.find()) {
++            return;
++        }
++
++        try {
++            Pair<List<String>, List<String>> result = mAppService.bulkSigExtract(
++                    videoInfo.getClient(), Collections.singletonList(found.group(1)), null);
++            String solved = result != null && result.getFirst() != null && !result.getFirst().isEmpty() ? result.getFirst().get(0) : null;
++
++            if (solved != null) {
++                videoInfo.setHlsManifestUrl(url.substring(0, found.start(1)) + solved + url.substring(found.end(1)));
++            }
++        } catch (RuntimeException e) {
++            Log.e(TAG, "Can't unlock the live playlist: %s", e.getMessage());
++        }
++    }
++
+     private static List<String> extractSParams(List<VideoUrlHolder> urlHolders) {
+         List<String> result = new ArrayList<>();
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/models/LiveHead.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/models/LiveHead.java
+new file mode 100644
+index 0000000..82a6909
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/models/LiveHead.java
+@@ -0,0 +1,55 @@
++package com.liskovsoft.youtubeapi.videoinfo.models;
++
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++
++/**
++ * Where a live stream was when its links were looked up: the newest piece and its time on the stream's own clock. The start
++ * time and first piece in DashInfo are rounded for each piece, which is seconds off on a stream that has been on for months.
++ */
++public final class LiveHead {
++    private static final int MAX_KEPT = 16;
++    private static final Map<String, LiveHead> sHeads = new ConcurrentHashMap<>();
++
++    /** The newest piece's number. */
++    public final int number;
++    /** The newest piece's time on the stream's own clock. */
++    public final long timeMs;
++    /** This device's clock when that was so. */
++    public final long atMs;
++
++    private LiveHead(int number, long timeMs, long atMs) {
++        this.number = number;
++        this.timeMs = timeMs;
++        this.atMs = atMs;
++    }
++
++    /** Keeps [videoId]'s; forgets the one before when YouTube didn't say. */
++    public static void keep(String videoId, DashInfo info) {
++        if (videoId == null) {
++            return;
++        }
++
++        sHeads.remove(videoId);
++
++        if (!(info instanceof DashInfoHeaders)) {
++            return;
++        }
++
++        DashInfoHeaders headers = (DashInfoHeaders) info;
++
++        if (headers.getLastSegmentNum() <= 0 || headers.getStreamDurationMs() <= 0) {
++            return;
++        }
++
++        if (sHeads.size() >= MAX_KEPT) {
++            sHeads.clear();
++        }
++
++        sHeads.put(videoId, new LiveHead(headers.getLastSegmentNum(), headers.getStreamDurationMs(), System.currentTimeMillis()));
++    }
++
++    public static LiveHead of(String videoId) {
++        return videoId != null ? sHeads.get(videoId) : null;
++    }
++}

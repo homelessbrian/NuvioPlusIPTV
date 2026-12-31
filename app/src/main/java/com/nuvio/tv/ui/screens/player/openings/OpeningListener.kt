@@ -1,0 +1,231 @@
+package com.nuvio.tv.ui.screens.player.openings
+
+import com.nuvio.tv.openings.Olaf
+import com.nuvio.tv.openings.OlafFinder
+import com.nuvio.tv.openings.OlafPrint
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Finding
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
+import kotlin.io.encoding.Base64
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Listens to the beginning of an episode: keeps how it sounds and compares it with the season's other
+ * episodes. Everything but [heardEnd] belongs to one thread.
+ */
+internal class OpeningListener(
+    private val episode: Int,
+    /** Called again when the opening turns out to end elsewhere. */
+    private val onFound: (HeardOpening, Basis) -> Unit,
+) : AutoCloseable {
+    /** Sound without a gap, [start] is when it begins in the episode. */
+    private class Stretch(val start: Double, val print: OlafPrint) {
+        var samples = 0L
+
+        /** Where the next window to compare begins. */
+        var next = 0.0
+        val seconds get() = samples.toDouble() / Olaf.SAMPLE_RATE
+        val end get() = start + seconds
+    }
+
+    private val others = mutableListOf<HeardEpisode>()
+    private var matcher = OpeningMatcher(others)
+    private val finder = OlafFinder.create()
+
+    /** The last one goes on; the ones before are kept to be compared again. */
+    private val stretches = ArrayDeque<Stretch>()
+
+    /** Of the stretches that are gone. */
+    private val oldPieces = mutableListOf<HeardEpisode.Piece>()
+    private var found = HeardEpisode(episode)
+
+    /** Ready-made openings are among the others. */
+    private var hasReady = false
+
+    /** What the opening stands on, once there is one. */
+    var basis: Basis? = null
+        private set
+
+    /** Openings of other episodes this one gave away, by episode number. */
+    var taught: Map<Int, HeardOpening> = emptyMap()
+        private set
+
+    /** The episodes that sound the same there, this one included, when nothing else told the opening. */
+    var agreeing: Set<Int> = emptySet()
+        private set
+
+    /**
+     * While another season's opening goes on, how far it was heard: here it may be shorter. Read by the
+     * player at the moment of a skip.
+     */
+    @Volatile
+    var heardEnd: Double? = null
+        private set
+
+    /** One of the season's own openings is certain. */
+    val knowsSeason: Boolean get() = others.any { it.isCertain && !it.isOfAnotherSeason }
+
+    /** How far the sound was heard, in seconds of the episode. */
+    val heardUntil: Double get() = stretches.lastOrNull()?.end ?: 0.0
+
+    /**
+     * Openings to compare with, also with what was heard already: the sound can be well ahead by the time they
+     * are downloaded. [areReady] is for those that come from the database.
+     */
+    fun add(more: List<HeardEpisode>, areReady: Boolean = false) {
+        val finder = finder ?: return
+        if (more.isEmpty()) return
+        hasReady = hasReady || areReady
+        for (other in more) {
+            for (piece in other.pieces) {
+                val print = runCatching { Base64.decode(piece.print) }.getOrNull() ?: continue
+                finder.add(others.size, piece.start, print)
+            }
+            others += other
+        }
+        matcher.episodes = others
+        if (basis == Basis.KNOWN) return
+        // From the beginning: an opening may go on from what was heard into what comes next.
+        matcher = OpeningMatcher(others)
+        for (stretch in stretches) {
+            matcher.gap()
+            finder.jump()
+            var time = 0.0
+            while (time < stretch.next) {
+                compare(stretch, time)
+                time += OpeningMatcher.HOP
+            }
+        }
+    }
+
+    /** [count] samples at [Olaf.SAMPLE_RATE] that begin at [time], in seconds of the episode. */
+    fun hear(samples: FloatArray, count: Int, time: Double) {
+        var stretch = stretches.lastOrNull()
+        var skipped = 0
+        if (stretch == null || time < stretch.start - GAP || time > stretch.end + GAP) {
+            stretch = begin(time) ?: return
+        } else if (time < stretch.end - GAP) {
+            // A step back mostly lands in what was heard ahead, and the sound goes on from there.
+            skipped = ((stretch.end - time) * Olaf.SAMPLE_RATE).roundToInt()
+            if (skipped >= count) return
+        }
+        stretch.print.hear(samples, skipped, count - skipped)
+        stretch.samples += count - skipped
+        while (stretch.next + OpeningMatcher.WINDOW + SETTLING <= stretch.seconds) {
+            compare(stretch, stretch.next)
+            stretch.next += OpeningMatcher.HOP
+        }
+    }
+
+    private fun begin(time: Double): Stretch? {
+        val print = OlafPrint.create() ?: return null
+        if (stretches.size == MOST_STRETCHES) {
+            val old = stretches.removeFirst()
+            oldPieces += pieces(old)
+            old.print.close()
+        }
+        matcher.gap()
+        finder?.jump()
+        return Stretch(time, print).also(stretches::addLast)
+    }
+
+    private fun compare(stretch: Stretch, from: Double) {
+        val hits = finder?.look(stretch.print, from, OpeningMatcher.WINDOW).orEmpty()
+        matcher.add(stretch.start + from, hits.map { Hit(it.sound, it.time) })?.let(::take)
+        // Nobody knows where another season's opening ends here while it goes on.
+        heardEnd = found.opening?.takeIf { basis == Basis.GUESSED }?.let(matcher::heardEnd)
+    }
+
+    /** How the episode sounded so far. */
+    fun heard(): HeardEpisode {
+        val pieces = (oldPieces + stretches.flatMap(::pieces)).sortedBy { it.start }
+        // Heard before a step back: once is enough.
+        return found.copy(pieces = pieces.fold(emptyList()) { kept, piece ->
+            if (found.copy(pieces = kept).covers(piece.start, piece.end)) kept else kept + piece
+        })
+    }
+
+    private fun pieces(stretch: Stretch): List<HeardEpisode.Piece> {
+        val pieces = mutableListOf<HeardEpisode.Piece>()
+        var from = 0.0
+        while (stretch.seconds - from >= SHORTEST_PIECE) {
+            val seconds = min(PIECE_SECONDS, stretch.seconds - from)
+            stretch.print.cut(from, seconds)?.let { pieces += HeardEpisode.Piece(stretch.start + from, seconds, Base64.encode(it)) }
+            from += PIECE_SECONDS
+        }
+        return pieces
+    }
+
+    private fun take(finding: Finding) {
+        val other = others[finding.other]
+        val known = found.opening
+        // Its own sound from last time goes on just like it, wherever the opening ends.
+        if (finding.basis == Basis.KNOWN && other.isInherited && other.episode == episode) return
+        if (finding.basis == Basis.GUESSED && basis == Basis.GUESSED && !finding.isCorrection && known != null &&
+            known.length < OpeningRules.SHORTEST_REPEAT && known.end < finding.opening.start
+        ) {
+            // What came before was only a part of the song in a scene.
+            forgetOpening()
+        }
+        // One season may play less of it than the next one, and all of it is wanted.
+        val isLonger = other.isOfAnotherSeason && found.opening?.let { finding.opening.end - it.end > OpeningRules.SAME_TIMES } == true
+        if ((finding.isCorrection || isLonger) && finding.basis == basis &&
+            found.opening?.let { abs(it.start - finding.opening.start) <= OpeningRules.SAME_TIMES } == true
+        ) {
+            found = found.copy(opening = finding.opening)
+            if (finding.taught != null) taught = taught + (other.episode to finding.taught)
+            return onFound(finding.opening, finding.basis)
+        }
+        // The weaker one is good until a better one comes.
+        val isBetter = basis?.let { it < finding.basis } ?: true
+        val isElsewhere = found.opening?.isSamePlace(finding.opening) == false
+        if (isBetter && isElsewhere) taught = emptyMap()
+        if (finding.taught != null && (isBetter || !isElsewhere)) taught = taught + (other.episode to finding.taught)
+        if (!isBetter) return
+        val told = if (finding.basis == Basis.REPEATED) listOf(other.episode) else other.sameIn.orEmpty()
+        val together = if (finding.basis == Basis.PAIRED || told.isEmpty()) told.toSet() else told.toSet() + episode
+        // One of the two watched again is no third episode.
+        if (finding.basis == Basis.KNOWN && told.isNotEmpty() && together.size < 3) return
+        basis = finding.basis
+        agreeing = together
+        found = found.copy(
+            opening = finding.opening,
+            isUnsure = finding.basis <= Basis.UNSURE,
+            sameIn = if (finding.basis == Basis.KNOWN || together.isEmpty()) null else together.sorted(),
+            isInherited = finding.basis == Basis.INHERITED,
+            isNewSong = finding.basis == Basis.REPEATED && hasReady,
+        )
+        onFound(finding.opening, finding.basis)
+    }
+
+    /** What was found isn't it. */
+    fun forgetOpening() {
+        found = HeardEpisode(episode)
+        basis = null
+        taught = emptyMap()
+        agreeing = emptySet()
+        heardEnd = null
+    }
+
+    override fun close() {
+        stretches.forEach { it.print.close() }
+        stretches.clear()
+        finder?.close()
+    }
+
+    companion object {
+        const val PIECE_SECONDS = 60.0
+
+        /** A shorter piece has little to compare with. */
+        const val SHORTEST_PIECE = 5.0
+
+        /** Olaf tells a point once it heard what comes after it. */
+        const val SETTLING = 2.0
+
+        /** What the sound's times may be off, in seconds. */
+        private const val GAP = 0.05
+        private const val MOST_STRETCHES = 4
+    }
+}

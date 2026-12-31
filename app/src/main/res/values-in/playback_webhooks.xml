@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Gunakan HTTPS atau alamat HTTP lokal seperti http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Film</string>
     <string name="webhook_episodes">Episode TV</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Mencakup nama saluran. Pratinjau Panduan dan Multiview tidak disertakan.</string>
+    <string name="webhook_live">TV Langsung</string>
+    <string name="webhook_live_detail">Mencakup nama saluran. Pratinjau Panduan dan Multitampilan tidak disertakan.</string>
     <string name="webhook_chapters">Perubahan bab</string>
     <string name="webhook_credits">Awal kredit</string>
     <string name="webhook_credits_detail">Memerlukan penanda kredit yang dikenali. Waktu pemutaran saja tidak pernah digunakan.</string>

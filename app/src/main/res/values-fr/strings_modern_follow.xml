@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Tout activer</string>
     <string name="mfo_turn_all_off">Tout désactiver</string>
     <string name="mfo_from_your_guide">Depuis votre guide</string>
+    <string name="mfo_on_because" formatted="true">Activée car vous suivez : %1$s</string>
 </resources>

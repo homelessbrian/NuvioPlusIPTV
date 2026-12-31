@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_content_discovery_addons_subtitle">Gere extensões, ordem dos catálogos e coleções</string>
+    <string name="playback_recognize_openings">Reconhecer aberturas pelo som</string>
+    <string name="playback_recognize_openings_sub">Encontra a abertura pela música no arquivo que você reproduz, comparando os episódios da temporada entre si e com o banco de dados aberto nuvio-openings no GitHub. O som nunca sai deste dispositivo.</string>
+    <string name="playback_share_openings">Compartilhar aberturas encontradas</string>
+    <string name="playback_share_openings_sub">Envia os tempos e a impressão digital da abertura para esse banco de dados público, com o episódio e o tamanho, a duração e o nome em hash do arquivo. Nada sobre você ou seus complementos.</string>
+</resources>

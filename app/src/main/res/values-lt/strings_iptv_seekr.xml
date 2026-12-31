@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Naudoti Seekr</string>
+    <string name="iptv_seekr_subtitle">Filmuose ir serialuose rodo Seekr paveikslėlius ten, kur jų dar nėra. Siunčia pavadinimą ir žiūrėjimo vietą į seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API raktas</string>
+    <string name="iptv_seekr_key_desc">Nemokamą raktą gausite app.seekr.tv. Jis lieka šiame televizoriuje</string>
+    <string name="iptv_seekr_key_set">Išsaugotas</string>
+    <string name="iptv_seekr_key_none">Nenustatytas</string>
+    <string name="iptv_seekr_key_hint">Įveskite arba įklijuokite raktą</string>
+    <string name="iptv_seekr_phone">Įvesti iš telefono</string>
+    <string name="iptv_seekr_phone_scan">Nuskaitykite telefonu tame pačiame tinkle ir įklijuokite raktą</string>
+    <string name="iptv_seekr_key_bad">Seekr nepavyko patvirtinti šio rakto</string>
+    <string name="iptv_seekr_page_label">Seekr API raktas</string>
+    <string name="iptv_seekr_page_saved">Išsaugota. Galite uždaryti šį puslapį</string>
+    <string name="iptv_seekr_page_invalid">Tai nepanašu į raktą</string>
+</resources>

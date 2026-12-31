@@ -52,7 +52,8 @@ internal fun PlaybackAudioSection(
             subtitle = stringResource(R.string.audio_night_mode_sub),
             value = nightModeLabel(settings.nightMode),
             enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.NIGHT_MODE) }
+            onClick = { onOpenDialog(PlaybackDialog.NIGHT_MODE) },
+            choice = "profile:player_settings/night_mode"
         )
     }
 
@@ -61,7 +62,8 @@ internal fun PlaybackAudioSection(
         subtitle = stringResource(R.string.audio_remember_delay_per_device_sub),
         checked = settings.rememberAudioDelayPerDevice,
         onToggle = { onUpdate { setRememberAudioDelayPerDevice(!settings.rememberAudioDelayPerDevice) } },
-        enabled = enabled
+        enabled = enabled,
+        choice = "profile:player_settings/remember_audio_delay_per_device"
     )
 
     if (!isExoEngine) return
@@ -74,14 +76,16 @@ internal fun PlaybackAudioSection(
         subtitle = null,
         value = decoderPriorityLabel(settings.decoderPriority),
         enabled = enabled,
-        onClick = { onOpenDialog(PlaybackDialog.DECODER_PRIORITY) }
+        onClick = { onOpenDialog(PlaybackDialog.DECODER_PRIORITY) },
+        choice = "profile:player_settings/decoder_priority"
     )
     SettingsToggleRow(
         title = stringResource(R.string.audio_enable_downmix_title),
         subtitle = stringResource(R.string.audio_enable_downmix_subtitle),
         checked = settings.effectiveDownmixEnabled,
         onToggle = { onUpdate { setDownmixEnabled(!settings.effectiveDownmixEnabled) } },
-        enabled = enabled && settings.isPreferAppDecoder
+        enabled = enabled && settings.isPreferAppDecoder,
+        choice = "profile:player_settings/downmix_enabled"
     )
     if (settings.effectiveDownmixEnabled) {
         SettingsActionRow(
@@ -89,21 +93,24 @@ internal fun PlaybackAudioSection(
             subtitle = null,
             value = settings.audioOutputChannels.displayLabel,
             enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.AUDIO_OUTPUT_CHANNELS) }
+            onClick = { onOpenDialog(PlaybackDialog.AUDIO_OUTPUT_CHANNELS) },
+            choice = "profile:player_settings/audio_output_channels"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_maintain_original_audio_on_downmix_title),
             subtitle = stringResource(R.string.audio_maintain_original_audio_on_downmix_subtitle),
             checked = settings.maintainOriginalAudioOnDownmix,
             onToggle = { onUpdate { setMaintainOriginalAudioOnDownmix(!settings.maintainOriginalAudioOnDownmix) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "profile:player_settings/maintain_original_audio_on_downmix"
         )
         SettingsActionRow(
             title = stringResource(R.string.audio_downmix_lfe_level),
             subtitle = stringResource(R.string.audio_downmix_lfe_level_sub),
             value = downmixLfeLevelLabel(settings.downmixLfeLevel),
             enabled = enabled && !settings.audioOutputChannels.hasLfe,
-            onClick = { onOpenDialog(PlaybackDialog.DOWNMIX_LFE_LEVEL) }
+            onClick = { onOpenDialog(PlaybackDialog.DOWNMIX_LFE_LEVEL) },
+            choice = "profile:player_settings/downmix_lfe_level"
         )
     }
     SettingsToggleRow(
@@ -111,14 +118,16 @@ internal fun PlaybackAudioSection(
         subtitle = stringResource(R.string.audio_tunneled_sub),
         checked = settings.effectiveTunnelingEnabled,
         onToggle = { onUpdate { setTunnelingEnabled(!settings.effectiveTunnelingEnabled) } },
-        enabled = enabled && settings.isTunnelingCompatible
+        enabled = enabled && settings.isTunnelingCompatible,
+        choice = "profile:player_settings/tunneling_enabled"
     )
     SettingsToggleRow(
         title = stringResource(R.string.audio_force_optical_passthrough),
         subtitle = stringResource(R.string.audio_force_optical_passthrough_sub),
         checked = settings.forceOpticalPassthrough && settings.decoderPriority != 0,
         onToggle = { onUpdate { setForceOpticalPassthrough(!settings.forceOpticalPassthrough) } },
-        enabled = enabled && settings.decoderPriority != 0
+        enabled = enabled && settings.decoderPriority != 0,
+        choice = "profile:player_settings/force_optical_passthrough"
     )
 }
 

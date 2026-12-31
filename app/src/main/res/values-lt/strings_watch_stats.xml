@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Žiūrėjimo veikla šiame televizoriuje</string>
     <string name="watch_stats_paused">Sekimas išjungtas. Anksčiau sekta veikla vis dar pasiekiama.</string>
     <string name="watch_stats_no_activity">Šiuo laikotarpiu žiūrėjimo veiklos neužfiksuota.</string>
-    <string name="watch_stats_live_time">Live TV laikas</string>
+    <string name="watch_stats_live_time">Tiesioginė TV laikas</string>
     <string name="watch_stats_on_demand_time">Filmų ir serialų laikas</string>
     <string name="watch_stats_movie_plays">Filmų paleidimai</string>
     <string name="watch_stats_episode_plays">Serijų paleidimai</string>
@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Žanrų veiklos neužfiksuota.</string>
     <string name="watch_stats_today">Šiandien</string>
     <string name="watch_stats_this_week">Šią savaitę</string>
-    <string name="watch_stats_all_time">Visą laiką</string>
+    <string name="watch_stats_all_time">Per visą laiką</string>
     <string name="watch_stats_minutes">%1$d min.</string>
     <string name="watch_stats_under_minute">&lt;1 min.</string>
     <string name="watch_stats_hours_minutes">%1$d val. %2$d min.</string>

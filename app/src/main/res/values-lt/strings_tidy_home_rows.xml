@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Populiaru, žiūrimiausia arba geriausiai įvertinta</string>
+    <string name="home_rows_tidy_lists_hint">Jūsų pavadinimai TMDB tvarka</string>
+    <string name="home_rows_tidy_one_genre">Vienas žanras</string>
+    <string name="home_rows_tidy_one_director">Vienas režisierius</string>
+    <string name="home_rows_tidy_tiles_hint">Plytelių eilutė, po vieną kiekvienam</string>
+    <string name="home_rows_tidy_none">Kol kas nėra iš ko rinktis. Naujo grojaraščio rūšiavimas trunka kelias minutes.</string>
+</resources>

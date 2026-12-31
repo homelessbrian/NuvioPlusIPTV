@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Folosește HTTPS sau o adresă HTTP locală, ca http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filme</string>
     <string name="webhook_episodes">Episoade TV</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Include numele canalului. Previzualizările din Ghid și Multiview sunt excluse.</string>
+    <string name="webhook_live">TV live</string>
+    <string name="webhook_live_detail">Include numele canalului. Previzualizările din Ghid și Multivizualizare sunt excluse.</string>
     <string name="webhook_chapters">Schimbări de capitol</string>
     <string name="webhook_credits">Începutul genericului</string>
     <string name="webhook_credits_detail">Necesită un marcaj de generic recunoscut. Timpul de redare singur nu este folosit niciodată.</string>

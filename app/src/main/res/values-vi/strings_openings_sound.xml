@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Nhận diện đoạn mở đầu qua âm thanh</string>
+    <string name="playback_recognize_openings_sub">Tìm đoạn mở đầu qua nhạc trong tệp bạn phát, bằng cách so sánh các tập trong mùa với nhau và với cơ sở dữ liệu mở nuvio-openings trên GitHub. Âm thanh không bao giờ rời khỏi thiết bị này.</string>
+    <string name="playback_share_openings">Chia sẻ đoạn mở đầu tìm được</string>
+    <string name="playback_share_openings_sub">Gửi thời điểm và dấu vân âm của đoạn mở đầu tới cơ sở dữ liệu công khai đó, kèm tập phim cùng kích thước, thời lượng và tên đã băm của tệp. Không có gì về bạn hay tiện ích của bạn.</string>
+</resources>

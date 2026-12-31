@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Πληροφορίες εφαρμογής εκτός VPN</string>
+    <string name="iptv_vpn_around_fails">Όταν αποτυγχάνει</string>
+    <string name="iptv_vpn_around_off">Απενεργοποιημένο</string>
+    <string name="iptv_vpn_around_detail">Στη λειτουργία όλης της εφαρμογής, αν σκορ, προγράμματα, εικόνες, βαθμολογίες ή τρέιλερ δεν φορτώνουν μέσω VPN, φορτώνουν από την κανονική σας σύνδεση. Τότε οι ιστότοποι αυτοί βλέπουν τη διεύθυνση του σπιτιού σας και τι αναζητείται. Κανάλια, ταινίες, λίστες, οδηγοί και πρόσθετα μένουν στο VPN.</string>
+</resources>

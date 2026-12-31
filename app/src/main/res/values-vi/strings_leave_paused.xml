@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Rời khỏi TV đang tạm dừng?</string>
+    <string name="leave_paused_text">Bạn sẽ mất vị trí đang xem trên kênh này.</string>
+    <string name="leave_paused_keep">Tiếp tục xem</string>
+    <string name="leave_paused_change">Đổi kênh</string>
+    <string name="stalker_box_type">Loại đầu thu</string>
+</resources>

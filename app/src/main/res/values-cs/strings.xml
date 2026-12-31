@@ -1177,7 +1177,7 @@
     <string name="trakt_description">Synchronizujte svůj watchlist, postup sledování, pokračovat ve sledování, scrobblování a osobní seznamy s Trakt.</string>
     <string name="trakt_connected_as">Připojeno jako %1$s</string>
     <string name="trakt_account_login">Přihlášení k účtu</string>
-    <string name="trakt_awaiting_instruction">Přejděte na trakt.tv/activate a zadejte tento kód:</string>
+    <string name="trakt_awaiting_instruction">Přejděte na auth.trakt.tv/activate a zadejte tento kód:</string>
     <string name="trakt_waiting_approval">Čekání na schválení…</string>
     <string name="qr_login_approved">Přihlášení schváleno. Dokončování přihlášení…</string>
     <string name="qr_login_pending">Čekání na schválení na vašem telefonu…</string>
@@ -2021,7 +2021,7 @@
     <string name="trakt_error_public_request_failed">Požadavek Trakt selhal</string>
     <string name="trakt_error_list_not_found_or_private">Seznam Trakt nebyl nalezen nebo není veřejný</string>
     <string name="trakt_error_rate_limit_reached">Bylo dosaženo limitu rychlosti Trakt</string>
-    <string name="trakt_status_enter_activation_code">Zadejte kód na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Zadejte kód na auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synchronizace...</string>
     <string name="trakt_status_sync_completed">Synchronizace dokončena</string>
     <string name="trakt_status_disconnected">Odpojeno od Trakt</string>
@@ -2532,7 +2532,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Překladatel</string>
-    <string name="contributor_role_maintainer">Správce</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Prázdné tělo odpovědi</string>
@@ -2825,4 +2824,5 @@
 
     <string name="settings_home_screen_rows">Řádky domovské obrazovky</string>
     <string name="settings_home_screen_rows_subtitle">Vyberte pořadí řádků na domovské obrazovce</string>
+    <string name="settings_content_discovery_addons_subtitle">Spravujte doplňky, pořadí katalogů a kolekce</string>
 </resources>

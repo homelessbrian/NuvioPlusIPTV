@@ -4,7 +4,7 @@
     <string name="nutube_tab_subscriptions">Abonimet</string>
     <string name="nutube_tab_history">Historia</string>
     <string name="nutube_tab_playlists">Listat</string>
-    <string name="nutube_tab_live">Live</string>
+    <string name="nutube_tab_live">Direkt</string>
     <string name="nutube_tab_music">Muzika</string>
     <string name="nutube_tab_gaming">Lojërat</string>
     <string name="nutube_tab_news">Lajmet</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Kjo video nuk ka kanal për t\'u abonuar."</string>
     <string name="nutube_no_channel_hide">"Kjo video nuk ka kanal për t\'u fshehur."</string>
     <string name="nutube_this_channel">"Ky kanal"</string>
-    <string name="nutube_hidden">"Fshehur: %1$s. Ktheje te Cilësimet, pastaj NuTube."</string>
+    <string name="nutube_hidden">"E fshehur: %1$s. Ktheje te Cilësimet, TV live +, pastaj Muzika dhe NuTube."</string>
     <string name="nutube_comments_newest_off">"Më të rejat së pari nuk është e disponueshme për këtë video."</string>
     <string name="nutube_comments_off">"Komentet janë të fikura për këtë video."</string>
     <string name="nutube_comment_like_failed">"Ky koment nuk mund të pëlqehet nga këtu."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ndrysho rendin"</string>
     <string name="nutube_set_order_sub">"Zgjidh një skedë, pastaj zhvendose lart ose poshtë"</string>
     <string name="nutube_set_drawer_sub">"Llogaria, luajtja dhe çfarë sheh"</string>
+    <string name="nutube_playback_stopped">"Luajtja u ndal (%1$s). Shtypni OK për të provuar përsëri ose Kthehu për t'u kthyer."</string>
 </resources>

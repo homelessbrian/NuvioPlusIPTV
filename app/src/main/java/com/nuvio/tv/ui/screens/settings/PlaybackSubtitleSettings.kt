@@ -105,14 +105,16 @@ internal fun PlaybackSubtitlesSection(
         subtitle = stringResource(R.string.sub_hdr_style_sub),
         checked = style.hdrStyleEnabled,
         onToggle = { onUpdate { setSubtitleHdrStyleEnabled(!style.hdrStyleEnabled) } },
-        enabled = enabled
+        enabled = enabled,
+        choice = "profile:player_settings/subtitle_hdr_style_enabled"
     )
     if (style.hdrStyleEnabled) {
         ColorSettingsItem(
             title = stringResource(R.string.sub_hdr_text_color),
             currentColor = Color(style.hdrTextColor),
             onClick = { onOpenDialog(PlaybackDialog.SUBTITLE_HDR_TEXT_COLOR) },
-            enabled = enabled
+            enabled = enabled,
+            choice = "profile:player_settings/subtitle_hdr_text_color"
         )
         SliderSettingsItem(
             title = stringResource(R.string.sub_hdr_brightness),
@@ -122,14 +124,16 @@ internal fun PlaybackSubtitlesSection(
             maxValue = SubtitleStyleSettings.HDR_BRIGHTNESS_MAX,
             step = 5,
             onValueChange = { brightness -> onUpdate { setSubtitleHdrBrightness(brightness) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "profile:player_settings/subtitle_hdr_brightness"
         )
         SettingsToggleRow(
             title = stringResource(R.string.sub_hdr_dim_player_controls),
             subtitle = stringResource(R.string.sub_hdr_dim_player_controls_sub),
             checked = style.hdrDimPlayerControls,
             onToggle = { onUpdate { setSubtitleHdrDimPlayerControls(!style.hdrDimPlayerControls) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "profile:player_settings/subtitle_hdr_dim_player_controls"
         )
     }
 
@@ -139,7 +143,8 @@ internal fun PlaybackSubtitlesSection(
         subtitle = stringResource(R.string.sub_libass_sub),
         checked = settings.useLibass,
         onToggle = { onUpdate { setUseLibass(!settings.useLibass) } },
-        enabled = enabled
+        enabled = enabled,
+        choice = "profile:player_settings/use_libass profile:player_settings/libass_render_type"
     )
     if (settings.useLibass) {
         SettingsActionRow(
@@ -153,13 +158,15 @@ internal fun PlaybackSubtitlesSection(
             else
                 libassRenderModeLabel(settings.libassRenderMode),
             onClick = { onOpenDialog(PlaybackDialog.LIBASS_RENDER_MODE) },
-            enabled = !settings.effectiveTunnelingEnabled
+            enabled = !settings.effectiveTunnelingEnabled,
+            choice = "profile:player_settings/libass_render_mode"
         )
         SettingsActionRow(
             title = stringResource(R.string.sub_libass_render_scale),
             subtitle = stringResource(R.string.sub_libass_render_scale_sub),
             value = settings.libassRenderScale.label,
-            onClick = { onOpenDialog(PlaybackDialog.LIBASS_RENDER_SCALE) }
+            onClick = { onOpenDialog(PlaybackDialog.LIBASS_RENDER_SCALE) },
+            choice = "profile:player_settings/libass_render_scale"
         )
     }
 }

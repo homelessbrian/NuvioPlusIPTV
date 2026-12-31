@@ -1,8 +1,8 @@
 <resources>
     <string name="usenet_sources_title">Yerleşik Usenet kaynakları</string>
     <string name="usenet_builtin_enabled">Yerleşik indeksleyicilerde ara</string>
-    <string name="usenet_builtin_description">NZB\'leri bulur ve doğrudan sağlayıcılarınızla oynatır. Kimlik bilgileri bu cihazda, bu profilde kalır.</string>
-    <string name="usenet_notice_body">Nuvio, indeksleyicilerinize ve Usenet sağlayıcılarınıza kendi hesaplarınızla doğrudan bu cihazdan bağlanır. Hiçbir şey bir Nuvio veya paylaşılan sunucudan geçmez.\n\n• İndeksleyicileriniz ve sağlayıcılarınız bu cihazın IP adresini görür; evde kullandığınız diğer uygulamalar gibi.\n• API anahtarları ve girişler bu cihazda, bu profilde kalır.\n• Her arama, etkin her indeksleyicide API isabeti kullanır. Sınırları düşük indeksleyicilere daha düşük öncelik verin ve Yalnızca yedek olarak düşük öncelikleri ara seçeneğini açın.\n• Her indeksleyici ve sağlayıcı yine kendi kurallarını ve sınırlarını uygular.</string>
+    <string name="usenet_builtin_description">NZB\'leri bulur ve doğrudan sağlayıcılarınızla oynatır. API anahtarları ve giriş bilgileri bu profilde saklanır ve oynatma listelerinizle birlikte şifreli olarak eşitlenir.</string>
+    <string name="usenet_notice_body">Nuvio, indeksleyicilerinize ve Usenet sağlayıcılarınıza kendi hesaplarınızla doğrudan bu cihazdan bağlanır. Hiçbir şey bir Nuvio veya paylaşılan sunucudan geçmez.\n\n• İndeksleyicileriniz ve sağlayıcılarınız bu cihazın IP adresini görür; evde kullandığınız diğer uygulamalar gibi.\n• API anahtarları ve giriş bilgileri bu profilde saklanır ve oynatma listelerinizle birlikte şifreli olarak eşitlenir.\n• Her arama, etkin her indeksleyicide API isabeti kullanır. Sınırları düşük indeksleyicilere daha düşük öncelik verin ve Yalnızca yedek olarak düşük öncelikleri ara seçeneğini açın.\n• Her indeksleyici ve sağlayıcı yine kendi kurallarını ve sınırlarını uygular.</string>
     <string name="usenet_notice_turn_on">Aç</string>
     <string name="usenet_add_provider">NNTP sağlayıcı ekle</string>
     <string name="usenet_add_indexer">Newznab indeksleyici ekle</string>

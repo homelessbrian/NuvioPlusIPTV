@@ -1630,7 +1630,7 @@
     <string name="trakt_description">Đồng bộ danh sách muốn xem, tiến độ xem, tiếp tục xem, nhật ký phát lại và danh sách cá nhân với Trakt.</string>
     <string name="trakt_connected_as">Đã kết nối với %1$s</string>
     <string name="trakt_account_login">Đăng nhập tài khoản</string>
-    <string name="trakt_awaiting_instruction">Vào trakt.tv/activate và nhập mã này:</string>
+    <string name="trakt_awaiting_instruction">Vào auth.trakt.tv/activate và nhập mã này:</string>
     <string name="trakt_waiting_approval">Đang chờ phê duyệt…</string>
     <string name="qr_login_approved">Đã phê duyệt đăng nhập. Đang hoàn tất đăng nhập...</string>
     <string name="qr_login_pending">Đang chờ phê duyệt trên điện thoại của bạn…</string>
@@ -2693,7 +2693,7 @@
     <string name="trakt_error_public_request_failed">Yêu cầu tới Trakt thất bại</string>
     <string name="trakt_error_list_not_found_or_private">Không tìm thấy danh sách Trakt hoặc danh sách không công khai</string>
     <string name="trakt_error_rate_limit_reached">Đã đạt giới hạn yêu cầu của Trakt</string>
-    <string name="trakt_status_enter_activation_code">Nhập mã tại trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Nhập mã tại auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Đang đồng bộ...</string>
     <string name="trakt_status_sync_completed">Đồng bộ đã hoàn tất</string>
     <string name="trakt_status_disconnected">Đã ngắt kết nối từ Trakt</string>
@@ -3281,7 +3281,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Người dịch</string>
-    <string name="contributor_role_maintainer">Người bảo trì</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Nội dung phản hồi trống</string>
@@ -3662,4 +3661,5 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clip</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Quản lý tiện ích, thứ tự danh mục và bộ sưu tập</string>
 </resources>

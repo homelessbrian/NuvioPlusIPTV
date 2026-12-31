@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Данные приложения в обход VPN</string>
+    <string name="iptv_vpn_around_fails">При сбое</string>
+    <string name="iptv_vpn_around_off">Выкл</string>
+    <string name="iptv_vpn_around_detail">В режиме всего приложения, если счёт, расписания, обложки, оценки или трейлеры не загружаются через VPN, они загружаются через обычное подключение. Тогда эти сайты видят ваш домашний адрес и то, что вы ищете. Каналы, фильмы, плейлисты, телепрограмма и дополнения остаются в VPN.</string>
+</resources>

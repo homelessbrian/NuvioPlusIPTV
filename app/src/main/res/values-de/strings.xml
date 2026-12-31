@@ -914,7 +914,7 @@
     <string name="trakt_description">Synchronisieren Sie Ihre Merkliste, Ihren Fortschritt, Fortsetzen, Scrobbles und persönliche Listen mit Trakt.</string>
     <string name="trakt_connected_as">Verbunden als %1$s</string>
     <string name="trakt_account_login">Kontoanmeldung</string>
-    <string name="trakt_awaiting_instruction">Gehen Sie zu trakt.tv/activate und geben Sie diesen Code ein:</string>
+    <string name="trakt_awaiting_instruction">Gehen Sie zu auth.trakt.tv/activate und geben Sie diesen Code ein:</string>
     <string name="trakt_waiting_approval">Warten auf Genehmigung…</string>
     <string name="qr_login_approved">Anmeldung genehmigt. Anmeldung wird abgeschlossen…</string>
     <string name="qr_login_pending">Warten auf Genehmigung auf Ihrem Smartphone…</string>
@@ -1713,7 +1713,7 @@
     <string name="trakt_error_public_request_failed">Trakt request failed</string>
     <string name="trakt_error_list_not_found_or_private">Trakt list not found or not public</string>
     <string name="trakt_error_rate_limit_reached">Trakt rate limit reached</string>
-    <string name="trakt_status_enter_activation_code">Enter code on trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Enter code on auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Syncing...</string>
     <string name="trakt_status_sync_completed">Sync completed</string>
     <string name="trakt_status_disconnected">Disconnected from Trakt</string>
@@ -2235,7 +2235,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Translator</string>
-    <string name="contributor_role_maintainer">Maintainer</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Empty response body</string>
@@ -2290,4 +2289,5 @@
 
     <string name="settings_home_screen_rows">Startbildschirm-Reihen</string>
     <string name="settings_home_screen_rows_subtitle">Lege die Reihenfolge der Reihen auf deinem Startbildschirm fest</string>
+    <string name="settings_content_discovery_addons_subtitle">Verwalte Add-ons, Katalogreihenfolge und Sammlungen</string>
 </resources>

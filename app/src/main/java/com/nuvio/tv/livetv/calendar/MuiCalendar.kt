@@ -5,6 +5,7 @@ package com.nuvio.tv.livetv.calendar
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.livetv.mui.rememberMuiSteps
+import com.nuvio.tv.livetv.mui.MuiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiRowScroll
 import com.nuvio.tv.livetv.mui.rightEdgeFade
 import androidx.compose.material.icons.filled.Check
@@ -38,8 +39,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.filled.CalendarViewMonth
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -108,6 +109,9 @@ internal class MuiCalRow(
     val tag: String?,
     val badge: String? = null,
     val badgeRed: Boolean = false,
+    /** Which title the poster is of (its id), and whether it's a "movie" or "series": for your add-ons' own poster. */
+    val titleId: String? = null,
+    val titleType: String = "series",
     val onOpen: () -> Unit,
     val onLong: () -> Unit,
 )
@@ -227,9 +231,28 @@ internal fun muiRow(e: CalendarEntry, st: CalendarLiveStatus, use24h: Boolean, o
         tag = muiTag(e),
         badge = badge,
         badgeRed = st.recording || st.series,
+        titleId = e.contentId.takeIf { e.kind != CalendarKind.GAME },
+        titleType = e.type,
         onOpen = onOpen,
         onLong = onLong,
     )
+}
+
+/**
+ * A title's poster by the rest of the app's rule (your poster provider, else the highest add-on that has it), looked up
+ * while the row is on screen; its own ([own]) until then, or when there's no other.
+ */
+@Composable
+private fun calendarPoster(own: String?, id: String?, type: String): String? {
+    if (own == null || id == null || !(id.startsWith("tt") || id.startsWith("tmdb:"))) return own
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resolver = remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).posterResolver()
+    }
+    val found by androidx.compose.runtime.produceState<Pair<String, String?>?>(null, own, id, type) {
+        value = own to resolver.posterInOrder(own, id, null, type)
+    }
+    return found?.takeIf { it.first == own }?.second ?: own
 }
 
 @Composable
@@ -243,7 +266,8 @@ private fun MuiCalRowView(row: MuiCalRow, modifier: Modifier) {
         ) {
             if (row.time != null) MuiText(row.time, size = 14, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.width(72.dp))
             Box(Modifier.size(width = 40.dp, height = 56.dp).clip(RoundedCornerShape(6.dp)).background(Mui.Raised)) {
-                if (row.poster != null) AsyncImage(model = row.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                val poster = calendarPoster(row.poster, row.titleId, row.titleType)
+                if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 MuiText(row.title, size = 16, strong = true)
@@ -371,7 +395,7 @@ internal fun muiCardTitle(e: CalendarEntry): String =
 internal fun MuiCalArt(e: CalendarEntry, modifier: Modifier, logoWidth: androidx.compose.ui.unit.Dp, image: String? = muiCardArt(e)) {
     Box(modifier.background(Mui.Raised), contentAlignment = Alignment.Center) {
         if (e.kind == CalendarKind.GAME) {
-            MuiCalGameArt(e, if (logoWidth > 0.dp) logoWidth * 0.42f else 14.dp)
+            MuiCalGameArt(e, tiny = logoWidth <= 0.dp)
         } else {
             if (image != null) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             val logo = muiTitleLogo(e)
@@ -390,23 +414,46 @@ internal fun MuiCalArt(e: CalendarEntry, modifier: Modifier, logoWidth: androidx
     }
 }
 
+/** A game in the design picked in Sports settings, as on the Sports pages. [tiny]: too small for the names and the score. */
 @Composable
-private fun MuiCalGameArt(e: CalendarEntry, crest: androidx.compose.ui.unit.Dp) {
-    if (e.teams.isEmpty()) {
-        if (e.poster != null) AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest * 1.4f))
+private fun MuiCalGameArt(e: CalendarEntry, tiny: Boolean) {
+    val style = com.nuvio.tv.livetv.mui.CardStyles.current
+    if (e.teams.size != 2) {
+        // A race, a tournament, a fight card: the event's own card.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val event = remember(e.eventId) {
+            runCatching {
+                e.eventId?.let { dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).sportsRepository().eventById(it) }
+            }.getOrNull()
+        }
+        val league = event?.let { com.nuvio.tv.livetv.sports.SportsCatalog.league(it.leagueId) }
+        if (event != null && event.sides.size != 2 && !tiny) {
+            val color = com.nuvio.tv.livetv.mui.officialLeagueColor(league)
+            val icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(com.nuvio.tv.livetv.mui.sportVector(league?.sport ?: com.nuvio.tv.livetv.sports.Sport.OTHER))
+            // Never the running order here: the Calendar doesn't show it anywhere else.
+            val facts = remember(event, context) { com.nuvio.tv.livetv.mui.faceFacts(context, event, league, event.sides, hideScores = true) }
+            com.nuvio.tv.livetv.mui.MuiCardFace(style, facts, color, color, icon, Modifier.fillMaxSize(), crest = null)
+        } else if (e.poster != null) AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(0.62f))
         return
     }
-    Row(Modifier.fillMaxSize()) {
-        e.teams.take(2).forEach { t ->
-            Box(
-                Modifier.weight(1f).fillMaxHeight().background(t.color?.let { androidx.compose.ui.graphics.Color(it).copy(alpha = 0.6f) } ?: Mui.Raised),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (t.logo != null) AsyncImage(model = t.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest))
-                else MuiText(t.abbr ?: t.name.take(3), size = 13, strong = true)
-            }
+    fun color(i: Int) = e.teams[i].color?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color(0xFF3A4150)
+    val crest: @Composable (Int, androidx.compose.ui.unit.Dp) -> Unit = { i, size ->
+        val t = e.teams[i]
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            if (t.logo != null) AsyncImage(model = t.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            else MuiText(t.abbr ?: t.name.take(3), size = if (tiny) 7 else 13, strong = true)
         }
     }
+    if (tiny) { com.nuvio.tv.livetv.mui.MuiTinyFace(style, color(0), color(1), Modifier.fillMaxSize(), crest); return }
+    val facts = remember(e.teams) {
+        val a = e.teams[0].score
+        val b = e.teams[1].score
+        com.nuvio.tv.livetv.mui.FaceFacts(
+            e.teams.map { com.nuvio.tv.livetv.mui.FaceName(it.name, it.abbr ?: it.name.take(3).uppercase()) },
+            if (a != null && b != null) a to b else null
+        )
+    }
+    com.nuvio.tv.livetv.mui.MuiCardFace(style, facts, color(0), color(1), null, Modifier.fillMaxSize(), crest)
 }
 
 /** A small dark label on a picture (the time, the day). [on]: in the accent colour. */
@@ -512,7 +559,7 @@ private fun MuiCalBanner(
         }
         Box(
             Modifier.fillMaxSize().background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                startToEndGradient(
                     0f to Mui.Card, 0.36f to Mui.Card.copy(alpha = 0.9f), 0.62f to Mui.Card.copy(alpha = 0.35f), 1f to Mui.Card.copy(alpha = 0.05f)
                 )
             )
@@ -654,7 +701,7 @@ internal fun MuiAgenda(
                 item(key = "rail|" + rail.label) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MuiText(rail.label, size = 16, strong = true, modifier = Modifier.padding(start = 2.dp))
-                        MuiRowScroll(0.dp) {
+                        MuiRowScroll(MuiGlowRoom) {
                             LazyRow(
                                 Modifier.fillMaxWidth().muiGlowRoom().keepFocusIn(right = true),
                                 state = rowStates[r],
@@ -738,9 +785,9 @@ internal fun MuiWeek(
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { start = start.minusWeeks(1) }
+            MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, Modifier.focusRequester(prevFocus)) { start = start.minusWeeks(1) }
             MuiText(range, size = 17, strong = true)
-            MuiNavButton(Icons.Default.ChevronRight) { start = start.plusWeeks(1) }
+            MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowRight) { start = start.plusWeeks(1) }
             if (start != thisWeek) {
                 MuiPill(stringResource(R.string.iptv_calendar_this_week), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; start = thisWeek })
             }
@@ -861,9 +908,9 @@ internal fun MuiMonth(
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.muiStep(steps, 0), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
+                MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
                 MuiText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 17, strong = true)
-                MuiNavButton(Icons.Default.ChevronRight) { shown = shown.plusMonths(1) }
+                MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowRight) { shown = shown.plusMonths(1) }
                 if (shown != YearMonth.now()) {
                     MuiPill(stringResource(R.string.calendar_today), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; shown = YearMonth.now() })
                 }
@@ -994,7 +1041,7 @@ private fun MuiPanelRow(e: CalendarEntry, time: String?, st: CalendarLiveStatus)
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.size(width = 34.dp, height = 50.dp).clip(RoundedCornerShape(6.dp))) {
-            MuiCalArt(e, Modifier.fillMaxSize(), 0.dp, image = if (e.spoiler) e.poster ?: e.background else e.poster ?: muiCardArt(e))
+            MuiCalArt(e, Modifier.fillMaxSize(), 0.dp, image = calendarPoster(e.poster, e.contentId.takeIf { e.kind != CalendarKind.GAME }, e.type) ?: if (e.spoiler) e.background else muiCardArt(e))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             MuiText(muiCardTitle(e), size = 13, strong = true)

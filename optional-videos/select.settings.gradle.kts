@@ -45,7 +45,9 @@ require(rawSource.resolve("LICENSE-MediaServiceCore").isFile) { "See optional-vi
 // Apply audited upstream MediaServiceCore patches onto a separate cached copy so
 // neither the raw pin cache nor a developer's -PnuvioOneDir checkout is mutated.
 val patchFiles = listOf(
-    file("patches/mediaservicecore-potoken-fixes.patch")
+    file("patches/mediaservicecore-potoken-fixes.patch"),
+    file("patches/mediaservicecore-visitor-id.patch"),
+    file("patches/mediaservicecore-client-order.patch")
 )
 patchFiles.forEach { patch ->
     require(patch.isFile) { "Missing MediaServiceCore patch: ${patch.path}" }

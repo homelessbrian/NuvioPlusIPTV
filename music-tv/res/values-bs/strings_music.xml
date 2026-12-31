@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Bez pauze koristi unaprijed učitan sljedeći strim; blijedjenje omekšava spoj."</string>
     <string name="music_settings_downloads_wait">"Preuzimanja čekaju mrežu bez ograničenja."</string>
     <string name="music_account_waiting_approval">"Čekanje odobrenja prijave"</string>
-    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, Live TV i svoje biblioteke. Pauzira se kada video počne."</string>
+    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, TV uživo i svoje biblioteke. Pauzira se kada video počne."</string>
     <string name="music_settings_downloads_mobile">"Preuzimanja mogu koristiti mobilne podatke."</string>
     <string name="music_settings_detail_lyrics_speed">"Tekst pjesme i napredak prate brzinu."</string>
     <string name="music_settings_pauses_after">"Pauzira reprodukciju nakon odabranog vremena."</string>
@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Vaše plejliste"</string>
     <string name="music_home_from_account">"S vašeg naloga"</string>
     <string name="music_discover_learning">"Otkrij još uči"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Sedmično otkriće"</string>
     <string name="music_discover_weekly_sub">"Vaš sedmični miks svježe muzike — nov svake sedmice"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Radar izdanja"</string>
     <string name="music_discover_radar_sub">"Najnoviji albumi i singlovi izvođača koje puštate"</string>
     <string name="music_discover_fans">"Fanovi vole i"</string>
     <string name="music_discover_fans_sub">"Izvođači bliski onima koje puštate, a koje još niste puštali"</string>
@@ -389,6 +389,7 @@
     <string name="music_back">"Nazad"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d numera"</item>
+        <item quantity="few">"%1$d numere"</item>
         <item quantity="other">"%1$d numera"</item>
     </plurals>
     <string name="music_error_something">"Nešto je pošlo po zlu"</string>
@@ -398,11 +399,12 @@
     <string name="music_share_read_failed">"Nije moguće pročitati tu datoteku."</string>
     <string name="music_share_no_local">"Lokalna muzika nije pronađena. Skenirajte ponovo na TV-u nakon uključivanja diska."</string>
     <string name="music_share_this_device">"ovaj uređaj"</string>
-    <string name="music_share_page_title">"Nuvio Music"</string>
+    <string name="music_share_page_title">"Nuvio muzika"</string>
     <string name="music_share_download_all">"Preuzmi sve (.zip)"</string>
     <string name="music_share_footer">"Samo uređaji na ovoj mreži mogu otvoriti ovu stranicu. Zaustavite dijeljenje s TV-a da je zatvorite."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d numera"</item>
+        <item quantity="few">"%1$d numere"</item>
         <item quantity="other">"%1$d numera"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s na %2$s"</string>

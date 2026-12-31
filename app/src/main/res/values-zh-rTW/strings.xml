@@ -1387,7 +1387,7 @@
     <string name="trakt_description">使用 Trakt 同步您的觀看清單、觀看進度、繼續觀看、記錄和個人清單。</string>
     <string name="trakt_connected_as">以 %1$s 身分連線</string>
     <string name="trakt_account_login">帳戶登入</string>
-    <string name="trakt_awaiting_instruction">前往 trakt.tv/activate 並輸入此代碼：</string>
+    <string name="trakt_awaiting_instruction">前往 auth.trakt.tv/activate 並輸入此代碼：</string>
     <string name="trakt_waiting_approval">正在等待批准…</string>
     <string name="qr_login_approved">登入已批准。正在完成登入…</string>
     <string name="qr_login_pending">正在等待手機上的批准…</string>
@@ -2359,7 +2359,7 @@
     <string name="trakt_error_public_request_failed">Trakt 請求失敗</string>
     <string name="trakt_error_list_not_found_or_private">Trakt 清單不存在或非公開</string>
     <string name="trakt_error_rate_limit_reached">已達 Trakt 速率限制</string>
-    <string name="trakt_status_enter_activation_code">在 trakt.tv/activate 輸入代碼</string>
+    <string name="trakt_status_enter_activation_code">在 auth.trakt.tv/activate 輸入代碼</string>
     <string name="trakt_status_syncing">同步中…</string>
     <string name="trakt_status_sync_completed">同步完成</string>
     <string name="trakt_status_disconnected">已中斷 Trakt 連線</string>
@@ -2920,7 +2920,6 @@
 
     <!-- 貢獻者角色標章 -->
     <string name="contributor_role_translator">翻譯者</string>
-    <string name="contributor_role_maintainer">維護者</string>
 
     <!-- 網路 / 安全 API 錯誤 -->
     <string name="network_error_empty_response_body">空回應主體</string>
@@ -3219,4 +3218,5 @@
 
     <string name="settings_home_screen_rows">主畫面列</string>
     <string name="settings_home_screen_rows_subtitle">選擇主畫面上各列的順序</string>
+    <string name="settings_content_discovery_addons_subtitle">管理附加元件、目錄順序和收藏</string>
 </resources>

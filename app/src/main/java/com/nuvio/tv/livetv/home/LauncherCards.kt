@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.home
 
+import android.content.Context
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.inAppLanguage
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -36,10 +39,10 @@ internal class CardTag(val text: String, val background: Int, val textColor: Int
 }
 
 internal object Tags {
-    val LIVE = CardTag("LIVE", 0xFFE53935.toInt())
-    val NEW = CardTag("NEW", 0xFF2F80ED.toInt())
+    fun live(context: Context) = CardTag(context.inAppLanguage().getString(R.string.home_hero_live), 0xFFE53935.toInt())
+    fun new(context: Context) = CardTag(context.inAppLanguage().getString(R.string.iptv_rec_new_badge), 0xFF2F80ED.toInt())
     val REC = CardTag("REC", 0xE61A1D25.toInt(), dot = 0xFFFF3B30.toInt())
-    val SOON = CardTag("SOON", 0xFFF2A007.toInt(), textColor = 0xFF1A1300.toInt())
+    fun soon(context: Context) = CardTag(context.inAppLanguage().getString(R.string.iptv_sports_badge_soon), 0xFFF2A007.toInt(), textColor = 0xFF1A1300.toInt())
 }
 
 /** What a card shows. Logos are addresses; the pictures are fetched (once, and kept) when drawn. */
@@ -66,8 +69,7 @@ internal sealed class CardSpec {
     }
 
     /**
-     * A game: both teams and the channel showing it. No score or clock: launchers refresh their
-     * rows too rarely for those to stay right, so the card only says what stays true all game.
+     * A game: both teams and the channel showing it, in the design picked in Sports settings.
      */
     class Game(
         val channelName: String?,
@@ -76,14 +78,39 @@ internal sealed class CardSpec {
         /** "NFL · Started 1:00 PM". */
         val status: String?,
         override val tags: List<CardTag>,
+        val look: GameLook,
         /**
-         * "78 – 81" in place of "vs" on the seam. Only for Home's own rows, which redraw as the
-         * score changes; launcher rows leave it out (they refresh too rarely to stay right).
+         * Both scores. Only for Home's own rows, which redraw as the score changes; launcher rows
+         * leave them out (they refresh too rarely to stay right).
          */
-        val score: String? = null
+        val scores: Pair<String, String>? = null,
+        /** The side that lost (0 or 1), drawn paler, or -1. */
+        val paler: Int = -1
     ) : CardSpec() {
         override fun signature() = listOf(
-            "game", channelName, away.sig(), home.sig(), status, tags.joinToString(), score
+            "game", channelName, away.sig(), home.sig(), status, tags.joinToString(), look, scores, paler
+        ).joinToString("\u0001")
+    }
+
+    /** A race, a golf tournament, a fight card: the sport's icon and the event, or who leads it ([rows], Home only). */
+    class Event(
+        val channelName: String?,
+        val sport: com.nuvio.tv.livetv.sports.Sport,
+        /** The league's colour. */
+        val color: Int,
+        val league: String,
+        val leagueShort: String,
+        val title: String,
+        val detail: String?,
+        val rows: List<com.nuvio.tv.livetv.sports.Standing>,
+        /** "1st", in the language on screen. */
+        val first: String,
+        val status: String?,
+        override val tags: List<CardTag>,
+        val look: GameLook
+    ) : CardSpec() {
+        override fun signature() = listOf(
+            "event", channelName, sport, color, league, leagueShort, title, detail, rows, first, status, tags.joinToString(), look
         ).joinToString("\u0001")
     }
 
@@ -102,7 +129,7 @@ internal sealed class CardSpec {
  */
 internal object LauncherCards {
     /** Goes up when the look changes, so every card is drawn again. */
-    const val VERSION = "c3"
+    const val VERSION = "c4"
 
     private val BOLD: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
     private val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -118,7 +145,8 @@ internal object LauncherCards {
         when (spec) {
             is CardSpec.Show -> drawShow(c, shape, spec, LogoArt.of(load(spec.logo)))
             is CardSpec.Channel -> drawChannel(c, shape, spec, LogoArt.of(load(spec.logo)))
-            is CardSpec.Game -> drawGame(c, shape, spec, load(spec.away.logo), load(spec.home.logo))
+            is CardSpec.Game -> GameCardArt.game(c, shape, spec, teamColor(spec.away), teamColor(spec.home), load(spec.away.logo), load(spec.home.logo))
+            is CardSpec.Event -> GameCardArt.event(c, shape, spec)
         }
         return bmp
     }
@@ -237,147 +265,29 @@ internal object LauncherCards {
     // ------------------------------------------------------------------ games
 
     /**
-     * Two flat halves, one in a dark version of each team's colour; each team's badge and name in
-     * its half, "vs" in a dark box on the seam, the channel on top, LIVE and the league in a dark
-     * pill at the bottom. No score or clock (see [CardSpec.Game]).
+     * The dark pill at the foot of a sports card ([GameCardArt]): LIVE and the league or start time, centred on [cx] with
+     * its lower edge at [bottom]. Returns where the room above it ends.
      */
-    private fun drawGame(c: Canvas, shape: CardShape, s: CardSpec.Game, awayLogo: Bitmap?, homeLogo: Bitmap?) {
-        val f = Frame(shape)
-        val q = f.cq
-        val w = f.w
-        val h = f.h
-        val a = teamColor(s.away)
-        val b = teamColor(s.home)
-        c.drawColor(BASE)
-        val fillA = Paint().apply { color = blend(a, 0.5f) }
-        val fillB = Paint().apply { color = blend(b, 0.5f) }
-        val seam = Paint().apply { color = 0xFF0B0D11.toInt() }
-        if (f.tall) {
-            c.drawRect(0f, 0f, w, h / 2f, fillA)
-            c.drawRect(0f, h / 2f, w, h, fillB)
-            c.drawRect(0f, h / 2f - 0.3f * q, w, h / 2f + 0.3f * q, seam)
-        } else {
-            c.drawRect(0f, 0f, w / 2f, h, fillA)
-            c.drawRect(w / 2f, 0f, w, h, fillB)
-            c.drawRect(w / 2f - 0.3f * q, 0f, w / 2f + 0.3f * q, h, seam)
-        }
-
-        // Top: the channel.
-        var regionTop = f.top
-        s.channelName?.takeIf { it.isNotBlank() }?.let { name ->
-            val (text, p) = fitLine(name, 4.4f * q, f.width, MEDIUM, 0xFFE8EDF5.toInt())
-            c.drawText(text, f.cx, f.top - p.ascent(), p)
-            regionTop = f.top + p.fontSpacing + 1f * q
-        }
-
-        // Bottom: LIVE and the league / start time, in a dark pill.
-        var regionBottom = f.bottom
+    fun foot(c: Canvas, status: String?, tags: List<CardTag>, cx: Float, bottom: Float, width: Float, q: Float): Float {
+        val line = status?.takeIf { it.isNotBlank() }
+        if (line == null && tags.isEmpty()) return bottom
         val tagH = 6.4f * q
         val pillH = tagH + 1.8f * q
         val padX = 3f * q
-        val status = s.status?.takeIf { it.isNotBlank() }
-        if (status != null || s.tags.isNotEmpty()) {
-            val sp = textPaint(4.6f * q, 0xFFE3E8F0.toInt(), MEDIUM).apply { clearShadowLayer() }
-            val tw = tagsWidth(s.tags, tagH)
-            val pillGap = if (status != null && s.tags.isNotEmpty()) 2.2f * q else 0f
-            val shown = status?.let { TextUtils.ellipsize(it, sp, f.width - 2 * padX - tw - pillGap, TextUtils.TruncateAt.END).toString() }
-            val pillW = tw + pillGap + (shown?.let { sp.measureText(it) } ?: 0f) + 2 * padX
-            val left = f.cx - pillW / 2f
-            val top = f.bottom - pillH
-            c.drawRoundRect(RectF(left, top, left + pillW, f.bottom), pillH / 2f, pillH / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xD10B0D11.toInt() })
-            drawTags(c, s.tags, left + padX, top + (pillH - tagH) / 2f, tagH)
-            shown?.let { c.drawText(it, left + padX + tw + pillGap, top + pillH / 2f - (sp.descent() + sp.ascent()) / 2f, sp) }
-            regionBottom = top - 1.2f * q
-        }
-
-        val nameSize = 5.2f * q
-        val nameLine = textPaint(nameSize, Color.WHITE, BOLD).fontSpacing
-        val nameAscent = textPaint(nameSize, Color.WHITE, BOLD).ascent()
-        val nameGap = 2.2f * q
-        val vsPaint = textPaint(7f * q, 0xFFE8EDF5.toInt(), BOLD).apply { textAlign = Paint.Align.CENTER; clearShadowLayer() }
-        val radiusCq = when (shape) {
-            CardShape.WIDE -> 8.5f
-            CardShape.SQUARE -> 11f
-            CardShape.TALL -> 13f
-        }
-        val r = radiusCq * q
-        val side = 2 * r + nameGap + nameLine
-
-        if (f.tall) {
-            val vsH = vsPaint.fontSpacing + 1.2f * q
-            val topA = regionTop + ((h / 2f - vsH / 2f - regionTop) - side) / 2f
-            val belowSeam = h / 2f + vsH / 2f
-            val topB = belowSeam + ((regionBottom - belowSeam) - side) / 2f
-            badge(c, s.away, awayLogo, a, f.cx, topA + r, r)
-            drawName(c, s.away.name, f.cx, topA + 2 * r + nameGap - nameAscent, nameSize, f.width)
-            badge(c, s.home, homeLogo, b, f.cx, topB + r, r)
-            drawName(c, s.home.name, f.cx, topB + 2 * r + nameGap - nameAscent, nameSize, f.width)
-            vsBox(c, vsPaint, f.cx, h / 2f, q, s.score, maxW = f.width)
-        } else {
-            val off = w * 0.25f
-            val nameMax = w * 0.40f
-            val top = regionTop + ((regionBottom - regionTop) - side) / 2f
-            val cy = top + r
-            badge(c, s.away, awayLogo, a, f.cx - off, cy, r)
-            badge(c, s.home, homeLogo, b, f.cx + off, cy, r)
-            val baseline = top + 2 * r + nameGap - nameAscent
-            drawName(c, s.away.name, f.cx - off, baseline, nameSize, nameMax)
-            drawName(c, s.home.name, f.cx + off, baseline, nameSize, nameMax)
-            vsBox(c, vsPaint, f.cx, cy, q, s.score, maxW = 2 * (w * 0.25f - r) - 2f * q)
-        }
-    }
-
-    /** "vs" (or the score, when given) in a dark rounded box, centred on ([cx], [cy]). */
-    private fun vsBox(c: Canvas, p: TextPaint, cx: Float, cy: Float, q: Float, score: String? = null, maxW: Float = Float.MAX_VALUE) {
-        val text = score?.takeIf { it.isNotBlank() } ?: "vs"
-        // A long score ("105 – 102") is set smaller so its box stays clear of the badges.
-        if (p.measureText(text) + 5f * q > maxW) p.textSize = p.textSize * ((maxW - 5f * q) / p.measureText(text)).coerceIn(0.5f, 1f)
-        val bw = p.measureText(text) + 5f * q
-        val bh = p.fontSpacing + 1.2f * q
-        c.drawRoundRect(
-            RectF(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f), 2.5f * q, 2.5f * q,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE60B0D11.toInt() }
-        )
-        c.drawText(text, cx, cy - (p.descent() + p.ascent()) / 2f, p)
-    }
-
-    private fun drawName(c: Canvas, name: String, cx: Float, baseline: Float, size: Float, maxW: Float) {
-        val (text, p) = fitLine(name, size, maxW, BOLD, 0xFFF1F4F9.toInt())
-        c.drawText(text, cx, baseline, p)
-    }
-
-    /** A centred line at [size], a little smaller (down to 70%) if that makes it fit, then cut with "…". */
-    private fun fitLine(text: String, size: Float, maxW: Float, face: Typeface, color: Int): Pair<String, TextPaint> {
-        var s = size
-        var p = textPaint(s, color, face).apply { textAlign = Paint.Align.CENTER }
-        while (s > size * 0.7f && p.measureText(text) > maxW) {
-            s *= 0.93f
-            p = textPaint(s, color, face).apply { textAlign = Paint.Align.CENTER }
-        }
-        return TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END).toString() to p
+        val sp = textPaint(4.6f * q, 0xFFE3E8F0.toInt(), MEDIUM).apply { clearShadowLayer() }
+        val tw = tagsWidth(tags, tagH)
+        val pillGap = if (line != null && tags.isNotEmpty()) 2.2f * q else 0f
+        val shown = line?.let { TextUtils.ellipsize(it, sp, width - 2 * padX - tw - pillGap, TextUtils.TruncateAt.END).toString() }
+        val pillW = tw + pillGap + (shown?.let { sp.measureText(it) } ?: 0f) + 2 * padX
+        val left = cx - pillW / 2f
+        val top = bottom - pillH
+        c.drawRoundRect(RectF(left, top, left + pillW, bottom), pillH / 2f, pillH / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xD10B0D11.toInt() })
+        drawTags(c, tags, left + padX, top + (pillH - tagH) / 2f, tagH)
+        shown?.let { c.drawText(it, left + padX + tw + pillGap, top + pillH / 2f - (sp.descent() + sp.ascent()) / 2f, sp) }
+        return top
     }
 
     private fun teamColor(t: CardSpec.Team): Int = t.color ?: hueColor(t.name)
-
-    /** A team's badge: its logo on a light disc (team logos are made for light backgrounds), or its letters on its colour. */
-    private fun badge(c: Canvas, team: CardSpec.Team, logo: Bitmap?, color: Int, cx: Float, cy: Float, r: Float) {
-        val art = logo?.let { trim(it) }?.takeIf { it.width > 0 && it.height > 0 }
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = if (art != null) 0xFFF5F7FA.toInt() else darken(color, 0.12f)
-            setShadowLayer(r * 0.18f, 0f, r * 0.06f, 0x80000000.toInt())
-        }
-        c.drawCircle(cx, cy, r, fill)
-        if (art != null) {
-            val box = r * 1.36f
-            val scale = minOf(box / art.width, box / art.height, MAX_UPSCALE)
-            val bw = art.width * scale
-            val bh = art.height * scale
-            c.drawBitmap(art, null, RectF(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-        } else {
-            val text = team.abbr.ifBlank { initials(team.name) }.take(4).uppercase()
-            centreText(c, text, cx, cy, if (text.length <= 3) r * 0.62f else r * 0.48f, BOLD)
-        }
-    }
 
     // ------------------------------------------------------------------ pieces
 
@@ -471,11 +381,6 @@ internal object LauncherCards {
         }
     }
 
-    private fun centreText(c: Canvas, text: String, cx: Float, cy: Float, size: Float, face: Typeface) {
-        val p = textPaint(size, Color.WHITE, face).apply { textAlign = Paint.Align.CENTER }
-        c.drawText(text, cx, cy - (p.descent() + p.ascent()) / 2f, p)
-    }
-
     private fun textPaint(size: Float, color: Int, face: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = size
         this.color = color
@@ -533,11 +438,6 @@ internal object LauncherCards {
     private fun hueColor(name: String): Int {
         val hue = ((name.lowercase().hashCode().toLong() and 0x7fffffff) % 360).toFloat()
         return Color.HSVToColor(floatArrayOf(hue, 0.55f, 0.6f))
-    }
-
-    private fun darken(color: Int, by: Float): Int {
-        val k = 1f - by
-        return Color.rgb((Color.red(color) * k).toInt(), (Color.green(color) * k).toInt(), (Color.blue(color) * k).toInt())
     }
 
     /** [color] mixed [by] of the way towards the card's dark base. */

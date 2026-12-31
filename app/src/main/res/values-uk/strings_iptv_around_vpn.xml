@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Дані застосунку в обхід VPN</string>
+    <string name="iptv_vpn_around_fails">У разі збою</string>
+    <string name="iptv_vpn_around_off">Вимк</string>
+    <string name="iptv_vpn_around_detail">У режимі всього застосунку, якщо рахунки, розклади, обкладинки, оцінки чи трейлери не завантажуються через VPN, вони завантажуються через звичайне з’єднання. Тоді ці сайти бачать вашу домашню адресу й те, що ви шукаєте. Канали, фільми, плейлисти, телепрограма й доповнення лишаються у VPN.</string>
+</resources>

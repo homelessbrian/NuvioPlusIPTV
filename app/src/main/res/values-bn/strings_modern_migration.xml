@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s অনুসরণ বন্ধ করুন</string>
     <string name="mui_pin_league">%1$s পিন করুন</string>
     <string name="mui_league_off_hint">আমার স্পোর্টস ও টেবিল থেকে সরায়</string>
-    <string name="mui_league_on_hint">আমার স্পোর্টস ও টেবিলে দেখায়</string>
+    <string name="mui_league_on_hint">আমার স্পোর্টস ও টেবিলে দেখায়। আপনার অনুসরণ করা লিগও স্কোর অ্যালার্ট পায়।</string>
     <string name="mui_league_from_team">%1$s আপনার অনুসরণ করা দল থেকে আসে</string>
     <string name="mui_unfollow_team_hint">সরাতে দলটির অনুসরণ বন্ধ করুন</string>
     <string name="mui_no_league_matches">%1$s-এর কোনো ম্যাচ নেই</string>

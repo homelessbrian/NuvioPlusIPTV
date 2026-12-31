@@ -124,7 +124,7 @@ object DriveFolders {
         // at <root>/Android/data/<package>/files, so the root is that path with the tail cut off.
         val suffix = "/Android/data/${context.packageName}/files"
         val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
-        val bases = runCatching { context.getExternalFilesDirs(null).toList() }.getOrDefault(emptyList())
+        val bases = RecordingStorage.appFolders(context)
         for (base in bases) {
             if (base == null || !base.absolutePath.endsWith(suffix)) continue
             val onVol = runCatching { sm?.getStorageVolume(base)?.uuid }.getOrNull()

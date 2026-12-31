@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Що хочете налаштувати?</string>
+    <string name="setup_subtitle">Виберіть те, чим користуєтеся. Решту можна додати пізніше в Налаштуваннях.</string>
+    <string name="setup_skip">Поки пропустити</string>
+    <string name="setup_checking">Перевіряємо ваш акаунт…</string>
+    <string name="setup_welcome_back">З поверненням</string>
+    <string name="setup_bringing_back">Повертаємо ваші налаштування…</string>
+    <string name="setup_iptv_text">ТБ із M3U, Xtream, Stalker або доповнення</string>
+    <string name="setup_addons_text">Фільми й серіали з ваших доповнень</string>
+    <string name="setup_server">Медіасервер</string>
+    <string name="setup_nutube_text">Відео YouTube просто в застосунку</string>
+    <string name="setup_music_text">Пісні, альбоми та плейлисти</string>
+    <string name="setup_usenet_text">Ваш провайдер та індексатор</string>
+    <string name="setup_tag_loading">Завантаження каналів…</string>
+    <string name="setup_tag_check">Перевірте вхід</string>
+    <string name="setup_scan_phone">Відскануйте телефоном</string>
+    <string name="setup_type_remote">Або введіть з пульта</string>
+    <string name="setup_iptv_title">Додайте свої канали</string>
+    <string name="setup_iptv_subtitle">Канали завантажуються, поки ви завершуєте налаштування.</string>
+    <string name="setup_iptv_try_again">Видалити й спробувати ще раз</string>
+    <string name="setup_addons_title">Додайте свої доповнення</string>
+    <string name="setup_addon_link">Посилання на доповнення</string>
+    <string name="setup_debrid_title">Під’єднайте debrid-сервіс</string>
+    <string name="setup_debrid_real">Користуєтеся Real-Debrid? Налаштуйте його у своєму доповненні.</string>
+    <string name="setup_server_title">Під’єднайте медіасервер</string>
+    <string name="setup_with_code">Підключення за кодом</string>
+    <string name="setup_with_login">Адреса сервера та вхід</string>
+    <string name="setup_code_scan">Відскануйте телефоном і увійдіть. Якщо попросять код, введіть цей:</string>
+    <string name="setup_code_moves_on">Сторінка сама перейде далі після підключення.</string>
+    <string name="setup_turn_on">Увімкнути %1$s</string>
+    <string name="setup_adds_to_menu">Додає %1$s до меню</string>
+    <string name="setup_nutube_signin">Після входу з’являться ваші підписки, плейлисти та історія.</string>
+    <string name="setup_music_signin">Після входу з’являться вподобані пісні та плейлисти.</string>
+    <string name="setup_google_title">Увійти через Google (необов’язково)</string>
+    <string name="setup_google_skip">Пропустіть, щоб користуватися без акаунта.</string>
+    <string name="setup_tracking_title">Відстежуйте переглянуте</string>
+    <string name="setup_tracking_subtitle">Завантажує вашу історію та списки.</string>
+    <string name="setup_usenet_title">Додайте сервіси Usenet</string>
+    <string name="setup_usenet_subtitle">Потрібні обидва: провайдер завантажує файли, індексатор їх знаходить.</string>
+    <string name="setup_usenet_save">Перевірити й зберегти</string>
+    <string name="setup_debrid_text">Torbox або Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby або Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl або MDBList</string>
+</resources>

@@ -85,6 +85,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.nuvio.tv.ui.util.tryRequestFocus
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val EMPTY_BRACKETS = Regex("[(\\[{]\\s*[)\\]}]")
+private val WHITE_SPACE_RUN = Regex("\\s+")
+private val REPEATED_DOTS = Regex("([·•|])(?: [·•|])+")
+
 /*
  * The Sports look, shared by every Sports page and pop-up so they all match: dark cards with a
  * thin border, each team on its own band in its colour, a status column on the right, the league
@@ -417,9 +422,12 @@ internal fun GameProgress(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** The status column on the right of a game card: badge, clock, the down and distance, the bar. */
+/** The status column on the right of a game card: badge, clock, the down and distance, the [spread], the bar. */
 @Composable
-internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier = Modifier) {
+internal fun StatusColumn(
+    ev: SportsEvent, playing: Boolean, now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier = Modifier,
+    spread: com.nuvio.tv.livetv.mui.SpreadText? = null,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier
@@ -442,8 +450,9 @@ internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: 
         ev.situation?.takeIf { ev.state == GameState.LIVE && !hideScores }?.let {
             LiveText(it.substringAfter(" · ", it), color = Color(0xFFAAB0BE), size = 9.sp, maxLines = 1)
         }
+        if (spread != null) LiveText(spread.short, color = spread.color, size = 10.sp, weight = FontWeight.Bold, maxLines = 1)
         if (ev.state == GameState.LIVE) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(if (spread != null) 3.dp else 6.dp))
             GameProgress(progressOf(ev, now))
         }
     }
@@ -1294,8 +1303,9 @@ internal object ChannelNameTags {
             }
         }
         val out = kept.joinToString(" ")
-            .replace(Regex("[(\\[{]\\s*[)\\]}]"), " ")      // brackets left empty
-            .replace(Regex("\\s+"), " ")
+            .replace(EMPTY_BRACKETS, " ")      // brackets left empty
+            .replace(WHITE_SPACE_RUN, " ")
+            .replace(REPEATED_DOTS, "$1")      // "a · 720p · b" keeps one dot
             .trim { it in EDGE }
         return if (out.count { it.isLetterOrDigit() } >= 2) out else name.trim()
     }

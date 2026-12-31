@@ -12,7 +12,7 @@
     <string name="webhook_movies">Filmler</string>
     <string name="webhook_episodes">Dizi bölümleri</string>
     <string name="webhook_live">Canlı TV</string>
-    <string name="webhook_live_detail">Kanal adını içerir. Rehber önizlemeleri ve Multiview hariçtir.</string>
+    <string name="webhook_live_detail">Kanal adını içerir. Rehber önizlemeleri ve Çoklu görünüm hariçtir.</string>
     <string name="webhook_chapters">Bölüm değişiklikleri</string>
     <string name="webhook_credits">Bitiş jeneriği başlangıcı</string>
     <string name="webhook_credits_detail">Tanınan bir jenerik işareti gerekir. Yalnızca oynatma süresi asla kullanılmaz.</string>

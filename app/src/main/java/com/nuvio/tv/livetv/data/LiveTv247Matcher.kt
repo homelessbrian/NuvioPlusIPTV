@@ -278,18 +278,7 @@ class LiveTv247Matcher @Inject constructor(
 
     private suspend fun get(url: String): JSONObject? = permits.withPermit {
         withContext(Dispatchers.IO) {
-            runCatching {
-                val c = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 6_000
-                    readTimeout = 8_000
-                }
-                try {
-                    if (c.responseCode !in 200..299) null
-                    else JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-                } finally {
-                    c.disconnect()
-                }
-            }.getOrNull()
+            InfoHttp.json(url)
         }
     }
 

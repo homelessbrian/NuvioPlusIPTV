@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Profillerde göster: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Tümü"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d / %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Burada kapatılan profiller %1$s kaynağından kanal, On Demand veya Sports almaz. Listenin kendisi herkes için kalır"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Burada kapatılan profiller %1$s kaynağından kanal, İsteğe Bağlı veya Spor almaz. Listenin kendisi herkes için kalır"</string>
     <string name="iptv_backup_file">"Yedek dosyası"</string>
     <string name="iptv_backup_file_summary">"Kurulumunuzu dosyaya kaydedin veya geri yükleyin"</string>
-    <string name="iptv_backup_file_description">"Live TV kurulumunuzun tek bir .nptv dosyasındaki kopyası: girişleriyle listeler, rehberler, favoriler, gruplar, Sports ve ayarlar. Setup Sync olmadan veya kendi kopyanızı saklamak için kullanışlı."</string>
+    <string name="iptv_backup_file_description">"Canlı TV kurulumunuzun tek bir .nptv dosyasındaki kopyası: girişleriyle listeler, rehberler, favoriler, gruplar, Spor ve ayarlar. Setup Sync olmadan veya kendi kopyanızı saklamak için kullanışlı."</string>
     <string name="iptv_backup_with_phone">"Telefonla yedekle veya geri yükle"</string>
     <string name="iptv_backup_with_phone_description">"Dosyayı telefonunuza kaydetmek veya geri göndermek için bir kod tarayın"</string>
     <string name="iptv_backup_save_on_tv">"Bu TV'ye yedek kaydet"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Yedek geri yüklendi. Değişen listeler ve rehberler yükleniyor."</string>
     <string name="iptv_backup_restore_failed">"Bu yedek geri yüklenemedi (içinde liste veya rehber yok)."</string>
     <string name="iptv_backup_restore_confirm_title">"Bu yedek geri yüklensin mi?"</string>
-    <string name="iptv_backup_restore_confirm_message">"%1$s tarihinde %2$s üzerinde kaydedildi. Bu TV'nin Live TV kurulumunun yerine geçer. Setup Sync açıksa diğer TV'leriniz de değişir."</string>
+    <string name="iptv_backup_restore_confirm_message">"%1$s tarihinde %2$s üzerinde kaydedildi. Bu TV'nin Canlı TV kurulumunun yerine geçer. Kurulum eşitleme açıksa diğer TV'leriniz de değişir."</string>
     <string name="iptv_backup_restore_confirm_button">"Geri yükle"</string>
     <string name="iptv_backup_not_a_backup">"Bu bir Nuvio + IPTV yedek dosyası (.nptv) değil."</string>
     <string name="iptv_backup_private_note">"Yedek dosyası liste girişlerinizi içerir. Gizli tutun."</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"Gönderildi. Bitirmek için TV'de Geri yükle'yi seçin."</string>
     <string name="iptv_backup_phone_title">"Nuvio + IPTV yedeği"</string>
     <string name="iptv_backup_phone_save_heading">"Yedek kaydet"</string>
-    <string name="iptv_backup_phone_save_text">"Bu TV'nin Live TV kurulumunu telefonunuza .nptv dosyası olarak kaydeder."</string>
+    <string name="iptv_backup_phone_save_text">"Bu TV'nin Canlı TV kurulumunu telefonunuza .nptv dosyası olarak kaydeder."</string>
     <string name="iptv_backup_phone_save_button">"Yedek dosyasını kaydet"</string>
     <string name="iptv_backup_phone_restore_heading">"Yedeği geri yükle"</string>
     <string name="iptv_backup_phone_restore_text">"TV'ye göndermek için bir .nptv dosyası seçin. TV'de onaylayana kadar hiçbir şey değişmez."</string>
@@ -98,12 +98,12 @@
     <string name="iptv_calendar_view_week">Hafta</string>
     <string name="iptv_calendar_on_my_tv">TV\'mde</string>
     <string name="iptv_calendar_unwatched_only">Yalnızca izlenmemişler</string>
-    <string name="iptv_calendar_prime_time">Prime time</string>
+    <string name="iptv_calendar_prime_time">Ana kuşak</string>
     <string name="iptv_calendar_news_talk_shows">Haber ve sohbet programları</string>
     <string name="iptv_calendar_check_connection">Bağlantını kontrol edip tekrar dene.</string>
     <string name="iptv_calendar_load_failed">Takvim yüklenemedi</string>
     <string name="iptv_calendar_empty_nothing_yet">Burada henüz bir şey yok. İzlediğin programlar, Kitaplığındakiler ve zilini açtıkların yeni bölümleriyle burada görünür.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Programlarından hiçbiri şu anda Live TV rehberinde yok. Rehberin genelde önümüzdeki birkaç günü kapsar.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Programlarından hiçbiri şu anda Canlı TV rehberinde yok. Rehberin genelde önümüzdeki birkaç günü kapsar.</string>
     <string name="iptv_calendar_empty_nothing_coming">Önümüzdeki dört ayda bir şey yok.</string>
     <string name="iptv_calendar_all_caught_up">Her şey güncel.</string>
     <string name="iptv_calendar_empty_nothing_aired">Son bir ayda yayınlanan bir şey yok.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Bugünkü programlar alınıyor…</string>
     <string name="iptv_calendar_no_new_today">Bugün için yeni bölüm bulunamadı.</string>
     <string name="iptv_calendar_nothing_with_filter">Bu filtreyle burada bir şey yok.</string>
-    <string name="iptv_calendar_following_empty_note">İzlediğin veya Kitaplığında tuttuğun programlar (Trakt, Simkl veya MDBList listelerindeki de dahil) senin için takip edilir. Eklemek için bir programın sayfasında, Live TV\'de veya Arama\'da (OK\'e basılı tutarak) zili aç.</string>
+    <string name="iptv_calendar_following_empty_note">İzlediğin veya Kitaplığında tuttuğun programlar (Trakt, Simkl veya MDBList listelerindeki de dahil) senin için takip edilir. Eklemek için bir programın sayfasında, Canlı TV\'de veya Arama\'da (OK\'e basılı tutarak) zili aç.</string>
     <string name="iptv_calendar_nothing_followed">Henüz takip edilen bir şey yok</string>
     <string name="iptv_calendar_no_hidden_shows">Gizli program yok.</string>
     <string name="iptv_calendar_show_again_hint">OK: Takvimde yeniden göster</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Hafta ›</string>
     <string name="iptv_calendar_detail_hint">Ayrıntılarını burada görmek için bir şeyi vurgula</string>
     <string name="iptv_calendar_ok_open_sports">OK  Spor\'da aç</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TV seçenekleri</string>
+    <string name="iptv_calendar_ok_live_options">OK  Canlı TV seçenekleri</string>
     <string name="iptv_calendar_ok_show_page">OK  Program sayfası</string>
     <string name="iptv_calendar_hold_ok_more">OK\'e basılı tut  Daha fazla seçenek</string>
     <string name="iptv_calendar_nothing_on_day">Bu günde bir şey yok</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">\"%1$s\" henüz hiçbir şey kaydetmedi. Birkaç saniye ver.</string>
     <string name="iptv_rec_new_button">+ Yeni Kayıt</string>
     <string name="iptv_rec_empty_title">Henüz kayıt yok</string>
-    <string name="iptv_rec_empty_hint">Live TV rehberinde bir programda OK\'e basılı tut ve Kaydet veya Dizi Kaydet\'i seç. Saate veya anahtar kelimeye göre zamanlamak için + Yeni Kayıt\'ı kullan.</string>
+    <string name="iptv_rec_empty_hint">Canlı TV rehberinde bir programda OK\'e basılı tut ve Kaydet veya Dizi Kaydet\'i seç. Saate veya anahtar kelimeye göre zamanlamak için + Yeni Kayıt\'ı kullan.</string>
     <string name="iptv_rec_more_recording_now">Ve şu anda %1$d kayıt daha</string>
     <string name="iptv_rec_tab_recorded">Kaydedilenler</string>
     <string name="iptv_rec_tab_scheduled">Planlandı</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Tekrarı durdur</string>
     <string name="iptv_rec_start_early">Kayda Erken Başla</string>
     <string name="iptv_rec_keep_after">Kayda Sonrasında Devam Et</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: her bölümden bu kadar önce başlar. Zaten ayarlanmış bölümler de değişir. Varsayılan, Ayarlar › Live TV › Kayıtlar\'dakini izler.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: sıkça uzayan programlar için her bölümden sonra bu kadar devam eder. Zaten ayarlanmış bölümler de değişir. Varsayılan, Ayarlar › Live TV › Kayıtlar\'dakini izler.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: her bölümden bu kadar önce başlar. Ayarlanmış bölümler de değişir. Varsayılan, Ayarlar › Canlı TV + › Kayıtlar ve indirmeler ayarını izler."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: sık sık uzayan programlar için her bölümden sonra bu kadar daha sürer. Ayarlanmış bölümler de değişir. Varsayılan, Ayarlar › Canlı TV + › Kayıtlar ve indirmeler ayarını izler."</string>
     <string name="iptv_rec_keep_detail">%1$s: yenileri kaydedildikçe eski bölümler silinir.</string>
     <string name="iptv_rec_keep_the_last">Son %1$d Taneyi Sakla</string>
     <string name="iptv_rec_keep_all_episodes">Tüm Bölümleri Sakla</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Bugün · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Yarın · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Skorlar %1$s önce güncellendi</string>
-    <string name="iptv_sports_no_playlist_notice">Henüz çalma listesi yok. Ayarlar › Live TV › Çalma Listeleri ve Rehberler\'e git ve bir Xtream girişi veya M3U bağlantısı ekle.</string>
+    <string name="iptv_sports_no_playlist_notice">"Henüz çalma listesi yok. Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümüne git ve Xtream girişi veya M3U bağlantısı ekle."</string>
     <string name="iptv_sports_looking_for_channel">%1$s için kanal aranıyor…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s bunu baştan oynatamıyor</string>
     <string name="iptv_sports_found_channel">%2$s için %1$s bulundu</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: maç bilgisi  ·  OK\'e basılı tut: izle  ·  ◀ ▶ satırda gezin</string>
     <string name="iptv_sports_hint_window">OK: maç bilgisi  ·  OK\'e basılı tut: pencerede izle</string>
     <string name="iptv_sports_hint">OK: maç bilgisi  ·  OK\'e basılı tut: izle</string>
-    <string name="iptv_sports_no_playlist_list">Henüz çalma listesi yok: maçları buradan izlemek için Ayarlar › Live TV › Çalma Listeleri ve Rehberler\'den bir tane ekle. Skorlar ve saatler yine de gösterilir.</string>
+    <string name="iptv_sports_no_playlist_list">"Henüz çalma listesi yok: maçları buradan izlemek için Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden bir tane ekle. Skorlar ve saatler yine gösterilir."</string>
     <string name="iptv_sports_live_now">ŞİMDİ CANLI</string>
     <string name="iptv_sports_coming_up">YAKLAŞAN</string>
     <string name="iptv_sports_schedule">FİKSTÜR</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Henüz skor yok</string>
     <string name="iptv_sports_watching_on">İZLENİYOR</string>
     <string name="iptv_sports_also_on">%1$s kanalında da</string>
-    <string name="iptv_sports_home">Ana Sayfa</string>
-    <string name="iptv_sports_away">Uzak</string>
+    <string name="iptv_sports_home">Ev sahibi</string>
+    <string name="iptv_sports_away">Deplasman</string>
     <string name="iptv_sports_getting_todays_games">Bugünkü maçlar alınıyor…</string>
     <string name="iptv_sports_not_following_teams">Henüz hiçbir takım takip etmiyorsun.</string>
     <string name="iptv_sports_nothing_from_teams">Bu günde takımlarından bir şey yok.</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Yalnızca %1$s kanalları</string>
     <string name="iptv_sports_more_other_regions">Diğer bölgelerden +%1$d</string>
     <string name="iptv_sports_looking_through_channels">Kanalların aranıyor…</string>
-    <string name="iptv_sports_no_playlist_add_one">Henüz çalma listesi yok. Ayarlar › Live TV › Çalma Listeleri ve Rehberler\'den bir tane ekle.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Henüz çalma listesi yok. Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden bir tane ekle."</string>
     <string name="iptv_sports_channels_checked_from">Kanalların bu maç için %1$s itibarıyla denetleniyor. Şimdi aramak için Kanalı Düzelt\'i aç ve Kanal Bul\'u seç.</string>
     <string name="iptv_sports_not_found_yet">"Kanallarında henüz bulunamadı. Bu sayfa açıkken her dakika yeniden denetlenir. "</string>
     <string name="iptv_sports_not_in_guides">"Şu anda kanallarının rehberlerinde yok. Rehberler gün içinde güncellenir, o yüzden başlangıca yakın tekrar bak. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Denetimler maç sayfalarında ve TV rehberindeki gruplandırılmış kanallarda çalışır.</string>
     <string name="iptv_sports_settings_subtitle">Skorlar ve fikstürler, ve her maçı kanallarından hangilerinin gösterdiği</string>
     <string name="iptv_sports_turned_off">Spor Kapalı</string>
-    <string name="iptv_sports_turned_off_hint">Spor sayfası, maç hatırlatmaları ve bilgi çubuğundaki skorlar kapalı. Ayarlar → Menü ve Özellikler\'den açılıp kapatılır.</string>
+    <string name="iptv_sports_turned_off_hint">"Spor sayfası, maç hatırlatmaları ve bilgi çubuğundaki skorlar kapalı. Ayarlar › Canlı TV + › Ana sayfa ve menü bölümünden açılıp kapatılır."</string>
     <string name="iptv_sports_your_teams">Takımların</string>
     <string name="iptv_sports_teams_leagues_follow">Takip Ettiğim Takımlar ve Ligler</string>
     <string name="iptv_sports_follow_none">Henüz bir şey yok. Sporlarım\'da görmek için takım ve lig takip et.</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Skor Gecikmesi</string>
     <string name="iptv_sports_score_delay_hint">IPTV canlı maçın gerisinde kalır. Skorlar, maç saatleri, sonuçlar ve skor uyarıları, sen görmeden görünmemeleri için bu kadar bekler</string>
     <string name="iptv_sports_score_info_bar">Bilgi Çubuğunda Skor</string>
-    <string name="iptv_sports_score_info_bar_hint">Maç izlerken Live TV\'nin bilgi çubuğunda canlı skoru gösterir</string>
+    <string name="iptv_sports_score_info_bar_hint">Maç izlerken Canlı TV\'nin bilgi çubuğunda canlı skoru gösterir</string>
     <string name="iptv_sports_game_card_panel">Bilgi Panelinde Maç Kartı</string>
     <string name="iptv_sports_game_card_panel_hint">İzlerken OK\'e bastığında maçın kartını sağ üst köşede gösterir. Kapalıysa: yalnızca bilgi çubuğundaki küçük skor</string>
     <string name="iptv_sports_pinned_scoreboards">Sabitlenmiş Skor Tabloları</string>
@@ -533,8 +533,10 @@
     <string name="iptv_sports_how_early_hint">Hatırlatmanın ne zaman geleceği</string>
     <string name="iptv_sports_auto_switch_game">Maça Otomatik Geç</string>
     <string name="iptv_sports_auto_switch_game_hint">Hatırlatma çalınca Nuvio maç başlamadan bir dakika önce maça geçer (iptal için 10 saniyen var). Yalnızca Nuvio açıkken. Her maçın kendi sayfasındaki seçimi önce gelir</string>
-    <string name="iptv_sports_scoring_alerts">Takımlarım İçin Skor Uyarıları</string>
-    <string name="iptv_sports_scoring_alerts_hint">Takımlarından biri gol atınca köşede küçük bir kart, maç bitince final skoru; uygulamada nerede olursan ol</string>
+    <string name="iptv_sports_scoring_alerts">Skor Uyarıları</string>
+    <string name="iptv_sports_scoring_alerts_hint">Takımlarından biri gol atınca köşede küçük bir kart, maç bitince final skoru; uygulamada nerede olursan ol.</string>
+    <string name="iptv_sports_league_alerts">Takip Ettiğim Liglerin Uyarıları</string>
+    <string name="iptv_sports_league_alerts_hint">Yalnızca takımlarınız için değil, takip ettiğiniz liglerdeki her maç için skor uyarıları. Basketbol gibi çok sayı atılan sporların ligleri için yalnızca final skoru.</string>
     <string name="iptv_sports_find_channels_again">Kanalları Yeniden Bul</string>
     <string name="iptv_sports_find_channels_again_hint">Bugünkü maçlar için kanallarını ve rehberini şimdi tarar</string>
     <string name="iptv_sports_updating">Spor güncelleniyor…</string>
@@ -560,7 +562,7 @@
     <string name="iptv_sports_leagues_on_page">Spor sayfasındaki ligler</string>
     <string name="iptv_sports_leagues_on_page_hint">OK birini açar veya kapatır. İçinde takım takip ettiğin ligler her zaman görünür.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK bir grubu işaretler. Kanalları her maçın listesinin en üstüne çıkar, başka yerlerdeki kanalların üstüne. Kanalı Düzelt ile seçtiğin kanallar yine de önce gelir.</string>
-    <string name="iptv_sports_no_groups_yet">Henüz kanal grubu yok. Önce Live TV\'de bir çalma listesi ekle.</string>
+    <string name="iptv_sports_no_groups_yet">Henüz kanal grubu yok. Önce Canlı TV\'de bir çalma listesi ekle.</string>
     <string name="iptv_sports_channel_links_dialog">Kanal bağlantıların</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK bir bağlantıyı kaldırır. Maçları kanallarını yeniden kendi başlarına bulmaya döner.</string>
     <string name="iptv_sports_no_links_yet">Henüz bağlantı yok. Bir maçta OK\'e basılı tut → Kanalı Düzelt, doğru kanalı seç, sonra kullanmaya devam etmek için bir kanal veya takım seç.</string>
@@ -670,7 +672,7 @@
     <string name="iptv_sports_switching_in">%1$d İÇİNDE GEÇİLİYOR</string>
     <string name="iptv_sports_switch_now">Şimdi geç</string>
     <string name="iptv_sports_full_time">MAÇ SONU</string>
-    <string name="iptv_sports_picker_subtitle">Takımlar: maçları, hatırlatmaları ve skor uyarıları. Ligler: Sporlarım\'daki fikstürleri.</string>
+    <string name="iptv_sports_picker_subtitle">Takımlar: maçları, hatırlatmaları ve skor uyarıları. Ligler: Sporlarım\'daki fikstürleri. Takip ettiğiniz ligler için de skor uyarıları gelir.</string>
     <string name="iptv_sports_search_teams_leagues">Takım ve lig ara</string>
     <string name="iptv_sports_arrange">↕  Düzenle</string>
     <string name="iptv_sports_done">✓  Bitti</string>
@@ -774,7 +776,7 @@
     <string name="iptv_sports_stat_behind">GERİDE</string>
     <string name="iptv_sports_stat_record">DURUM</string>
     <string name="iptv_sports_stat_streak">SERİ</string>
-    <string name="iptv_sports_stat_home">ANA SAYFA</string>
+    <string name="iptv_sports_stat_home">EV SAHİBİ</string>
     <string name="iptv_sports_stat_away">DEPLASMAN</string>
     <string name="iptv_sports_player_age">Yaş %1$s</string>
     <string name="iptv_sports_player_height">Boy %1$s</string>
@@ -838,7 +840,7 @@
     <string name="iptv_rec_name_save_failed">Kayıt adı kaydedilemedi</string>
     <string name="iptv_sports_pick_game_see_here">Burada görmek için bir maç seç</string>
     <string name="iptv_sports_hold_ok_watch_here">Gezinirken burada izlemek için bir maçta OK\'e basılı tut.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Henüz çalma listesi yok: maçları burada izlemek için Ayarlar › Live TV › Çalma Listeleri ve Rehberler\'den bir tane ekle</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Henüz çalma listesi yok: maçları burada izlemek için Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden bir tane ekle"</string>
     <string name="iptv_sports_finished_ok_results">"Bitti  ·  OK: sonuçlar, özetler ve tekrarlar"</string>
     <string name="iptv_sports_not_found_ok_page">"Kanallarında henüz bulunamadı  ·  OK: maç sayfası"</string>
     <string name="iptv_sports_on_channel_hold_ok">"%1$s kanalında  ·  Burada izlemek için OK\'e basılı tut"</string>
@@ -868,7 +870,7 @@
     <string name="iptv_multiview_loading_games_hint">Bugünkü maçlar alınıyor ve kanalları bulunuyor. İlk sefer biraz sürebilir.</string>
     <string name="iptv_multiview_no_live_games">Canlı maç yok</string>
     <string name="iptv_multiview_no_live_games_hint">Spor maçların canlıyken veya başlamak üzereyken burada görünür.</string>
-    <string name="iptv_multiview_no_channels">Kullanılabilir kanal yok. Live TV ayarlarından bir çalma listesi ekle.</string>
+    <string name="iptv_multiview_no_channels">Kullanılabilir kanal yok. Canlı TV ayarlarından bir çalma listesi ekle.</string>
     <string name="iptv_multiview_no_matching_channels">Eşleşen kanal yok.</string>
     <string name="iptv_multiview_folded">Katlandı</string>
     <string name="iptv_multiview_playing_here">Burada oynatılıyor</string>
@@ -896,7 +898,7 @@
     <string name="iptv_fix_match_no_results">Hiçbir şey bulunamadı. Daha kısa bir ad dene, Tümü / Programlar / Filmler\'i değiştir, yılı temizle veya IMDb ID\'yi yapıştır.</string>
     <string name="iptv_fix_match_back_to_automatic">Otomatik\'e Dön</string>
     <string name="iptv_fix_match_current">Güncel</string>
-    <string name="iptv_fix_match_show">Göster</string>
+    <string name="iptv_fix_match_show">Dizi</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Bölme ekle</string>
     <string name="iptv_sports_remove_pane">Bölmeyi kaldır</string>
@@ -1089,17 +1091,17 @@
     <string name="iptv_calendar_recording_new_episodes">Yeni bölümler kaydediliyor</string>
     <string name="iptv_calendar_record_on">%1$s üzerinde kaydet</string>
     <string name="iptv_calendar_records_when_in_guide">Rehberindeyken kaydeder</string>
-    <string name="iptv_calendar_live_tv_options">Live TV seçenekleri</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · SONRAKİ BÖLÜM</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · BU BÖLÜM</string>
+    <string name="iptv_calendar_live_tv_options">Canlı TV seçenekleri</string>
+    <string name="iptv_calendar_live_tv_next_episode">CANLI TV · SONRAKİ BÖLÜM</string>
+    <string name="iptv_calendar_live_tv_this_episode">CANLI TV · BU BÖLÜM</string>
     <string name="iptv_calendar_record_on_when">%1$s üzerinde kaydet · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TV seçenekleri (kaydet, hatırlat, kanal…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Canlı TV seçenekleri (kaydet, hatırlat, kanal…)</string>
     <string name="iptv_calendar_series_premiere">Dizi prömiyeri</string>
     <string name="iptv_calendar_season_premieres">Sezon %1$s prömiyeri</string>
     <string name="iptv_calendar_next_episode_finale">Sonraki bölüm (final)</string>
     <string name="iptv_calendar_next_episode">Sonraki bölüm</string>
-    <string name="iptv_rec_channel_description">Live TV kaydederken gösterilir</string>
-    <string name="iptv_rec_notification_recording">Live TV kaydediliyor</string>
+    <string name="iptv_rec_channel_description">Canlı TV kaydederken gösterilir</string>
+    <string name="iptv_rec_notification_recording">Canlı TV kaydediliyor</string>
     <string name="iptv_rec_show_already_on">Bu program zaten yayınlandı</string>
     <string name="iptv_rec_couldnt_start_recording">\"%1$s\" kaydı başlatılamadı: %2$s</string>
     <string name="iptv_rec_start_failure_storage">depolama yok</string>
@@ -1181,7 +1183,7 @@
     <string name="iptv_sports_probe_unverified">Doğrulanmadı</string>
     <string name="iptv_sports_probe_protected">Korumalı</string>
     <string name="iptv_sports_probe_on_hold">Beklemede</string>
-    <string name="iptv_sports_probe_not_checked">İşaretsiz</string>
+    <string name="iptv_sports_probe_not_checked">Denetlenmedi</string>
     <string name="iptv_sports_probe_size_unknown">Boyut bilinmiyor</string>
     <string name="iptv_sports_probe_age_minutes">%1$d dk önce</string>
     <string name="iptv_sports_probe_age_hours">%1$d sa önce</string>
@@ -1243,7 +1245,7 @@
     <string name="iptv_multiview_protected_locked">Bu korumalı kanalın kilidi açılamadı. Başka bir kanal dene.</string>
     <string name="iptv_multiview_cant_reach">Bu yayına ulaşılamıyor. Bağlantıyı kontrol et veya tekrar dene.</string>
     <string name="iptv_multiview_couldnt_play">Bu yayın oynatılamadı. Yeniden dene veya başka bir kanal seç.</string>
-    <string name="iptv_loading_updating_live_tv">Live TV güncelleniyor…</string>
+    <string name="iptv_loading_updating_live_tv">Canlı TV güncelleniyor…</string>
     <string name="iptv_sports_sport_american_football">Amerikan Futbolu</string>
     <string name="iptv_sports_sport_basketball">Basketbol</string>
     <string name="iptv_sports_sport_hockey">Hokey</string>
@@ -1527,7 +1529,7 @@
     <string name="iptv_multiview_queue_already">Zaten Çoklu Görünüm\'de (%1$d / %2$d).</string>
     <string name="iptv_multiview_queue_added">Çoklu Görünüm\'e eklendi (%1$d / %2$d). Çoklu Görünüm\'ü rehberin üst satırından aç.</string>
     <string name="iptv_multiview_couldnt_start">Bu TV bu yayını başlatamadı. Başka bir kanal dene.</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 İsteğe Bağlı</string>
     <string name="iptv_channel_fallback">Kanal</string>
     <string name="iptv_sports_region_us">Amerika Birleşik Devletleri</string>
     <string name="iptv_sports_region_uk">Birleşik Krallık</string>
@@ -1551,7 +1553,7 @@
     <string name="iptv_sports_region_us_short">ABD</string>
     <string name="iptv_sports_region_au_short">Avustralya</string>
     <string name="iptv_stalker_external_unavailable">Stalker yayınları şu anda yalnızca Nuvio içinde oynatılır. Harici oynatma kullanılamaz.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Yayın</string>
+    <string name="iptv_brand_tagline">Canlı TV  ·  İsteğe Bağlı  ·  Yayın</string>
     <string name="iptv_sports_hint_autoplay">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
     <string name="iptv_sports_hint_autoplay_rows">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun  ·  ◀ ▶ satırda gezin</string>
     <string name="iptv_sports_hub_live_autoplay">Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
@@ -1562,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Hepsi</string>
     <string name="iptv_sports_source_filter_addons">Eklentiler</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Puan handikabı</string>
+    <string name="iptv_sports_spread_hint">Maçlarda favoriyi ve bahis çizgisini gösterir, örneğin KC -3.5. Maç sırasında ve sonrasında ✓ favorinin handikabı geçtiğini, ✗ geçemediğini gösterir. Çizgiler ESPN’den gelir; bazı ligler ve birkaç günden uzak maçlar için yoktur</string>
 </resources>

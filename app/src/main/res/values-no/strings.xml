@@ -578,7 +578,7 @@
     <string name="trakt_description">Synkroniser ønskelisten, seeframgang, fortsett å se, skroblinger og personlige lister med Trakt.</string>
     <string name="trakt_connected_as">Tilkoblet som %1$s</string>
     <string name="trakt_account_login">Kontologging</string>
-    <string name="trakt_awaiting_instruction">Gå til trakt.tv/activate og skriv inn denne koden:</string>
+    <string name="trakt_awaiting_instruction">Gå til auth.trakt.tv/activate og skriv inn denne koden:</string>
     <string name="trakt_waiting_approval">Venter på godkjenning…</string>
     <string name="qr_login_approved">Login godkjent. Avslutter pålogging…</string>
     <string name="qr_login_pending">Venter på godkjenning på telefonen din…</string>
@@ -1114,4 +1114,5 @@
     <string name="playback_player_auto_desc">ExoPlayer for filmer og serier · MPV for anime</string>
     <string name="settings_home_screen_rows">Rader på startskjermen</string>
     <string name="settings_home_screen_rows_subtitle">Velg rekkefølgen på radene på startskjermen</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrer tillegg, katalogrekkefølge og samlinger</string>
 </resources>

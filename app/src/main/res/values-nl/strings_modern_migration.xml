@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s niet meer volgen</string>
     <string name="mui_pin_league">%1$s vastzetten</string>
     <string name="mui_league_off_hint">Haalt hem uit Mijn sport en Standen</string>
-    <string name="mui_league_on_hint">Toont hem in Mijn sport en Standen</string>
+    <string name="mui_league_on_hint">Toont hem in Mijn sport en Standen. Ook competities die je volgt krijgen scoremeldingen.</string>
     <string name="mui_league_from_team">%1$s komt van een team dat je volgt</string>
     <string name="mui_unfollow_team_hint">Volg het team niet meer om hem te verwijderen</string>
     <string name="mui_no_league_matches">Geen wedstrijden: %1$s</string>

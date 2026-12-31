@@ -1379,7 +1379,7 @@
     <string name="trakt_description">ওয়াচলিস্ট, দেখার অগ্রগতি, দেখা চালিয়ে যান, স্ক্রবল এবং ব্যক্তিগত তালিকা Trakt-এর সাথে সিঙ্ক করুন।</string>
     <string name="trakt_connected_as">%1$s হিসেবে সংযুক্ত</string>
     <string name="trakt_account_login">অ্যাকাউন্ট লগইন</string>
-    <string name="trakt_awaiting_instruction">trakt.tv/activate-এ যান এবং এই কোডটি লিখুন:</string>
+    <string name="trakt_awaiting_instruction">auth.trakt.tv/activate-এ যান এবং এই কোডটি লিখুন:</string>
     <string name="trakt_waiting_approval">অনুমোদনের অপেক্ষায়…</string>
     <string name="qr_login_approved">লগইন অনুমোদিত হয়েছে। সাইন ইন সম্পন্ন হচ্ছে…</string>
     <string name="qr_login_pending">আপনার ফোনে অনুমোদনের জন্য অপেক্ষা করা হচ্ছে…</string>
@@ -2306,7 +2306,7 @@
     <string name="trakt_error_public_request_failed">Trakt অনুরোধ ব্যর্থ</string>
     <string name="trakt_error_list_not_found_or_private">Trakt তালিকা পাওয়া যায় না বা সর্বজনীন নয়</string>
     <string name="trakt_error_rate_limit_reached">Trakt রেট সীমা পৌঁছেছে</string>
-    <string name="trakt_status_enter_activation_code">trakt.tv/activate-এ কোড লিখুন</string>
+    <string name="trakt_status_enter_activation_code">auth.trakt.tv/activate-এ কোড লিখুন</string>
     <string name="trakt_status_syncing">সিঙ্ক হচ্ছে…</string>
     <string name="trakt_status_sync_completed">সিঙ্ক সম্পন্ন হয়েছে</string>
     <string name="trakt_status_disconnected">Trakt থেকে সংযোগ বিচ্ছিন্ন</string>
@@ -2821,7 +2821,6 @@
     <string name="supporters_error_api_http">Donations API এরর: %1$d</string>
     <string name="sponsors_error_api_http">Sponsors API এরর: %1$d</string>
     <string name="contributor_role_translator">ট্রান্সলেটর</string>
-    <string name="contributor_role_maintainer">মেইনটেইনার</string>
     <string name="network_error_empty_response_body">খালি রেসপন্স বডি</string>
     <string name="network_error_unknown">অজানা এরর ঘটেছে</string>
     <string name="network_fast_error_script_path_missing">fast.com: স্ক্রিপ্ট পাথ পাওয়া যায়নি</string>
@@ -3214,4 +3213,5 @@
     </plurals>
     <string name="settings_home_screen_rows">হোম স্ক্রিনের সারি</string>
     <string name="settings_home_screen_rows_subtitle">আপনার হোম স্ক্রিনে সারিগুলোর ক্রম বেছে নিন</string>
+    <string name="settings_content_discovery_addons_subtitle">অ্যাড-অন, ক্যাটালগের ক্রম ও কালেকশন পরিচালনা করুন</string>
 </resources>

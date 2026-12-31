@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Sua configuração de TV ao vivo é grande demais para salvar na nuvem."</string>
     <string name="iptv_status_sync_limit">"Salvamentos demais hoje. A sincronização continua amanhã."</string>
     <string name="iptv_status_sync_unreachable">"Não foi possível alcançar a sincronização. Vai tentar de novo."</string>
+    <string name="iptv_status_drive_no_local_backup">Não foi possível guardar uma cópia de segurança da configuração desta TV, por isso nada foi restaurado. Inicie sessão novamente para tentar outra vez.</string>
 </resources>

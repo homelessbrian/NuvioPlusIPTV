@@ -65,6 +65,8 @@ from [SmartTube](https://github.com/yuliskov/SmartTube) by Yurii Liskov and cont
 The TV APK includes the MediaServiceCore and SharedModules MIT licenses,
 J2V8 license and Apache Commons IO license and notice under
 `assets/licenses/mediaservicecore`. They retain their own terms.
+YouTube's own app clients send the web's visitor id, a fix found by Br0ck25 for
+[NuvioTVLauncher](https://github.com/Br0ck25/NuvioTVLauncher/commit/f8233f7ed87dcea7061f9cc359b365f15e4f6af1).
 See [the build instructions](optional-videos/README.md) for dependencies and limitations.
 
 YouTube is a trademark of Google LLC. This project is independent and is not

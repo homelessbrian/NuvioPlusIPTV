@@ -23,6 +23,14 @@ internal object SportsEventListings {
         }
     }
 
+    /**
+     * When a game with a set time counts for the day lists: its start, or now while it's being played, so one that
+     * runs past midnight stays on today until it ends (then it's back on the day it started).
+     * Not one that started over a day ago: its scores most likely stopped before they said it was over.
+     */
+    fun dayMoment(event: SportsEvent, now: Long): Long =
+        if (event.hasTime && event.state == GameState.LIVE && now - event.startMs in 0 until 24 * 3_600_000L) now else event.startMs
+
     fun visibleKnown(known: List<SportsEvent>, follows: SportsFollows, now: Long): List<SportsEvent> {
         if (!hasChoices(follows)) return known
         return known.filter { allows(it, follows) }

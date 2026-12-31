@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">Slėpti rezultatus</string>
     <string name="sports_hub_show_scores">Rodyti rezultatus</string>
-    <string name="sports_hub_show_scores_hint">Pasirinkite Rodyti rezultatus Sports Hub.</string>
+    <string name="sports_hub_show_scores_hint">Pasirinkite Rodyti rezultatus Sportas Hub.</string>
 </resources>

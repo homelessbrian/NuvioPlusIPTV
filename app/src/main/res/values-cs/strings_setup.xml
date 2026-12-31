@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Co chcete nastavit?</string>
+    <string name="setup_subtitle">Vyberte, co používáte. Co přeskočíte, můžete přidat později v Nastavení.</string>
+    <string name="setup_skip">Zatím přeskočit</string>
+    <string name="setup_checking">Kontrola vašeho účtu…</string>
+    <string name="setup_welcome_back">Vítejte zpět</string>
+    <string name="setup_bringing_back">Obnovuje se vaše nastavení…</string>
+    <string name="setup_iptv_text">Živá TV z M3U, Xtream, Stalker nebo doplňku</string>
+    <string name="setup_addons_text">Filmy a seriály z vašich doplňků</string>
+    <string name="setup_server">Mediální server</string>
+    <string name="setup_nutube_text">Videa z YouTube přímo v aplikaci</string>
+    <string name="setup_music_text">Skladby, alba a playlisty</string>
+    <string name="setup_usenet_text">Váš poskytovatel a indexer</string>
+    <string name="setup_tag_loading">Načítání kanálů…</string>
+    <string name="setup_tag_check">Zkontrolujte přihlášení</string>
+    <string name="setup_scan_phone">Naskenujte telefonem</string>
+    <string name="setup_type_remote">Nebo zadejte ovladačem</string>
+    <string name="setup_iptv_title">Přidejte své kanály</string>
+    <string name="setup_iptv_subtitle">Kanály se načítají, zatímco dokončujete nastavení.</string>
+    <string name="setup_iptv_try_again">Odebrat a zkusit znovu</string>
+    <string name="setup_addons_title">Přidejte své doplňky</string>
+    <string name="setup_addon_link">Odkaz na doplněk</string>
+    <string name="setup_debrid_title">Připojte svou debrid službu</string>
+    <string name="setup_debrid_real">Používáte Real-Debrid? Nastavte ho ve svém doplňku.</string>
+    <string name="setup_server_title">Připojte svůj mediální server</string>
+    <string name="setup_with_code">Připojit pomocí kódu</string>
+    <string name="setup_with_login">Adresa serveru a přihlášení</string>
+    <string name="setup_code_scan">Naskenujte telefonem a přihlaste se. Pokud chce kód, zadejte tento:</string>
+    <string name="setup_code_moves_on">Stránka po připojení sama přejde dál.</string>
+    <string name="setup_turn_on">Zapnout %1$s</string>
+    <string name="setup_adds_to_menu">Přidá %1$s do nabídky</string>
+    <string name="setup_nutube_signin">Přihlášením získáte své odběry, playlisty a historii.</string>
+    <string name="setup_music_signin">Přihlášením získáte oblíbené skladby a playlisty.</string>
+    <string name="setup_google_title">Přihlásit se přes Google (volitelné)</string>
+    <string name="setup_google_skip">Přeskočte, pokud chcete používat bez účtu.</string>
+    <string name="setup_tracking_title">Sledujte, co jste viděli</string>
+    <string name="setup_tracking_subtitle">Načte vaši historii a seznamy.</string>
+    <string name="setup_usenet_title">Přidejte své služby Usenet</string>
+    <string name="setup_usenet_subtitle">Potřebujete obojí: poskytovatel soubory stahuje, indexer je hledá.</string>
+    <string name="setup_usenet_save">Zkontrolovat a uložit</string>
+    <string name="setup_debrid_text">Torbox nebo Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby nebo Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl nebo MDBList</string>
+</resources>

@@ -1479,7 +1479,7 @@
     <string name="trakt_description">Синхронизирайте списъка си за наблюдение, напредъка на гледането, продължаването на гледането, Scrobble-ите и личните списъци с Trakt.</string>
     <string name="trakt_connected_as">Свързан като %1$s</string>
     <string name="trakt_account_login">Вход в акаунта</string>
-    <string name="trakt_awaiting_instruction">Отидете на trakt.tv/activate и въведете този код:</string>
+    <string name="trakt_awaiting_instruction">Отидете на auth.trakt.tv/activate и въведете този код:</string>
     <string name="trakt_waiting_approval">Изчаква се одобрение…</string>
     <string name="qr_login_approved">Входът е одобрен. Влизането се завършва…</string>
     <string name="qr_login_pending">Изчаква се одобрение на телефона ви…</string>
@@ -2483,7 +2483,7 @@
     <string name="trakt_error_public_request_failed">Заявката за Trakt е неуспешна</string>
     <string name="trakt_error_list_not_found_or_private">Списъкът с трактати не е намерен или не е публичен</string>
     <string name="trakt_error_rate_limit_reached">Достигнат е лимитът на скоростта на Trakt</string>
-    <string name="trakt_status_enter_activation_code">Въведете кода на trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Въведете кода на auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Синхронизиране...</string>
     <string name="trakt_status_sync_completed">Синхронизирането е завършено</string>
     <string name="trakt_status_disconnected">Връзката с Trakt е прекъсната</string>
@@ -3059,7 +3059,6 @@
 
 <!-- Contributor role badges --> 
     <string name="contributor_role_translator">Преводач</string>
-    <string name="contributor_role_maintainer">Поддържащ</string>
 
 <!-- Network / safe API errors --> 
     <string name="network_error_empty_response_body">Празно тяло на отговора</string>
@@ -3393,4 +3392,5 @@
     <string name="stream_resume_from_percent">Възобновяване от %1$d%%</string>
     <string name="settings_home_screen_rows">Редове на началния екран</string>
     <string name="settings_home_screen_rows_subtitle">Изберете реда на редовете на началния екран</string>
+    <string name="settings_content_discovery_addons_subtitle">Управление на добавки, ред на каталозите и колекции</string>
 </resources>

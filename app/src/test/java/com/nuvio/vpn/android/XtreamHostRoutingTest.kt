@@ -12,7 +12,6 @@ import com.nuvio.tv.livetv.data.XtreamHostRouting
 import com.nuvio.tv.livetv.player.XtreamMediaDataSourceFactory
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.sync.LiveTvBackupFile
-import com.nuvio.tv.livetv.sync.projectXtreamBackupHosts
 import org.json.JSONArray
 import org.json.JSONObject
 import okhttp3.OkHttpClient
@@ -160,27 +159,13 @@ class XtreamHostRoutingTest {
         } }
     }
 
-    @Test fun portableBackupOmitsHostsAndRestoreKeepsMatchingLocalHosts() {
-        val primary = "https://primary.example/panel"
+    @Test fun backupFileKeepsHosts() {
         val backup = "https://backup.example/mirror"
-        val source = login(primary, backup)
-        val record = JSONObject().put("id", source.id).put("xtreamServer", primary)
-            .put("xtreamUsername", source.xtreamUsername).put("xtreamPassword", source.xtreamPassword)
-            .put("xtreamBackupHosts", JSONArray(source.xtreamBackupHosts))
-        val data = JSONObject().put("playlists", JSONObject().put("t", "str")
-            .put("v", JSONArray().put(record).toString()))
+        val record = JSONObject().put("id", "fixture").put("xtreamBackupHosts", JSONArray(listOf(backup)))
+        val data = JSONObject().put("playlists", JSONObject().put("t", "str").put("v", JSONArray().put(record).toString()))
         val decoded = checkNotNull(LiveTvBackupFile.decode(LiveTvBackupFile.encode(data)))
-        fun backupHosts(payload: JSONObject): List<String> {
-            val playlist = JSONArray(payload.getJSONObject("playlists").getString("v")).getJSONObject(0)
-            val hosts = playlist.optJSONArray("xtreamBackupHosts") ?: return emptyList()
-            return (0 until hosts.length()).map(hosts::getString)
-        }
-        assertEquals(emptyList(), backupHosts(decoded.data))
-        assertEquals(listOf(backup), backupHosts(data))
-        assertEquals(listOf(backup), backupHosts(projectXtreamBackupHosts(decoded.data, listOf(source))))
-        assertEquals(emptyList(), backupHosts(
-            projectXtreamBackupHosts(decoded.data, listOf(source.copy(xtreamPassword = "different")))
-        ))
+        val saved = JSONArray(decoded.data.getJSONObject("playlists").getString("v")).getJSONObject(0)
+        assertEquals(backup, saved.getJSONArray("xtreamBackupHosts").getString(0))
     }
 
     private fun login(primary: String, vararg hosts: String) = PlaylistSource(

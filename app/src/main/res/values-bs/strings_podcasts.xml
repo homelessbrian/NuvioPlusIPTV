@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasti</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Još %1$d min</string>
+    <string name="pod_resume">Nastavi</string>
+    <string name="pod_played">Odslušano</string>
+    <string name="pod_mark_podcast">Označi kao podcast</string>
+    <string name="pod_mark_podcast_sub">Ide u Podcaste i ne ulazi u nasumičnu reprodukciju</string>
+    <string name="pod_mark_music">Označi kao muziku</string>
+    <string name="pod_mark_played">Označi kao odslušano</string>
+    <string name="pod_mark_unplayed">Označi kao neodslušano</string>
+    <string name="pod_play_from_start">Pusti od početka</string>
+    <string name="pod_mark_all_title">Označiti sve iz %1$s?</string>
+    <string name="pod_mark_all_count">Preuzimanja sada: %d, i nova iz ove emisije.</string>
+    <string name="pod_mark_all_new">I nova iz ove emisije.</string>
+    <string name="pod_only_this">Samo ovo</string>
+    <string name="pod_whole_show">Cijela emisija</string>
+    <string name="pod_shuffle_all">Sve nasumično</string>
+    <string name="pod_to_play">Preostalo: %d</string>
+    <string name="pod_ok_resumes">OK nastavlja</string>
+    <string name="pod_hint">Drži OK na epizodi: Pusti od početka · Označi kao odslušano · Označi kao muziku · Ukloni preuzimanje</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d epizoda</item>
+        <item quantity="few">%d epizode</item>
+        <item quantity="other">%d epizoda</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d emisija</item>
+        <item quantity="few">%d emisije</item>
+        <item quantity="other">%d emisija</item>
+    </plurals>
+</resources>

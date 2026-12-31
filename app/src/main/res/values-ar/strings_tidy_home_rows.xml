@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">الرائج أو الشائع أو الأعلى تقييمًا</string>
+    <string name="home_rows_tidy_lists_hint">عناوينك أنت، بترتيب TMDB</string>
+    <string name="home_rows_tidy_one_genre">نوع واحد</string>
+    <string name="home_rows_tidy_one_director">مخرج واحد</string>
+    <string name="home_rows_tidy_tiles_hint">صف من البطاقات، بطاقة لكل واحد</string>
+    <string name="home_rows_tidy_none">لا يوجد ما تختاره بعد. يستغرق ترتيب قائمة التشغيل الجديدة بضع دقائق.</string>
+</resources>

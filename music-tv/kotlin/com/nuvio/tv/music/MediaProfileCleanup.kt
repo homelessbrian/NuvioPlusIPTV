@@ -47,6 +47,7 @@ internal class MediaProfileCleanup(private val app: Context) : ProfileScopedCred
 
     private fun removeLocal(id: Int) {
         MusicRuntime.current?.takeIf { it.profile == id }?.removeData()
+        MusicPodcasts.forgetProfile(id)
         File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty().forEach { file ->
             if (mediaFile.matchEntire(file)?.groupValues?.get(1)?.toIntOrNull() == id) {
                 app.deleteSharedPreferences(file.removeSuffix(".xml"))

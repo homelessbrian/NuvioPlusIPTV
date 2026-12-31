@@ -503,7 +503,9 @@ internal fun MuiChannelOptions(
                     add(MuiItem(stringResource(R.string.mui_add_to_multiview), icon = Icons.Filled.GridView) {
                         com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(menuContext, channel.key); onClose()
                     })
-                    add(MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { vm.toggleRecording(channel) { LiveTvNotice.show(it) }; onClose() })
+                    // Records what's on now, also when the menu was opened from another show: its name says so.
+                    val onNow = vm.currentProgram(channel.key, nowMs)?.title?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it) }
+                    add(MuiItem(stringResource(R.string.mui_record), hint = onNow, icon = Icons.Filled.FiberManualRecord) { vm.toggleRecording(channel) { LiveTvNotice.show(it) }; onClose() })
                     add(MuiItem(stringResource(R.string.livetv_backups_schedule_recording), hint = stringResource(R.string.mui_schedule_hint), icon = Icons.Filled.Schedule) { sheet = ChannelSheet.SCHEDULE })
                     if (vm.canWatchFromStart(channel)) {
                         add(MuiItem(stringResource(vm.restartLabel(channel)), icon = Icons.Filled.Replay) {
@@ -964,7 +966,7 @@ private fun MuiEpgTop(
     if (guides.size > 1) {
         Spacer(Modifier.height(8.dp))
         Row(
-            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = 24.dp)
+            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = muiFade(small = true))
                 .focusProperties { enter = { picked } }.focusGroup()
                 .horizontalScroll(rememberScrollState()).padding(start = 6.dp, end = 28.dp, top = 7.dp, bottom = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

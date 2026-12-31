@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Informacionet e aplikacionit jashtë VPN</string>
+    <string name="iptv_vpn_around_fails">Kur dështon</string>
+    <string name="iptv_vpn_around_off">Joaktiv</string>
+    <string name="iptv_vpn_around_detail">Në modalitetin për gjithë aplikacionin, nëse rezultatet, oraret, pamjet, vlerësimet ose traileret nuk ngarkohen përmes VPN, ngarkohen përmes lidhjes së zakonshme. Ato faqe shohin atëherë adresën e shtëpisë dhe çfarë po kërkohet. Kanalet, filmat, listat, udhëzuesit dhe shtesat qëndrojnë në VPN.</string>
+</resources>

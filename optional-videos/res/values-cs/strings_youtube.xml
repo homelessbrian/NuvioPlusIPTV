@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Toto video nemá kanál k odběru."</string>
     <string name="nutube_no_channel_hide">"Toto video nemá kanál ke skrytí."</string>
     <string name="nutube_this_channel">"Tento kanál"</string>
-    <string name="nutube_hidden">"Skryto: %1$s. Vraťte ho v Nastavení, pak NuTube."</string>
+    <string name="nutube_hidden">"Skryto: %1$s. Vrátíte to v Nastavení, Živá TV +, pak Hudba a NuTube."</string>
     <string name="nutube_comments_newest_off">"Nejnovější jako první není pro toto video dostupné."</string>
     <string name="nutube_comments_off">"Komentáře jsou u tohoto videa vypnuté."</string>
     <string name="nutube_comment_like_failed">"Tento komentář odsud nelze označit jako líbí se."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Změnit pořadí"</string>
     <string name="nutube_set_order_sub">"Vyberte kartu a posuňte ji nahoru nebo dolů"</string>
     <string name="nutube_set_drawer_sub">"Účet, přehrávání a co vidíte"</string>
+    <string name="nutube_playback_stopped">"Přehrávání se zastavilo (%1$s). Stiskněte OK pro opakování nebo Zpět pro návrat."</string>
 </resources>

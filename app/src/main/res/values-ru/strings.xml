@@ -793,7 +793,7 @@
     <string name="trakt_description">Синхронизируйте свой список просмотра, прогресс, историю просмотров (скробблинг) и личные списки с Trakt.</string>
     <string name="trakt_connected_as">Подключен как %1$s</string>
     <string name="trakt_account_login">Вход в аккаунт</string>
-    <string name="trakt_awaiting_instruction">Перейдите на trakt.tv/activate и введите этот код:</string>
+    <string name="trakt_awaiting_instruction">Перейдите на auth.trakt.tv/activate и введите этот код:</string>
     <string name="trakt_waiting_approval">Ожидание подтверждения…</string>
     <string name="qr_login_approved">Вход подтвержден. Завершение…</string>
     <string name="qr_login_pending">Ожидание подтверждения на вашем телефоне…</string>
@@ -2450,7 +2450,7 @@
     <string name="trakt_error_public_request_failed">Запрос Trakt не выполнен</string>
     <string name="trakt_error_list_not_found_or_private">Список Trakt не найден или не публичный</string>
     <string name="trakt_error_rate_limit_reached">Достигнут лимит запросов Trakt</string>
-    <string name="trakt_status_enter_activation_code">Введите код на trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Введите код на auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Синхронизация...</string>
     <string name="trakt_status_sync_completed">Синхронизация завершена</string>
     <string name="trakt_status_disconnected">Отключено от Trakt</string>
@@ -2842,7 +2842,6 @@
     <string name="supporters_error_api_http">Ошибка API пожертвований: %1$d</string>
     <string name="sponsors_error_api_http">Ошибка API спонсоров: %1$d</string>
     <string name="contributor_role_translator">Переводчик</string>
-    <string name="contributor_role_maintainer">Мейнтейнер</string>
     <string name="network_error_empty_response_body">Пустое тело ответа</string>
     <string name="network_error_unknown">Неизвестная ошибка сети</string>
     <string name="network_fast_error_script_path_missing">Отсутствует путь скрипта fast.com</string>
@@ -3105,4 +3104,5 @@
 
     <string name="settings_home_screen_rows">Ряды главного экрана</string>
     <string name="settings_home_screen_rows_subtitle">Выберите порядок рядов на главном экране</string>
+    <string name="settings_content_discovery_addons_subtitle">Управляйте дополнениями, порядком каталогов и коллекциями</string>
 </resources>

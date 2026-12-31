@@ -150,6 +150,7 @@ import com.nuvio.tv.livetv.sports.probe.probeDetailText
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
 import com.nuvio.tv.livetv.sports.probe.sportsRowQuality
 import com.nuvio.tv.livetv.ui.formatClock
+import com.nuvio.tv.livetv.ui.keptTogether
 import com.nuvio.tv.ui.screens.settings.BackupOrderDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -246,6 +247,7 @@ internal fun MuiGamePage(
     val settings by vm.settings.collectAsStateWithLifecycle()
     val window by vm.sportsWindow.collectAsStateWithLifecycle()
     val playingKey = window?.key
+    val onAir by vm.onAir.collectAsStateWithLifecycle()
     // Board 33: the video window beside the score (Sports settings › video window, as on the classic page). OK on a
     // channel plays it there; OK again on the channel playing goes full screen.
     val windowInUse = window != null
@@ -342,8 +344,8 @@ internal fun MuiGamePage(
     val replays = remember(vod[ev.id], vids[ev.id], settings.showHighlights, settings.showCondensed) {
         SportsVideos.merge(vod[ev.id].orEmpty(), vids[ev.id].orEmpty(), settings.showHighlights, settings.showCondensed)
     }
-    val catchups = remember(ownChannels) { if (finished) ownChannels.filter { it.catchup }.take(3) else emptyList() }
-    val recording = remember(recorded, ev.id) { if (finished) vm.recordingFor(ev, recorded) else null }
+    val catchups = remember(ownChannels, finished) { if (finished) ownChannels.filter { it.catchup }.take(3) else emptyList() }
+    val recording = remember(recorded, ev.id, finished) { if (finished) vm.recordingFor(ev, recorded) else null }
     val replayCount = catchups.size + replays.size + (if (recording != null) 1 else 0)
 
     // ---- tabs
@@ -470,7 +472,9 @@ internal fun MuiGamePage(
                 Column {
                     MuiText(if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title, size = 26, strong = true, maxLines = 2)
                     val places = if (two && !hideScores) tablePlaces(st, sides) else null
-                    val detail = if (two) listOfNotNull(x?.venue, places?.let { stringResource(R.string.msp_in_the_table, it.first, it.second) }).joinToString(" · ")
+                    // Under the game's name, where a page opens: who is covering (the Info tab has the rest).
+                    val spread = rememberSpread(ev, settings)?.words(ctx, ev.state == GameState.POST)
+                    val detail = if (two) listOfNotNull(spread, x?.venue, places?.let { stringResource(R.string.msp_in_the_table, it.first, it.second) }).joinToString(" · ")
                         else listOfNotNull(league?.name, ev.subtitle, cornerStatus(ctx, ev, use24h, hideScores)).joinToString(" · ")
                     if (detail.isNotEmpty()) MuiText(detail, size = 17, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
                     if (!two && !ev.about.isNullOrBlank()) MuiText(ev.about, size = 16, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 6.dp))
@@ -574,7 +578,7 @@ internal fun MuiGamePage(
             when (tabKey) {
                 TAB_CHANNELS -> channelsTab(
                     ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks,
-                    playingKey = window?.playingKeyForPage(ev.id, SportsLaunch.pickedGame(playingKey)),
+                    playingKey = window?.playingKeyForPage(ev.id, SportsLaunch.pickedGame(playingKey))?.takeIf { onAir },
                     guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst && !channelSort.enabled,
                     summary = { if (showChecks && displayRows.isNotEmpty()) {
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
@@ -702,7 +706,7 @@ private fun GameHeader(
     if (ev.state == GameState.PRE && !hideScores && !compact) {
         val pre = remember(ev.id, table, x) { com.nuvio.tv.livetv.sports.preGameTeams(ev, sides, table, x) }
         if (pre.values.any { !it.isEmpty } || x?.meetings?.isNotEmpty() == true) {
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).sportsGradient(c1, c2)) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).matchEnds(CardStyles.current, c1, c2, Mui.Card, 124.dp)) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     PreTeam(sides[0], pre[sides[0].team.id], Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -725,7 +729,7 @@ private fun GameHeader(
             return
         }
     }
-    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
+    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).matchEnds(CardStyles.current, c1, c2, Mui.Card, if (compact) 128.dp else 144.dp)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
             MuiTeamLogo(sides[0].team, if (compact) 64.dp else 80.dp)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -736,8 +740,10 @@ private fun GameHeader(
                 }
                 if (ev.hasScore && !hideScores) {
                     Text(
-                        text = "${sides[0].score} – ${sides[1].score}",
-                        modifier = Modifier.fillMaxWidth(),
+                        // A cricket score has words in it ("161/7 (20 ov, target 192)").
+                        text = "${keptTogether(sides[0].score.orEmpty())} – ${keptTogether(sides[1].score.orEmpty())}",
+                        // A gap from the logos: beside the video window the score fills all the room between them.
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         color = Mui.Text,
                         fontWeight = FontWeight.Normal,
                         textAlign = TextAlign.Center,
@@ -956,7 +962,7 @@ internal fun GameChannelHeader(
         modifier = Modifier.fillMaxWidth().focusProperties {
             onEnter = {
                 val vertical = requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down
-                if (vertical) source?.let { pillFocus.getValue(it).requestFocus() }
+                if (vertical) source?.let { pillFocus.getValue(it).tryRequestFocus() }
             }
         }.focusGroup(),
         content = {
@@ -1105,7 +1111,8 @@ private fun ChannelRow(
         val qs = c.mapNotNull { it.quality }.distinct().filter { it != m.quality }
         if (qs.size == c.size) "+ " + qs.joinToString(" ") else "+${c.size}"
     }
-    val subLine = listOfNotNull(sub.takeIf { it.isNotBlank() }, tags.takeIf { it.isNotEmpty() }?.joinToString(" · "), more).joinToString(" · ")
+    // The name's tags ("NM", "8K") and the copies come first: a long title would push them off the end of the line.
+    val subLine = listOfNotNull(tags.takeIf { it.isNotEmpty() }?.joinToString(" · "), more, sub.takeIf { it.isNotBlank() }).joinToString(" · ")
     val progress = m.program?.takeIf { !down && now in it.startMs until it.stopMs }?.let { p ->
         ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
     }
@@ -1272,13 +1279,15 @@ private fun LazyListScope.overviewTab(
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
-                moments.asReversed().forEach { m -> MomentLine(m, if (m.home == null) null else (if (m.home) ev.home?.team else ev.away?.team)) }
+                val times = playTimeColumn(moments.map { it.clock })
+                moments.asReversed().forEach { m -> MomentLine(m, times, if (m.home == null) null else (if (m.home) ev.home?.team else ev.away?.team)) }
             }
         }
         !hideScores && x != null && x.incidents.isNotEmpty() -> item(key = "ov:incidents") {
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
+                val times = playTimeColumn(x.incidents.map { it.clock })
                 x.incidents.asReversed().forEach { i ->
                     val team = sides.firstOrNull { it.team.id == i.teamId }?.team
                     val badge = when (i.kind) {
@@ -1288,7 +1297,7 @@ private fun LazyListScope.overviewTab(
                         MatchIncidentKind.TACTICAL_CHANGE -> stringResource(R.string.iptv_sports_badge_tac)
                         else -> null
                     }
-                    EventLine(i.clock, badge, i.kind == MatchIncidentKind.SCORE, cardColor(i.kind), listOfNotNull(i.text, team?.name ?: i.teamAbbr).joinToString(" · "),
+                    EventLine(i.clock, times, badge, i.kind == MatchIncidentKind.SCORE, cardColor(i.kind), listOfNotNull(i.text, team?.name ?: i.teamAbbr).joinToString(" · "),
                         if (i.awayScore != null && i.homeScore != null) sport.scoreText(i.awayScore, i.homeScore) else null)
                 }
             }
@@ -1297,6 +1306,7 @@ private fun LazyListScope.overviewTab(
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
+                val times = playTimeColumn(plays.map { it.clock })
                 plays.asReversed().forEach { p ->
                     val text = when (p.textCode) {
                         "goal" -> stringResource(R.string.iptv_sports_moment_goal)
@@ -1304,7 +1314,7 @@ private fun LazyListScope.overviewTab(
                         else -> p.text
                     } + (p.assist?.let { " " + stringResource(R.string.iptv_sports_moment_assist, it) } ?: "") +
                         (if (p.unassisted) " " + stringResource(R.string.iptv_sports_moment_unassisted) else "")
-                    EventLine(p.clock, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) sport.scoreText(p.awayScore, p.homeScore) else null)
+                    EventLine(p.clock, times, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) sport.scoreText(p.awayScore, p.homeScore) else null)
                 }
             }
         }
@@ -1383,7 +1393,7 @@ private fun LazyListScope.overviewTab(
 }
 
 @Composable
-private fun MomentLine(m: GameMoment, team: TeamInfo?) {
+private fun MomentLine(m: GameMoment, times: Dp, team: TeamInfo?) {
     if (m.kind == MomentKind.BREAK) {
         val text = when (m.breakCode) {
             "halftime" -> stringResource(R.string.iptv_sports_break_halftime)
@@ -1415,7 +1425,7 @@ private fun MomentLine(m: GameMoment, team: TeamInfo?) {
         m.offPlayer?.let { stringResource(R.string.iptv_sports_moment_off, it) },
         m.detail,
     )
-    EventLine(m.clock, badge, m.kind == MomentKind.GOAL, card, (listOf(title) + detail + listOfNotNull(team?.name)).joinToString(" · "), null)
+    EventLine(m.clock, times, badge, m.kind == MomentKind.GOAL, card, (listOf(title) + detail + listOfNotNull(team?.name)).joinToString(" · "), null)
 }
 
 private fun cardColor(k: MatchIncidentKind): Color? = when (k) {
@@ -1425,11 +1435,29 @@ private fun cardColor(k: MatchIncidentKind): Color? = when (k) {
     else -> null
 }
 
+private const val PLAY_TIME_SIZE = 15
+
+/** The width of the time column in a list of what happened: every time whole ("2nd · 10:02"), and the texts after it in line. */
+@Composable
+private fun playTimeColumn(times: List<String>): Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 0)
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = PLAY_TIME_SIZE.sp)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    return remember(times, style, density, direction) {
+        val widest = times.distinct().maxOfOrNull { measurer.measure(it, style, maxLines = 1, layoutDirection = direction, density = density).size.width } ?: 0
+        playTimeColumnWidth(with(density) { widest.toDp() })
+    }
+}
+
+/** 62 dp is enough for "67'"; longer times get their own width and a gap. Past 150 dp a time ends in "…" rather than squeeze the text. */
+internal fun playTimeColumnWidth(widest: Dp): Dp = (widest + 14.dp).coerceIn(62.dp, 150.dp)
+
 /** "63'  GOAL  Saka · Arsenal": the minute, a badge (or a card), what happened, and the score then. */
 @Composable
-private fun EventLine(clock: String, badge: String?, goal: Boolean, card: Color?, text: String, score: String?) {
+private fun EventLine(clock: String, times: Dp, badge: String?, goal: Boolean, card: Color?, text: String, score: String?) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        MuiText(clock, size = 15, color = Color(0xFFC9CCD6), modifier = Modifier.width(62.dp))
+        MuiText(clock, size = PLAY_TIME_SIZE, color = Color(0xFFC9CCD6), modifier = Modifier.width(times))
         Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterStart) {
             when {
                 card != null -> Box(Modifier.padding(start = 4.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(card))
@@ -1438,7 +1466,7 @@ private fun EventLine(clock: String, badge: String?, goal: Boolean, card: Color?
             }
         }
         MuiText(text, size = 16, strong = goal, maxLines = 2, modifier = Modifier.weight(1f))
-        score?.let { Spacer(Modifier.width(8.dp)); MuiText(it, size = 16, strong = true) }
+        score?.let { MuiPlayScore(it, size = 16, modifier = Modifier.padding(start = 8.dp)) }
     }
 }
 
@@ -1624,6 +1652,7 @@ private fun LazyListScope.infoTab(ev: SportsEvent, x: GameExtras?, use24h: Boole
                 x.attendance?.let { add(stringResource(R.string.msp_attendance) to String.format(Locale.getDefault(), "%,d", it)) }
                 x.tempF?.let { f -> add(stringResource(R.string.msp_weather) to listOfNotNull(x.conditions, if (us) "$f°F" else "${Math.round((f - 32) / 1.8)}°C").joinToString(" · ")) }
             }
+            if (settings.showSpread) com.nuvio.tv.livetv.sports.SportsSpreads.lines.collectAsStateWithLifecycle().value[ev.id]?.let { addAll(spreadRows(ctx, ev, it, settings.hideScores)) }
             if (ev.broadcasts.isNotEmpty()) add(stringResource(R.string.msp_on_tv) to ev.broadcasts.joinToString(" · "))
             ev.subtitle?.takeIf { it.isNotBlank() }?.let { add(stringResource(R.string.msp_round) to it) }
         }

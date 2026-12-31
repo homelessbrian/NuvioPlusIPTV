@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Группировать дубли каналов</string>
     <string name="mui7_hidden">Скрытый</string>
     <string name="mui7_hide_group">Скрыть группу «%1$s»</string>
-    <string name="mui7_live_settings">Настройки Live TV</string>
+    <string name="mui7_live_settings">Настройки «Прямой эфир»</string>
     <string name="mui7_lock_removed">Блокировка снята</string>
     <string name="mui7_manage_visibility">Управление видимостью</string>
     <string name="mui7_manage_visibility_hint">Выберите, какие группы показывать</string>

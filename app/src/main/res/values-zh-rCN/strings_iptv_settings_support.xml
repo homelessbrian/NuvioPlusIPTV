@@ -14,9 +14,9 @@
     <string name="iptv_settings_support_remote_canceled">"已取消"</string>
     <string name="iptv_settings_support_remote_held">"按住 %1$d 毫秒"</string>
     <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
-    <string name="iptv_settings_support_report_title">"Live TV 启动报告"</string>
+    <string name="iptv_settings_support_report_title">"电视直播 启动报告"</string>
     <string name="iptv_settings_support_report_subtitle">"自应用启动以来。▲ ▼ 滚动。"</string>
-    <string name="iptv_settings_support_report_empty">"暂无内容：请先打开 Live TV。"</string>
+    <string name="iptv_settings_support_report_empty">"暂无内容：请先打开 电视直播。"</string>
     <string name="iptv_settings_support_report_send">"发送完整报告"</string>
     <string name="iptv_settings_support_report_no_network">"将这台电视连接到 Wi-Fi，即可从手机发送报告。"</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. 让手机连接与这台电视相同的 Wi-Fi。\n2. 用手机相机扫描此二维码，或输入下方地址。\n3. 点击“复制简短报告”（一条 Discord 消息即可容纳），然后粘贴到你的消息中。"</string>

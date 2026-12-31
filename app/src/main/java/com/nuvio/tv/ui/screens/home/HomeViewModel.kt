@@ -263,6 +263,8 @@ class HomeViewModel @Inject constructor(
     /** Live TV fork: On Demand rows' titles (by row key), and Live TV/Sports rows with nothing to show. */
     internal var vodRowsCache: Map<String, CatalogRow> = emptyMap()
     internal var vodRowKeys: Set<String> = emptySet()
+    /** Home's Genres and Directors rows (On Demand), by row key. */
+    internal var tileRowsCache: Map<String, com.nuvio.tv.domain.model.Collection> = emptyMap()
     internal var emptyLiveRowKeys: Set<String> = emptySet()
     internal var homeCatalogOrderKeys: List<String> = emptyList()
     internal var disabledHomeCatalogKeys: Set<String> = emptySet()
@@ -358,8 +360,8 @@ class HomeViewModel @Inject constructor(
     internal val cwEnrichedNextUpOverlay = ConcurrentHashMap<String, NextUpInfo>()
     /** Next-up overlay entries restored from the disk snapshot and not enriched yet in this session. */
     internal val cwDiskSeededNextUpOverlayIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    /** Next-up seed keys an earlier launch found without a next episode, with their recheck time. */
-    internal val cwNoNextUpSeeds = ConcurrentHashMap<String, Long>()
+    /** Hidden episodes can change the next recheck time without changing any visible cards. */
+    internal val cwNoNextUpSeeds = MutableStateFlow<Map<String, Long>>(emptyMap())
     /** Profile whose [cwNoNextUpSeeds] are loaded; null loads them again from disk. */
     @Volatile internal var cwNoNextUpSeedsProfileId: Int? = null
     /** Wall clock time the last Continue Watching cycle started, to spot releases passed since. */
@@ -470,8 +472,9 @@ class HomeViewModel @Inject constructor(
         // them in again without waiting for Continue Watching's next update.
         viewModelScope.launch {
             com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collect {
+                val sortMode = layoutPreferenceDataStore.continueWatchingSortMode.first()
                 _uiState.update { st ->
-                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems)
+                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems, mode = sortMode)
                     if (main == st.continueWatchingItems && up == st.upcomingItems) st
                     else st.copy(continueWatchingItems = main, upcomingItems = up)
                 }
@@ -532,7 +535,7 @@ class HomeViewModel @Inject constructor(
                     cwTmdbIdCache.clear()
                     cwNextUpResolutionCache.clear()
                     cwNextUpNegativeCacheTimestamps.clear()
-                    cwNoNextUpSeeds.clear()
+                    cwNoNextUpSeeds.value = emptyMap()
                     cwNoNextUpSeedsProfileId = null
                     discoveredOlderNextUpItems.clear()
                     cwLastProcessedNextUpContentIds.clear()
@@ -634,7 +637,7 @@ class HomeViewModel @Inject constructor(
         cwTmdbIdCache.clear()
         cwNextUpResolutionCache.clear()
         cwNextUpNegativeCacheTimestamps.clear()
-        cwNoNextUpSeeds.clear()
+        cwNoNextUpSeeds.value = emptyMap()
         cwNoNextUpSeedsProfileId = null
         discoveredOlderNextUpItems.clear()
         cwLastProcessedNextUpContentIds.clear()
@@ -834,12 +837,13 @@ class HomeViewModel @Inject constructor(
         val audioUrl = trailerPreviewAudioUrlsState[itemId]
         val youtubeKey = trailerPreviewYoutubeKeys[itemId]
         if (backgroundTrailerController.beginTransfer(itemId, videoUrl, audioUrl, youtubeKey)) return
-        trailerPlayerPool.beginHandoff(
+        val handedOff = trailerPlayerPool.beginHandoff(
             itemId = itemId,
             videoUrl = videoUrl,
             audioUrl = audioUrl,
             youtubeKey = youtubeKey
         )
+        if (handedOff) trailerPlayerPool.peekHandoff(itemId)?.let(backgroundTrailerController::beginCardTransfer)
     }
 
     fun requestTrailerPreview(

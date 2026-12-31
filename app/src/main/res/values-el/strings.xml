@@ -1377,7 +1377,7 @@
   <string name="trakt_description">Συγχρονίστε τη λίστα παρακολούθησης, την πρόοδο, τη Συνέχεια παρακολούθησης, τα scrobbles και τις προσωπικές σας λίστες με το Trakt.</string>
   <string name="trakt_connected_as">Συνδεδεμένος ως %1$s</string>
   <string name="trakt_account_login">Σύνδεση λογαριασμού</string>
-  <string name="trakt_awaiting_instruction">Μεταβείτε στο trakt.tv/activate και εισάγετε αυτόν τον κωδικό:</string>
+  <string name="trakt_awaiting_instruction">Μεταβείτε στο auth.trakt.tv/activate και εισάγετε αυτόν τον κωδικό:</string>
   <string name="trakt_waiting_approval">Αναμονή έγκρισης…</string>
   <string name="qr_login_approved">Η σύνδεση εγκρίθηκε. Ολοκλήρωση σύνδεσης…</string>
   <string name="qr_login_pending">Αναμονή έγκρισης στο κινητό σας…</string>
@@ -2469,7 +2469,7 @@
   <string name="trakt_error_public_request_failed">Το αίτημα στο Trakt απέτυχε</string>
   <string name="trakt_error_list_not_found_or_private">Η λίστα Trakt δεν βρέθηκε ή δεν είναι δημόσια</string>
   <string name="trakt_error_rate_limit_reached">Έφτασε το όριο αιτημάτων Trakt</string>
-  <string name="trakt_status_enter_activation_code">Εισαγάγετε τον κωδικό στο trakt.tv/activate</string>
+  <string name="trakt_status_enter_activation_code">Εισαγάγετε τον κωδικό στο auth.trakt.tv/activate</string>
   <string name="trakt_status_syncing">Συγχρονισμός...</string>
   <string name="trakt_status_sync_completed">Ο συγχρονισμός ολοκληρώθηκε</string>
   <string name="trakt_status_disconnected">Αποσυνδέθηκε από το Trakt</string>
@@ -2994,7 +2994,6 @@
   <string name="sponsors_error_api_http">Σφάλμα API χορηγών: %1$d</string>
   <!-- Contributor role badges -->
   <string name="contributor_role_translator">Μεταφραστής</string>
-  <string name="contributor_role_maintainer">Συντηρητής</string>
   <!-- Network / safe API errors -->
   <string name="network_error_empty_response_body">Κενό σώμα απάντησης</string>
   <string name="network_error_unknown">Προέκυψε άγνωστο σφάλμα</string>
@@ -3568,4 +3567,5 @@
     <item quantity="one">%d κλιπ</item>
     <item quantity="other">%d κλιπ</item>
   </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Διαχείριση πρόσθετων, σειράς καταλόγων και συλλογών</string>
 </resources>

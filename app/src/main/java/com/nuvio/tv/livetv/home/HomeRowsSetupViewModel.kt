@@ -59,6 +59,11 @@ class HomeRowsSetupViewModel @Inject constructor(
     val vodGroups: StateFlow<List<VodRowChoice>> = choices.vodGroups
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** On Demand, from Tidy View: lists, genres and directors (null while they're being read). */
+    val tidyChoices: StateFlow<List<TidyRowChoice>?> = choices.tidyChoices
+        .map<List<TidyRowChoice>, List<TidyRowChoice>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** Adds [row] at the top of Home (where you'll see it), ready to be moved. */
     fun add(row: HomeLiveRow) {
         viewModelScope.launch {

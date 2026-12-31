@@ -139,7 +139,7 @@ private fun SignInField(label: String, field: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ServerFailure.signInMessage(provider: ServerProvider): String = when (this) {
+internal fun ServerFailure.signInMessage(provider: ServerProvider): String = when (this) {
     ServerFailure.AUTH_REQUIRED -> stringResource(R.string.servers_error_auth)
     ServerFailure.NOT_FOUND -> stringResource(R.string.servers_error_address)
     ServerFailure.UNREACHABLE -> stringResource(R.string.servers_error_unreachable)

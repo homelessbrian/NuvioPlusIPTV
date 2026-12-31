@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Que voulez-vous configurer ?</string>
+    <string name="setup_subtitle">Choisissez ce que vous utilisez. Le reste pourra être ajouté plus tard dans les Paramètres.</string>
+    <string name="setup_skip">Passer pour l’instant</string>
+    <string name="setup_checking">Vérification de votre compte…</string>
+    <string name="setup_welcome_back">Bon retour</string>
+    <string name="setup_bringing_back">Récupération de votre configuration…</string>
+    <string name="setup_iptv_text">TV en direct via M3U, Xtream, Stalker ou une extension</string>
+    <string name="setup_addons_text">Films et séries de vos extensions</string>
+    <string name="setup_server">Serveur multimédia</string>
+    <string name="setup_nutube_text">Vidéos YouTube dans l’application</string>
+    <string name="setup_music_text">Titres, albums et playlists</string>
+    <string name="setup_usenet_text">Votre fournisseur et votre indexeur</string>
+    <string name="setup_tag_loading">Chargement des chaînes…</string>
+    <string name="setup_tag_check">Vérifiez l’identifiant</string>
+    <string name="setup_scan_phone">Scannez avec votre téléphone</string>
+    <string name="setup_type_remote">Ou saisissez avec la télécommande</string>
+    <string name="setup_iptv_title">Ajoutez vos chaînes</string>
+    <string name="setup_iptv_subtitle">Vos chaînes se chargent pendant que vous terminez la configuration.</string>
+    <string name="setup_iptv_try_again">La supprimer et réessayer</string>
+    <string name="setup_addons_title">Ajoutez vos extensions</string>
+    <string name="setup_addon_link">Lien de l’extension</string>
+    <string name="setup_debrid_title">Connectez votre service debrid</string>
+    <string name="setup_debrid_real">Vous utilisez Real-Debrid ? Configurez-le dans votre extension.</string>
+    <string name="setup_server_title">Connectez votre serveur multimédia</string>
+    <string name="setup_with_code">Connexion avec un code</string>
+    <string name="setup_with_login">Adresse du serveur et identifiants</string>
+    <string name="setup_code_scan">Scannez avec votre téléphone et connectez-vous. Si un code est demandé, saisissez celui-ci :</string>
+    <string name="setup_code_moves_on">Cette page passe à la suite dès que vous êtes connecté.</string>
+    <string name="setup_turn_on">Activer %1$s</string>
+    <string name="setup_adds_to_menu">Ajoute %1$s au menu</string>
+    <string name="setup_nutube_signin">La connexion apporte vos abonnements, playlists et historique.</string>
+    <string name="setup_music_signin">La connexion apporte vos titres aimés et vos playlists.</string>
+    <string name="setup_google_title">Se connecter avec Google (facultatif)</string>
+    <string name="setup_google_skip">Passez cette étape pour l’utiliser sans compte.</string>
+    <string name="setup_tracking_title">Suivez ce que vous regardez</string>
+    <string name="setup_tracking_subtitle">Récupère votre historique et vos listes.</string>
+    <string name="setup_usenet_title">Ajoutez vos services Usenet</string>
+    <string name="setup_usenet_subtitle">Il faut les deux : le fournisseur télécharge les fichiers, l’indexeur les trouve.</string>
+    <string name="setup_usenet_save">Vérifier et enregistrer</string>
+    <string name="setup_debrid_text">Torbox ou Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby ou Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl ou MDBList</string>
+</resources>

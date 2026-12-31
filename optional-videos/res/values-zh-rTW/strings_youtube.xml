@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"此影片沒有可訂閱的頻道。"</string>
     <string name="nutube_no_channel_hide">"此影片沒有可隱藏的頻道。"</string>
     <string name="nutube_this_channel">"此頻道"</string>
-    <string name="nutube_hidden">"已隱藏：%1$s。可在「設定」→「NuTube」中還原。"</string>
+    <string name="nutube_hidden">"已隱藏：%1$s。可在「設定」的「電視直播 +」中的「音樂與 NuTube」裡還原。"</string>
     <string name="nutube_comments_newest_off">"此影片不提供「最新優先」。"</string>
     <string name="nutube_comments_off">"此影片已關閉留言。"</string>
     <string name="nutube_comment_like_failed">"無法從這裡對此留言按喜歡。"</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"變更順序"</string>
     <string name="nutube_set_order_sub">"選擇分頁，再將它上移或下移"</string>
     <string name="nutube_set_drawer_sub">"帳戶、播放與你看到的內容"</string>
+    <string name="nutube_playback_stopped">"播放已停止（%1$s）。按確定重試，或按返回鍵返回。"</string>
 </resources>

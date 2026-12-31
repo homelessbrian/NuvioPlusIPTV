@@ -36,21 +36,23 @@ class YouTubeFormatLookupTest {
     @Test fun aRefusedStreamIsReplacedPastSeveralClientsWhoseLinksDoNotPlay() {
         val clients = listOf("WEB", "MWEB", "iOS", "WEB_REMIX", "WEB_CREATOR", "ANDROID_VR", "VISIONOS", "TVHTML5")
         val playing = setOf("VISIONOS", "TVHTML5")
-        fun pick(avoid: String?): String? {
+        fun pick(vararg avoid: String): String? {
             var at = 0
             return lookupVideoFormats(
-                maxSwitches = maxClientSwitches(avoid),
+                maxSwitches = maxClientSwitches(avoid.toSet()),
                 remainingMs = { 75_000L },
                 read = { clients[at] },
                 playable = { it in playing },
-                switchClient = { at++ },
+                switchClient = { at = (at + 1) % clients.size },
                 clientName = { it },
-                avoidClient = avoid,
+                avoidClients = avoid.toSet(),
             )
         }
         assertEquals("TVHTML5", pick("VISIONOS"))
+        // Both were refused: the first of them is still better than nothing.
+        assertEquals("VISIONOS", pick("VISIONOS", "TVHTML5"))
         // An ordinary lookup of a video nothing can play still gives up quickly.
-        assertEquals("ANDROID_VR", pick(null))
+        assertEquals("ANDROID_VR", pick())
     }
 
     @Test fun validFirstResultDoesNotRetry() {
@@ -119,7 +121,7 @@ class YouTubeFormatLookupTest {
             playable = { it.second },
             switchClient = { switched++ },
             clientName = { it.first },
-            avoidClient = "VISIONOS",
+            avoidClients = setOf("VISIONOS"),
         )
         assertEquals("TV" to true, picked)
         assertEquals(2, switched)
@@ -136,7 +138,7 @@ class YouTubeFormatLookupTest {
             playable = { it.second },
             switchClient = { switched++ },
             clientName = { it.first },
-            avoidClient = "VISIONOS",
+            avoidClients = setOf("VISIONOS"),
         )
         assertEquals("VISIONOS" to true, picked)
         assertEquals(2, switched)

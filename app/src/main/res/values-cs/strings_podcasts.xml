@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasty</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Zbývá %1$d min</string>
+    <string name="pod_resume">Pokračovat</string>
+    <string name="pod_played">Přehráno</string>
+    <string name="pod_mark_podcast">Označit jako podcast</string>
+    <string name="pod_mark_podcast_sub">Přejde do Podcastů a nebude v náhodném přehrávání</string>
+    <string name="pod_mark_music">Označit jako hudbu</string>
+    <string name="pod_mark_played">Označit jako přehrané</string>
+    <string name="pod_mark_unplayed">Označit jako nepřehrané</string>
+    <string name="pod_play_from_start">Přehrát od začátku</string>
+    <string name="pod_mark_all_title">Označit vše z %1$s?</string>
+    <string name="pod_mark_all_count">Stažené nyní: %d, a nové z tohoto pořadu.</string>
+    <string name="pod_mark_all_new">I nové z tohoto pořadu.</string>
+    <string name="pod_only_this">Jen tento</string>
+    <string name="pod_whole_show">Celý pořad</string>
+    <string name="pod_shuffle_all">Vše náhodně</string>
+    <string name="pod_to_play">Zbývá přehrát: %d</string>
+    <string name="pod_ok_resumes">OK pokračuje</string>
+    <string name="pod_hint">Podržte OK na epizodě: Přehrát od začátku · Označit jako přehrané · Označit jako hudbu · Odebrat stažený soubor</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d epizoda</item>
+        <item quantity="few">%d epizody</item>
+        <item quantity="many">%d epizody</item>
+        <item quantity="other">%d epizod</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d pořad</item>
+        <item quantity="few">%d pořady</item>
+        <item quantity="many">%d pořadu</item>
+        <item quantity="other">%d pořadů</item>
+    </plurals>
+</resources>

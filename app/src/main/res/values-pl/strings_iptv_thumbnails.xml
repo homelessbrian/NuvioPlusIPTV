@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Usuwa wszystkie zapisane miniatury. Zostaną utworzone ponownie w razie potrzeby"</string>
     <string name="iptv_thumbs_last_paused">"Ostatnio wstrzymano z powodu braku pamięci: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Tworzenie miniatur…"</string>
+    <string name="iptv_thumbs_msg_slow">"Miniatury ładują się powoli"</string>
     <string name="iptv_thumbs_msg_low_memory">"Miniatury wstrzymane: mało pamięci"</string>
     <string name="iptv_thumbs_msg_live">"Brak miniatur w telewizji na żywo"</string>
     <string name="iptv_thumbs_msg_dash">"Brak miniatur dla linków DASH"</string>

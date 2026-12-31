@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s-ஐப் பின்தொடர்வதை நிறுத்து</string>
     <string name="mui_pin_league">%1$s-ஐப் பின் செய்</string>
     <string name="mui_league_off_hint">என் விளையாட்டு மற்றும் அட்டவணைகளிலிருந்து நீக்கும்</string>
-    <string name="mui_league_on_hint">என் விளையாட்டு மற்றும் அட்டவணைகளில் காட்டும்</string>
+    <string name="mui_league_on_hint">என் விளையாட்டு மற்றும் அட்டவணைகளில் காட்டும். நீங்கள் பின்தொடரும் லீக்குகளுக்கும் மதிப்பெண் எச்சரிக்கைகள் வரும்.</string>
     <string name="mui_league_from_team">%1$s நீங்கள் பின்தொடரும் அணியிலிருந்து வருகிறது</string>
     <string name="mui_unfollow_team_hint">நீக்க, அணியைப் பின்தொடர்வதை நிறுத்தவும்</string>
     <string name="mui_no_league_matches">%1$s போட்டிகள் இல்லை</string>

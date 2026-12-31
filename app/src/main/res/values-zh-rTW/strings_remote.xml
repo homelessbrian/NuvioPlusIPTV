@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">新增到你的指南</string>
     <string name="remote_guide_entry_subtitle">瞭解每個按鍵的作用，或為此電視更改它</string>
     <string name="remote_guide_subtitle">選擇一個按鍵。按 OK 使用右側的選項。</string>
-    <string name="remote_guide_close">返回 Live TV 設定</string>
+    <string name="remote_guide_close">返回 電視直播 設定</string>
     <string name="remote_guide_context">使用時</string>
-    <string name="remote_screen_live_tv">觀看 Live TV 時</string>
+    <string name="remote_screen_live_tv">觀看 電視直播 時</string>
     <string name="remote_screen_tv_guide">"節目指南"</string>
     <string name="remote_screen_sports">運動</string>
     <string name="remote_screen_multiview">多畫面</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">顯示流資訊</string>
     <string name="remote_action_stream_info_help">在 Nuvio 內建播放器中顯示影片、音訊和編解碼器的技術詳情。</string>
     <string name="remote_action_channel_info">顯示頻道資訊</string>
-    <string name="remote_action_channel_info_help">在 Live TV 繼續播放時顯示帶有頻道和當前節目的小橫幅。</string>
+    <string name="remote_action_channel_info_help">在 電視直播 繼續播放時顯示帶有頻道和當前節目的小橫幅。</string>
     <string name="remote_action_next_channel">下一個頻道</string>
     <string name="remote_action_next_channel_help">轉到當前頻道清單中的下一個頻道。</string>
     <string name="remote_action_previous_channel">清單中的上一個頻道</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">返回上次觀看的頻道</string>
     <string name="remote_action_last_channel_help">觀看頻道時，使用此按鍵返回上次觀看的頻道。</string>
     <string name="remote_action_play_pause">播放或暫停</string>
-    <string name="remote_action_play_pause_help">暫停正在播放的內容，或繼續播放。Live TV 需要可用的暫停/倒回功能。</string>
+    <string name="remote_action_play_pause_help">暫停正在播放的內容，或繼續播放。電視直播 需要可用的暫停/倒回功能。</string>
     <string name="remote_action_play">播放</string>
     <string name="remote_action_play_help">開始或繼續影片。</string>
     <string name="remote_action_pause">暫停</string>
-    <string name="remote_action_pause_help">暫停影片。Live TV 需要可用的暫停/倒回功能。</string>
+    <string name="remote_action_pause_help">暫停影片。電視直播 需要可用的暫停/倒回功能。</string>
     <string name="remote_action_next_chapter">下一章</string>
     <string name="remote_action_next_chapter_help">當影片有章節時，轉到下一章。</string>
     <string name="remote_action_previous_chapter">上一章</string>

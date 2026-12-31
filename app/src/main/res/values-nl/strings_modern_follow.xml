@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Alles aanzetten</string>
     <string name="mfo_turn_all_off">Alles uitzetten</string>
     <string name="mfo_from_your_guide">Uit je gids</string>
+    <string name="mfo_on_because" formatted="true">Aan omdat je %1$s volgt</string>
 </resources>

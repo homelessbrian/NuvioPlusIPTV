@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Aktifkan semua</string>
     <string name="mfo_turn_all_off">Nonaktifkan semua</string>
     <string name="mfo_from_your_guide">Dari panduanmu</string>
+    <string name="mfo_on_because" formatted="true">Aktif karena kamu mengikuti %1$s</string>
 </resources>

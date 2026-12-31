@@ -107,6 +107,21 @@ class HttpStreamRecoveryTest {
         }
     }
 
+    @Test fun aRefusedItemMayGetNewLinksSeveralTimesButOtherErrorsOnlyOnce() = runBlocking {
+        val refused = HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) {}
+        repeat(STREAM_REFRESH_TRIES) {
+            val result = CompletableDeferred<String>()
+            assertTrue(refused.start(this, errorFor(403), resume = { stream, _ -> result.complete(stream) }))
+            assertEquals("new", withTimeout(5_000) { result.await() })
+        }
+        assertFalse(refused.start(this, errorFor(403)))
+        val busy = HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) {}
+        val result = CompletableDeferred<String>()
+        assertTrue(busy.start(this, errorFor(503), resume = { stream, _ -> result.complete(stream) }))
+        withTimeout(5_000) { result.await() }
+        assertFalse(busy.start(this, errorFor(503)))
+    }
+
     @Test fun logsOtherCodesWithoutRetryingOrGuessing() = runBlocking {
         val lines = mutableListOf<String>()
         val recovery = HttpStreamRecovery("Music") { lines.add(it) }

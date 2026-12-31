@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">आवाज़ से ओपनिंग पहचानें</string>
+    <string name="playback_recognize_openings_sub">आप जो फ़ाइल चलाते हैं उसमें संगीत से ओपनिंग ढूँढता है, सीज़न के एपिसोड की आपस में और GitHub के खुले डेटाबेस nuvio-openings से तुलना करके। आवाज़ इस डिवाइस से बाहर कभी नहीं जाती।</string>
+    <string name="playback_share_openings">मिली ओपनिंग शेयर करें</string>
+    <string name="playback_share_openings_sub">समय और ओपनिंग का फ़िंगरप्रिंट उस सार्वजनिक डेटाबेस को भेजता है, साथ में एपिसोड और फ़ाइल का आकार, अवधि और हैश किया हुआ नाम। आपके या आपके ऐड-ऑन के बारे में कुछ नहीं।</string>
+</resources>

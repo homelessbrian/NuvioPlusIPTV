@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Ne plus suivre %1$s</string>
     <string name="mui_pin_league">Épingler %1$s</string>
     <string name="mui_league_off_hint">La retire de Mes sports et Classements</string>
-    <string name="mui_league_on_hint">L\'affiche dans Mes sports et Classements</string>
+    <string name="mui_league_on_hint">L\'affiche dans Mes sports et Classements. Les ligues que vous suivez ont aussi des alertes de score.</string>
     <string name="mui_league_from_team">%1$s vient d\'une équipe que vous suivez</string>
     <string name="mui_unfollow_team_hint">Arrêtez de suivre l\'équipe pour la retirer</string>
     <string name="mui_no_league_matches">Aucun match : %1$s</string>

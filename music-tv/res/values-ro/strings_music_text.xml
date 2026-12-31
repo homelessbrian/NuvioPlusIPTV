@@ -22,7 +22,7 @@
     <string name="music_equalizer_bass">"Bas"</string>
     <string name="music_equalizer_vocal">"Vocal"</string>
     <string name="music_equalizer_rock">"Rock"</string>
-    <string name="music_webdav_folder">"Folder"</string>
+    <string name="music_webdav_folder">"Dosar"</string>
     <string name="music_webdav_root">"Bibliotecă muzicală"</string>
     <string name="music_webdav_folder_failed">"Nu s-a putut citi acel folder."</string>
     <string name="music_notification_ready">"Gata de redare"</string>
@@ -51,5 +51,6 @@
     <plurals name="music_webdav_folder_count">
         <item quantity="one">"%1$d folder"</item>
         <item quantity="other">"%1$d foldere"</item>
-    </plurals>
+            <item quantity="few">"%1$d foldere"</item>
+</plurals>
 </resources>

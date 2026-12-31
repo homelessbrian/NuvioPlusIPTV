@@ -1158,7 +1158,7 @@
     <string name="trakt_description">Synkronisera din bevakningslista, dina uppspelningspositioner, Fortsätt titta, automatiskt registrerade uppspelningar och dina personliga listor med Trakt.</string>
     <string name="trakt_connected_as">Ansluten som %1$s</string>
     <string name="trakt_account_login">Kontoinloggning</string>
-    <string name="trakt_awaiting_instruction">Gå till trakt.tv/activate och ange denna kod:</string>
+    <string name="trakt_awaiting_instruction">Gå till auth.trakt.tv/activate och ange denna kod:</string>
     <string name="trakt_waiting_approval">Väntar på godkännande…</string>
     <string name="qr_login_approved">Inloggning godkänd. Slutför inloggning…</string>
     <string name="qr_login_pending">Väntar på godkännande på din telefon…</string>
@@ -3034,7 +3034,7 @@
     <string name="trakt_error_public_request_failed">Förfrågan till Trakt misslyckades</string>
     <string name="trakt_error_list_not_found_or_private">Trakt-listan hittades inte eller är privat</string>
     <string name="trakt_error_rate_limit_reached">Gränsen för antal förfrågningar till Trakt har nåtts</string>
-    <string name="trakt_status_enter_activation_code">Ange koden på trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Ange koden på auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synkroniserar…</string>
     <string name="trakt_status_sync_completed">Synkroniseringen är klar</string>
     <string name="trakt_status_disconnected">Anslutningen till Trakt har kopplats från</string>
@@ -3628,7 +3628,6 @@
     <string name="sponsors_error_api_http">API-fel vid hämtning av sponsorer: %1$d</string>
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Översättare</string>
-    <string name="contributor_role_maintainer">Projektansvarig</string>
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Svaret saknade innehåll</string>
     <string name="network_error_unknown">Ett okänt fel uppstod</string>
@@ -4130,8 +4129,8 @@
     <!-- usenet_sources.xml -->
     <string name="usenet_sources_title">Inbyggda Usenet-källor</string>
     <string name="usenet_builtin_enabled">Sök med inbyggda indexeringstjänster</string>
-    <string name="usenet_builtin_description">Hitta NZB-filer och spela upp innehållet direkt via dina leverantörer. Inloggningsuppgifterna sparas i den här profilen på enheten.</string>
-    <string name="usenet_notice_body">Nuvio ansluter direkt från den här enheten till dina indexeringstjänster och Usenet-leverantörer med dina egna konton. Ingen trafik går via Nuvio eller någon delad server.\n\n• Indexeringstjänsterna och leverantörerna ser enhetens IP-adress, precis som när du använder andra appar hemma.\n• API-nycklar och inloggningsuppgifter sparas lokalt i den här profilen.\n• Varje sökning gör API-anrop till alla aktiverade indexeringstjänster. Ge tjänster med låga gränser en lägre prioritet och aktivera Använd lägre prioritet endast som reserv.\n• Varje indexeringstjänst och leverantör har egna regler och gränser som fortfarande gäller.</string>
+    <string name="usenet_builtin_description">Hitta NZB-filer och spela upp innehållet direkt via dina leverantörer. API-nycklar och inloggningsuppgifter sparas i den här profilen och synkas krypterat med dina spellistor.</string>
+    <string name="usenet_notice_body">Nuvio ansluter direkt från den här enheten till dina indexeringstjänster och Usenet-leverantörer med dina egna konton. Ingen trafik går via Nuvio eller någon delad server.\n\n• Indexeringstjänsterna och leverantörerna ser enhetens IP-adress, precis som när du använder andra appar hemma.\n• API-nycklar och inloggningsuppgifter sparas i den här profilen och synkas krypterat med dina spellistor.\n• Varje sökning gör API-anrop till alla aktiverade indexeringstjänster. Ge tjänster med låga gränser en lägre prioritet och aktivera Använd lägre prioritet endast som reserv.\n• Varje indexeringstjänst och leverantör har egna regler och gränser som fortfarande gäller.</string>
     <string name="usenet_notice_turn_on">Aktivera</string>
     <string name="usenet_add_provider">Lägg till NNTP-leverantör</string>
     <string name="usenet_add_indexer">Lägg till Newznab-indexeringstjänst</string>
@@ -4331,4 +4330,5 @@
     <string name="usenet_stats_first_byte">Första byte</string>
     <string name="usenet_stats_sessions">Sessioner</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d kunde inte öppnas)</string>
+    <string name="settings_content_discovery_addons_subtitle">Hantera tillägg, katalogordning och samlingar</string>
 </resources>

@@ -5,4 +5,6 @@
     <string name="iptv_sports_jump_cards_hint">El foco cambia sin deslizamiento</string>
     <string name="iptv_sports_source_filter_addons">Addons</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Hándicap de puntos</string>
+    <string name="iptv_sports_spread_hint">Muestra el favorito y la línea de apuestas de los partidos, por ejemplo KC -3.5. Durante y después de un partido, ✓ significa que el favorito cubre el hándicap y ✗ que no. Las líneas vienen de ESPN, que no las tiene para algunas ligas ni para partidos a más de unos días</string>
 </resources>

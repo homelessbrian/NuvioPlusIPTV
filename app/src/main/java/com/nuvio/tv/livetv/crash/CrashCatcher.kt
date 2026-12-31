@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.crash
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -58,6 +59,8 @@ object CrashCatcher {
     fun install(context: Context) {
         val app = context.applicationContext
         appContext = app
+        // Before the report below is put together: it reads the last run's samples.
+        MemorySamples.start(app)
         // Reports from last time (freeze, or Android closing the app) are put together off the
         // main thread and saved. Nothing pops up: the report waits in Settings › Live TV ›
         // Help › Crash report, for when someone is asked to send it.
@@ -151,7 +154,7 @@ object CrashCatcher {
         runCatching {
             context.startActivity(
                 Intent(context, CrashReportActivity::class.java)
-                    .putExtra(EXTRA_REPORT, lastReport(context) ?: context.getString(R.string.iptv_crash_no_report_saved))
+                    .putExtra(EXTRA_REPORT, lastReport(context) ?: context.inAppLanguage().getString(R.string.iptv_crash_no_report_saved))
                     .apply { if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
             )
         }
@@ -363,6 +366,8 @@ object CrashCatcher {
                 val mi = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
                 appendLine("Device total RAM: ${mi.totalMem / (1024 * 1024)} MiB, Java heap class ${am.memoryClass} MiB / large ${am.largeMemoryClass} MiB")
             }
+            // The rest of the report matters more: it goes out even if this part can't be made.
+            runCatching { appendLine(MemorySamples.report(app, last.pid)) }
             if (last.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) {
                 runCatching { previousProcessLog() }.getOrNull()?.let { (_, lines) ->
                     appendLine("Last lines before it closed:")

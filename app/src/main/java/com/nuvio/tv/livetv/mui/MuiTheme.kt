@@ -83,6 +83,12 @@ internal fun MuiSyncColors() {
             else -> com.nuvio.tv.livetv.ui.GuideColors.backdrop("auto", c)
         }
     }
+    // The launcher's sports cards use the same card colour, also when the app isn't open.
+    val card = Mui.Card.toArgb()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(card) {
+        withContext(Dispatchers.IO) { com.nuvio.tv.livetv.home.LiveTvLauncherRows.keepCardColor(ctx.applicationContext, card) }
+    }
 }
 
 /**
@@ -540,11 +546,13 @@ internal fun Modifier.badgeGradient(base: Color): Modifier = drawWithCache {
  * A linear gradient along a CSS-style angle ([cssDegrees]: 0 = to the top, 90 = to the right, 135 = towards the bottom
  * right) whose line is as long as the box needs it to be, so the first colour sits exactly in one corner and the
  * last in the opposite one (the same as CSS `linear-gradient(135deg, ...)`), whatever the box's proportions.
+ * [mirrored]: left and right swap in Arabic and Hebrew, so a team's colour stays behind its crest.
  */
-internal fun Modifier.angleGradient(colors: List<Color>, cssDegrees: Float, stops: List<Float>? = null): Modifier = drawWithCache {
+internal fun Modifier.angleGradient(colors: List<Color>, cssDegrees: Float, stops: List<Float>? = null, mirrored: Boolean = false): Modifier = drawWithCache {
     // The brush is built when the size or colours change, not on every frame drawn.
     val a = Math.toRadians(cssDegrees.toDouble())
-    val dx = kotlin.math.sin(a).toFloat()
+    val turned = mirrored && layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val dx = kotlin.math.sin(a).toFloat() * (if (turned) -1f else 1f)
     val dy = -kotlin.math.cos(a).toFloat()
     val half = (kotlin.math.abs(dx * size.width) + kotlin.math.abs(dy * size.height)) / 2f
     val c = Offset(size.width / 2f, size.height / 2f)
@@ -587,7 +595,7 @@ internal fun cardMiddle(a: Color, b: Color, k: Float = 0.5f): Color = Color(
  *  - two extra stops (25% and 75%) ease each corner into the middle, so there is no hard edge at the transition.
  */
 internal fun Modifier.matchGradient(a: Color, b: Color): Modifier =
-    angleGradient(matchColors(a, b), 135f, MATCH_STOPS)
+    angleGradient(matchColors(a, b), 135f, MATCH_STOPS, mirrored = true)
 
 internal val MATCH_STOPS = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
 
@@ -674,7 +682,25 @@ private val TEAM_VIVID: List<Pair<Regex, Long>> = listOf(
 ).map { Regex("\\b(${it.first})\\b", RegexOption.IGNORE_CASE) to it.second }
 
 /** The exact vivid colour for a team the design render measured, else null. */
-internal fun measuredTeamColor(name: String): Color? = TEAM_VIVID.firstOrNull { it.first.containsMatchIn(name) }?.let { Color(it.second) }
+internal fun measuredTeamColor(name: String): Color? {
+    val kept = measuredColors.get(name) ?: (TEAM_VIVID.firstOrNull { it.first.containsMatchIn(name) }?.second ?: 0L).also { measuredColors.put(name, it) }
+    return if (kept == 0L) null else Color(kept)
+}
+
+private val measuredColors = android.util.LruCache<String, Long>(600)
+
+/**
+ * The one rule for a team's colour on every card and line: the measured colour, the feed's own colour that isn't black, white
+ * or grey, then the colour of its crest once that has been read. Null: none of these is known (yet).
+ */
+internal fun knownTeamPaint(team: TeamInfo): Color? =
+    measuredTeamColor(team.name)
+        ?: teamCardColor(TeamColors.paint(team))?.let { Color(it) }
+        ?: team.logo?.takeIf { it.isNotBlank() }?.let { MuiLogoColors.peek(it) }
+
+/** [knownTeamPaint] for cards made in the background (the launcher's): reads the crest when that is what it takes. */
+internal suspend fun teamPaint(team: TeamInfo): Color =
+    knownTeamPaint(team) ?: team.logo?.takeIf { it.isNotBlank() }?.let { runCatching { MuiLogoColors.dominant(it) }.getOrNull() } ?: teamColor(team)
 
 /** A second colour for a card that has only one (a fight card, a tour event): the same colour turned along the wheel. */
 internal fun companion(c: Color, degrees: Float = 32f): Color {

@@ -302,9 +302,17 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     /** The file download behind [videoId], if it's one (new downloads). */
     private fun fileOf(videoId: String) = fileItems.firstOrNull { it.videoId == videoId }?.file
 
-    private fun removeFile(file: com.nuvio.tv.livetv.ondemand.VodDownload) {
+    private fun removeFile(file: com.nuvio.tv.livetv.ondemand.VodDownload, asked: Boolean = false) {
         val app = appContext ?: return
-        scope.launch { com.nuvio.tv.livetv.ondemand.vodDownloads(app).remove(library.profile, file.id) }
+        scope.launch {
+            val downloads = com.nuvio.tv.livetv.ondemand.vodDownloads(app)
+            // Without a question first, say afterwards that the file stays on its drive.
+            val stays = !asked && downloads.anyUnreachable(library.profile, listOf(file.id))
+            if (downloads.remove(library.profile, file.id) && stays) withContext(Dispatchers.Main) {
+                android.widget.Toast.makeText(app, app.withAppLocale().getString(com.nuvio.tv.R.string.iptv_od_remove_not_connected),
+                    android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     fun cancel(videoId: String) {
@@ -316,8 +324,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         refresh()
     }
 
-    fun remove(videoId: String) {
-        fileOf(videoId)?.let { removeFile(it); return }
+    /** [asked]: the user already saw a question that says when the drive isn't connected. */
+    fun remove(videoId: String, asked: Boolean = false) {
+        fileOf(videoId)?.let { removeFile(it, asked); return }
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -590,6 +599,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         put("albumId", albumId ?: JSONObject.NULL)
         put("albumName", albumName ?: JSONObject.NULL)
         put("isVideo", isVideo)
+        put("isPodcast", isPodcast)
     }.toString().toByteArray(Charsets.UTF_8)
 
     private fun songFromDownloadData(data: ByteArray?): Song? = runCatching {
@@ -604,7 +614,8 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
             artistId = json.stringOrNull("artistId"),
             albumId = json.stringOrNull("albumId"),
             albumName = json.stringOrNull("albumName"),
-            isVideo = json.optBoolean("isVideo", false)
+            isVideo = json.optBoolean("isVideo", false),
+            isPodcast = json.optBoolean("isPodcast", false)
         )
     }.getOrNull()
 

@@ -13,5 +13,6 @@
         <item quantity="one">שיר אחד</item>
         <item quantity="two">%d שירים</item>
         <item quantity="other">%d שירים</item>
-    </plurals>
+            <item quantity="many">%d שירים</item>
+</plurals>
 </resources>

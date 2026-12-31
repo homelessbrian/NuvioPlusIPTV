@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcast</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">剩餘 %1$d 分鐘</string>
+    <string name="pod_resume">繼續播放</string>
+    <string name="pod_played">已播放</string>
+    <string name="pod_mark_podcast">標記為 Podcast</string>
+    <string name="pod_mark_podcast_sub">移到 Podcast，不參與隨機播放</string>
+    <string name="pod_mark_music">標記為音樂</string>
+    <string name="pod_mark_played">標記為已播放</string>
+    <string name="pod_mark_unplayed">標記為未播放</string>
+    <string name="pod_play_from_start">從頭播放</string>
+    <string name="pod_mark_all_title">標記 %1$s 的全部內容？</string>
+    <string name="pod_mark_all_count">目前 %d 個下載，以及此節目的新內容。</string>
+    <string name="pod_mark_all_new">也包括此節目的新內容。</string>
+    <string name="pod_only_this">僅此一個</string>
+    <string name="pod_whole_show">整個節目</string>
+    <string name="pod_shuffle_all">全部隨機播放</string>
+    <string name="pod_to_play">%d 集未聽</string>
+    <string name="pod_ok_resumes">按 OK 繼續</string>
+    <string name="pod_hint">在單集上長按 OK: 從頭播放 · 標記為已播放 · 標記為音樂 · 刪除下載</string>
+    <plurals name="pod_episodes">
+        <item quantity="other">%d 集</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="other">%d 個節目</item>
+    </plurals>
+</resources>

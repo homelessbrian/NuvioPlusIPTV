@@ -8,8 +8,10 @@ import com.nuvio.engine.NuvioEngine
 import com.nuvio.engine.NuvioEventType
 import com.nuvio.engine.NuvioStream
 import com.nuvio.tv.R
+import com.nuvio.vpn.android.VpnTorrentGate
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,9 +30,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
 class TorrentService @Inject constructor(
@@ -41,6 +46,7 @@ class TorrentService @Inject constructor(
         private const val TAG = "TorrentService"
         private const val SAMPLE_INTERVAL_MS = 1_000L
         private const val STATS_INTERVAL_MS = 250L
+        private const val VPN_STOP_LIMIT_MS = 3_000L
     }
 
     private data class EngineConfigurationKey(
@@ -81,6 +87,10 @@ class TorrentService @Inject constructor(
     @Volatile
     private var engine: NuvioEngine? = null
     private var engineConfigurationKey: EngineConfigurationKey? = null
+    private val vpnEngine = object : VpnTorrentGate.Engine {
+        override fun isRunning() = engine != null
+        override fun stop() = stopForVpn()
+    }
     private val knownTorrentIds = mutableSetOf<String>()
 
     suspend fun startStream(
@@ -313,7 +323,33 @@ class TorrentService @Inject constructor(
         }
     }
 
+    /**
+     * With the VPN on Full app, torrents wait for it and never start without it. The engine's own
+     * sockets pass by every other check, so this comes before each use of it.
+     */
+    private suspend fun awaitVpn() {
+        try {
+            runInterruptible(Dispatchers.IO) {
+                VpnTorrentGate.await { Thread.currentThread().isInterrupted }
+            }
+        } catch (error: IOException) {
+            currentCoroutineContext().ensureActive()
+            throw error
+        }
+    }
+
+    /** The VPN is gone or going: nothing may leave without it, so the whole engine ends, not only the stream. */
+    private fun stopForVpn() {
+        val running = engine ?: return
+        val streaming = synchronized(lifecycleLock) { currentStreamId != null || _state.value is TorrentState.Connecting }
+        detachActiveStream()
+        if (streaming) _state.value = TorrentState.Error(VpnTorrentGate.blockedMessage())
+        val closing = scope.launch { closeEngine(running) }
+        runBlocking { withTimeoutOrNull(VPN_STOP_LIMIT_MS) { closing.join() } }
+    }
+
     private suspend fun ensureEngine(): NuvioEngine {
+        awaitVpn()
         val settings = torrentSettings.settings.first()
         val configurationKey = EngineConfigurationKey(
             uploadEnabled = settings.enableUpload,
@@ -333,6 +369,7 @@ class TorrentService @Inject constructor(
             "Could not create the Nuvio Engine cache directory"
         }
         migrateNestedPayloadDirectory(cacheDirectory)
+        VpnTorrentGate.watch(context, vpnEngine)
         return NuvioEngine.create(
             buildTorrentEngineConfig(
                 stateDirectory = stateDirectory,
@@ -346,6 +383,11 @@ class TorrentService @Inject constructor(
             engine = created
             engineConfigurationKey = configurationKey
             observeEngineEvents(created)
+            // The VPN may have dropped while the engine was being made.
+            if (!VpnTorrentGate.isOpen()) {
+                closeEngine(created)
+                throw IOException(VpnTorrentGate.blockedMessage())
+            }
             Log.i(TAG, "Using Nuvio Engine ${NuvioEngine.version} (${NuvioEngine.protocolBackendVersion})")
         }
     }

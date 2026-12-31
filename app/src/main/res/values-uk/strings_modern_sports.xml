@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Таблиця: %1$s</string>
     <string name="msp_your_teams_live_today">Наживо й сьогодні</string>
     <string name="msp_upcoming">Найближчі</string>
+    <string name="msp_spread">Фора</string>
+    <string name="msp_spread_opened">Початкова фора</string>
+    <string name="msp_spread_result">Відносно фори</string>
+    <string name="msp_spread_covering" formatted="true">%1$s проходить</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s не проходить</string>
+    <string name="msp_spread_covered" formatted="true">%1$s пройшла</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s не пройшла</string>
+    <string name="msp_spread_push" formatted="true">%1$s повернення</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s проходить фору на %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s: фору пройдено на %2$s</string>
+    <string name="msp_spread_push_now">Точно за форою</string>
+    <string name="msp_spread_push_final">Повернення</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Reconnaître les génériques au son</string>
+    <string name="playback_recognize_openings_sub">Trouve le générique grâce à sa musique dans le fichier que vous lisez, en comparant les épisodes de la saison entre eux et avec la base ouverte nuvio-openings sur GitHub. Le son ne quitte jamais cet appareil.</string>
+    <string name="playback_share_openings">Partager les génériques trouvés</string>
+    <string name="playback_share_openings_sub">Envoie les temps et l\'empreinte du générique à cette base publique, avec l\'épisode ainsi que la taille, la durée et le nom haché du fichier. Rien sur vous ni sur vos extensions.</string>
+</resources>

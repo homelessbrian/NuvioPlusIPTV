@@ -124,10 +124,12 @@ fun PluginScreen(
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
     ) {
-        PluginScreenContent(
-            uiState = uiState,
-            viewModel = viewModel
-        )
+        com.nuvio.tv.ui.screens.settings.SettingChoices {
+            PluginScreenContent(
+                uiState = uiState,
+                viewModel = viewModel
+            )
+        }
     }
 }
 
@@ -252,11 +254,16 @@ fun PluginScreenContent(
             }
 
             item {
-                PluginsEnabledCard(
-                    pluginsEnabled = uiState.pluginsEnabled,
-                    isReadOnly = viewModel.isReadOnly,
-                    onPluginsEnabledChange = { viewModel.onEvent(PluginUiEvent.SetPluginsEnabled(it)) }
-                )
+                com.nuvio.tv.ui.screens.settings.ChoiceRow(
+                    stringResource(R.string.plugin_enable_plugins_title),
+                    "profile:plugin_settings/plugins_enabled"
+                ) {
+                    PluginsEnabledCard(
+                        pluginsEnabled = uiState.pluginsEnabled,
+                        isReadOnly = viewModel.isReadOnly,
+                        onPluginsEnabledChange = { viewModel.onEvent(PluginUiEvent.SetPluginsEnabled(it)) }
+                    )
+                }
             }
 
             item {
@@ -528,6 +535,9 @@ private fun PluginsEnabledCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = NuvioTheme.colors.TextSecondary
                 )
+                com.nuvio.tv.ui.screens.settings.LocalSettingsRowNote.current?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+                }
             }
 
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))

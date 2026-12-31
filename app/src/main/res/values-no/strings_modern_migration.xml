@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Slutt å følge %1$s</string>
     <string name="mui_pin_league">Fest %1$s</string>
     <string name="mui_league_off_hint">Fjerner den fra Min sport og Tabeller</string>
-    <string name="mui_league_on_hint">Viser den i Min sport og Tabeller</string>
+    <string name="mui_league_on_hint">Viser den i Min sport og Tabeller. Ligaer du følger får også resultatvarsler.</string>
     <string name="mui_league_from_team">%1$s kommer fra et lag du følger</string>
     <string name="mui_unfollow_team_hint">Slutt å følge laget for å fjerne den</string>
     <string name="mui_no_league_matches">Ingen kamper i %1$s</string>

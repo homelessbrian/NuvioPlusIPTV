@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Ce vrei să configurezi?</string>
+    <string name="setup_subtitle">Alege ce folosești. Ce sari peste poate fi adăugat mai târziu din Setări.</string>
+    <string name="setup_skip">Omite deocamdată</string>
+    <string name="setup_checking">Se verifică contul…</string>
+    <string name="setup_welcome_back">Bine ai revenit</string>
+    <string name="setup_bringing_back">Se readuce configurația ta…</string>
+    <string name="setup_iptv_text">TV în direct din M3U, Xtream, Stalker sau un add-on</string>
+    <string name="setup_addons_text">Filme și seriale din add-onurile tale</string>
+    <string name="setup_server">Server media</string>
+    <string name="setup_nutube_text">Videoclipuri YouTube în aplicație</string>
+    <string name="setup_music_text">Melodii, albume și playlisturi</string>
+    <string name="setup_usenet_text">Furnizorul și indexerul tău</string>
+    <string name="setup_tag_loading">Se încarcă canalele…</string>
+    <string name="setup_tag_check">Verifică datele de conectare</string>
+    <string name="setup_scan_phone">Scanează cu telefonul</string>
+    <string name="setup_type_remote">Sau scrie cu telecomanda</string>
+    <string name="setup_iptv_title">Adaugă-ți canalele</string>
+    <string name="setup_iptv_subtitle">Canalele se încarcă în timp ce termini configurarea.</string>
+    <string name="setup_iptv_try_again">Elimină și încearcă din nou</string>
+    <string name="setup_addons_title">Adaugă-ți add-onurile</string>
+    <string name="setup_addon_link">Linkul add-onului</string>
+    <string name="setup_debrid_title">Conectează serviciul debrid</string>
+    <string name="setup_debrid_real">Folosești Real-Debrid? Configurează-l în add-on.</string>
+    <string name="setup_server_title">Conectează serverul media</string>
+    <string name="setup_with_code">Conectare cu un cod</string>
+    <string name="setup_with_login">Adresa serverului și datele de conectare</string>
+    <string name="setup_code_scan">Scanează cu telefonul și conectează-te. Dacă cere un cod, introdu-l pe acesta:</string>
+    <string name="setup_code_moves_on">Pagina trece singură mai departe după conectare.</string>
+    <string name="setup_turn_on">Activează %1$s</string>
+    <string name="setup_adds_to_menu">Adaugă %1$s în meniu</string>
+    <string name="setup_nutube_signin">Conectarea îți aduce abonamentele, playlisturile și istoricul.</string>
+    <string name="setup_music_signin">Conectarea îți aduce melodiile apreciate și playlisturile.</string>
+    <string name="setup_google_title">Conectare cu Google (opțional)</string>
+    <string name="setup_google_skip">Omite pentru a folosi fără cont.</string>
+    <string name="setup_tracking_title">Ține evidența a ce vizionezi</string>
+    <string name="setup_tracking_subtitle">Îți aduce istoricul și listele.</string>
+    <string name="setup_usenet_title">Adaugă serviciile Usenet</string>
+    <string name="setup_usenet_subtitle">Ai nevoie de ambele: furnizorul descarcă fișierele, indexerul le găsește.</string>
+    <string name="setup_usenet_save">Verifică și salvează</string>
+    <string name="setup_debrid_text">Torbox sau Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby sau Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl sau MDBList</string>
+</resources>

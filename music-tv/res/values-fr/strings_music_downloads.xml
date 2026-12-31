@@ -11,5 +11,6 @@
     <plurals name="music_dl_songs">
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
-    </plurals>
+            <item quantity="many">%d de titres</item>
+</plurals>
 </resources>

@@ -12,7 +12,10 @@ import androidx.compose.ui.semantics.onLongClick as accessibilityLongClick
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.positionInWindow
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -320,6 +323,9 @@ internal class PageCoat(private val tint: Color?, private val flat: Color, priva
         }
     }
 
+    /** Where the page sits in the app's window. */
+    fun inWindow(): Offset = page.place?.takeIf { it.isAttached }?.positionInWindow() ?: Offset.Zero
+
     /** Where something sits on the page, and how big the page is. */
     fun spotOf(part: androidx.compose.ui.layout.LayoutCoordinates): Pair<Offset, Size>? =
         page.place?.takeIf { it.isAttached }?.let {
@@ -355,6 +361,33 @@ internal fun Modifier.pageCoat(coat: PageCoat, alpha: () -> Float): Modifier = d
             picture.alpha = a
             drawRecorded(picture)
         }
+    }
+}
+
+/**
+ * Paints the page's background behind a page-sized box, leaving out only the spot where the hero's trailer shows (it plays
+ * on a layer behind the whole page). The rest keeps the page's background, so the video's faded edges meet the same colour.
+ */
+internal fun Modifier.pageCoatAroundTrailer(
+    coat: PageCoat,
+    trailers: com.nuvio.tv.core.player.BackgroundTrailerController?,
+    owner: String,
+): Modifier = drawWithCache {
+    val whole = size
+    val paint = coat.painter(whole)
+    val picture = obtainGraphicsLayer().keep(this, IntSize(whole.width.roundToInt(), whole.height.roundToInt())) { paint(false) }
+    onDrawBehind {
+        if (trailers?.isRenderingFor(owner) != true) {
+            drawRecorded(picture)
+            return@onDrawBehind
+        }
+        // No bounds: the trailer fills the whole screen.
+        val video = trailers.activeRequest?.bounds ?: return@onDrawBehind
+        val at = coat.inWindow()
+        clipRect(
+            left = video.left - at.x, top = video.top - at.y, right = video.right - at.x, bottom = video.bottom - at.y,
+            clipOp = ClipOp.Difference,
+        ) { drawRecorded(picture) }
     }
 }
 
@@ -726,6 +759,41 @@ internal fun Modifier.muiHoldLeftStopsAtEdge(): Modifier {
     }
 }
 
+/** The two lines of a name that wraps after [firstLineEnd] characters. */
+internal fun splitName(name: String, firstLineEnd: Int): Pair<String, String> {
+    val at = firstLineEnd.coerceIn(0, name.length)
+    return name.substring(0, at).trimEnd() to name.substring(at).trimStart()
+}
+
+/**
+ * A channel name on up to two lines. One too long for both keeps its end: the first line wraps as
+ * usual and the second is cut at its start, so "… LEAGUE 1" and "… LEAGUE 2" stay apart.
+ */
+@Composable
+internal fun MuiTwoLineName(
+    name: String,
+    /** The column's width, so a new one measures the name again. */
+    width: androidx.compose.ui.unit.Dp,
+    size: Int,
+    color: Color = Mui.Text,
+    modifier: Modifier = Modifier,
+) {
+    var firstLineEnd by remember(name, width, size) { mutableStateOf<Int?>(null) }
+    val end = firstLineEnd
+    if (end == null) {
+        Text(
+            text = name, modifier = modifier, color = color, fontSize = size.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.lineCount == 2 && it.isLineEllipsized(1)) firstLineEnd = it.getLineEnd(0) },
+        )
+    } else {
+        val (first, rest) = splitName(name, end)
+        androidx.compose.foundation.layout.Column(modifier) {
+            Text(first, color = color, fontSize = size.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+            Text(rest, color = color, fontSize = size.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.StartEllipsis)
+        }
+    }
+}
+
 @Composable
 internal fun MuiText(
     text: String,
@@ -739,8 +807,11 @@ internal fun MuiText(
     strong: Boolean = false,
     /** A single line too long for its room slides along once, as the classic guide does. Only for the focused item. */
     marquee: Boolean = false,
+    /** A single line too long for its room is cut in the middle, so "… 1" and "… 2" stay apart. */
+    keepEnd: Boolean = false,
 ) {
     val slide = marquee && maxLines == 1
+    val middle = keepEnd && maxLines == 1 && !slide
     // A different text starts a fresh pass even if it measures to the same width.
     androidx.compose.runtime.key(if (slide) text else null) {
         Text(
@@ -752,8 +823,8 @@ internal fun MuiText(
             fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
             maxLines = maxLines,
             textAlign = align,
-            softWrap = !slide,
-            overflow = if (slide) TextOverflow.Clip else TextOverflow.Ellipsis,
+            softWrap = !slide && !middle,
+            overflow = if (slide) TextOverflow.Clip else if (middle) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
         )
     }
 }
@@ -806,6 +877,10 @@ private fun outsideOutline(shape: Shape, size: Size, dir: androidx.compose.ui.un
         is androidx.compose.ui.graphics.Outline.Rectangle -> androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(o.rect.inflate(by), androidx.compose.ui.geometry.CornerRadius(by)))
         else -> o
     }
+
+/** Corners of the tiles in tightly packed lists (the guide, the Channels tab). Pop-ups and cards with room around them stay rounder. */
+internal val MuiListTileCorner = 10.dp
+internal val MuiListTileShape = RoundedCornerShape(MuiListTileCorner)
 
 /**
  * One focusable thing: draws a focus ring, grows a little when focused (Motion "smooth"), and
@@ -957,6 +1032,8 @@ internal fun MuiPill(
     offFg: Color? = null,
     /** The fill while the pill is focused (not selected). Null: the off fill, with only the focus ring. */
     focusBg: Color? = null,
+    /** The name's text size. */
+    size: Int = 17,
 ) {
     MuiFocusBox(
         modifier = modifier,
@@ -991,7 +1068,7 @@ internal fun MuiPill(
                 MuiText(icon, size = 15)
                 Spacer(Modifier.size(10.dp))
             }
-            MuiText(text, size = 17, strong = selected, color = fg)
+            MuiText(text, size = size, strong = selected, color = fg)
         }
     }
 }
@@ -1282,20 +1359,49 @@ internal fun MuiCenterScroll(snapRow: androidx.compose.ui.unit.Dp? = null, conte
 }
 
 
+/** The one length of every list's edge fade, and the shorter one of rows of small buttons: shares of the screen's width. */
+private const val FADE_SHARE = 20f / 1280f
+private const val SMALL_FADE_SHARE = 12f / 1280f
+
 /**
- * Fades the content to transparent over its last [height] at the bottom, so a list running past the bottom of the
- * screen dissolves instead of being cut off. 0 means no fade. (One off-screen layer.)
+ * How long the edge fades of the new look are, in pixels: the same narrow strip on every page and at every Interface
+ * size (it is taken from the screen, not from the page's own scale), so it stays small in inches on very big TVs.
+ * [small]: rows of small buttons (sports, dates, leagues), where the full strip would cover too much of a button.
  */
-internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp): Modifier =
+@Composable
+internal fun muiFadePx(small: Boolean = false): Float =
+    androidx.compose.ui.platform.LocalContext.current.resources.displayMetrics.widthPixels * (if (small) SMALL_FADE_SHARE else FADE_SHARE)
+
+/** [muiFadePx] in the page's own dp. */
+@Composable
+internal fun muiFade(small: Boolean = false): Dp {
+    val px = muiFadePx(small)
+    return with(LocalDensity.current) { px.toDp() }
+}
+
+/** How much of the row cut off by the list's bottom edge is showing, in pixels; 0 when the last row is whole. */
+internal fun androidx.compose.foundation.lazy.LazyListState.cutOffRowPx(): Int {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return 0
+    return if (last.offset + last.size > info.viewportEndOffset) (info.viewportEndOffset - last.offset).coerceAtLeast(0) else 0
+}
+
+/**
+ * Fades the content to transparent over [height] at the bottom, so a list running past the bottom of the
+ * screen dissolves instead of being cut off. 0 means no fade. [beyond]: how much of the list lies past the edge of the
+ * screen (its glow room); the fade ends at the edge itself. (One off-screen layer.)
+ */
+internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp, beyond: androidx.compose.ui.unit.Dp = 0.dp): Modifier =
     if (height <= 0.dp) this
     else this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            val h = height.toPx().coerceAtMost(size.height / 2f)
-            if (h <= 0f) return@drawWithContent
+            val past = beyond.toPx()
+            val h = (height.toPx() + past).coerceAtMost(size.height / 2f)
+            if (h <= past) return@drawWithContent
             drawRect(
-                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height - past),
                 topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
                 blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
             )
@@ -1314,8 +1420,10 @@ internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: andro
             drawContent()
             val w = size.width
             if (w <= 0f) return@drawWithContent
-            val s = start.toPx().coerceAtMost(w / 2f)
-            val e = end.toPx().coerceAtMost(w / 2f)
+            // Rows start on the right in Arabic and Hebrew.
+            val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val s = (if (turned) end else start).toPx().coerceAtMost(w / 2f)
+            val e = (if (turned) start else end).toPx().coerceAtMost(w / 2f)
             if (s > 0f) {
                 drawRect(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = s),

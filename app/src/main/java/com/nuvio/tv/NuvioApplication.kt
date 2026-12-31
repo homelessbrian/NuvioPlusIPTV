@@ -143,6 +143,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
         }
         MemoryBudget.init(this)
+        com.nuvio.tv.livetv.data.RoomyBox.init(this)
         RemoteMotion.configure(MemoryBudget.isLowRamTier ||
             (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice)
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
@@ -174,6 +175,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         })
         SentryInitializer.start(this, sentrySettingsDataStore)
         PluginRuntimeHooks.onApplicationCreate(this)
+        com.nuvio.tv.core.vpn.TrailerVpnRoute.initialize(this)
+        com.nuvio.tv.livetv.data.AroundVpn.initialize(this)
         // Live TV fork: VPN progress lines go into the start-up report.
         com.nuvio.vpn.android.VpnPlaybackProtection.diagnostics =
             java.util.function.Consumer { line -> com.nuvio.tv.livetv.model.LiveTvLoadReport.add(line) }
@@ -204,6 +207,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
+                .addInterceptor { chain ->
+                    com.nuvio.tv.livetv.data.RoomyBox.paceImageDownloads(imageDispatcher, lowRam)
+                    chain.proceed(chain.request())
+                }
                 .dns(IPv4FirstDns())
                 .socketFactory(NoDelaySocketFactory)
                 .connectTimeout(4, TimeUnit.SECONDS)
@@ -230,6 +237,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 }
                 .followRedirects(true)
                 .followSslRedirects(true)
+                // Live TV fork: public pictures go around a Full app VPN that cannot load them.
+                .addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.ARTWORK))
                 .build()
         }
 

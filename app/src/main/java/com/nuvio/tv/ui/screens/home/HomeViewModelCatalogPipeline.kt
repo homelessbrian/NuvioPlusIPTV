@@ -154,7 +154,8 @@ private data class LiveRowsInput(
     val rows: List<Pair<String, String>>,
     val vodKeys: Set<String>,
     val empty: Set<String>,
-    val vod: Map<String, CatalogRow>
+    val vod: Map<String, CatalogRow>,
+    val tiles: Map<String, com.nuvio.tv.domain.model.Collection>
 )
 
 /** Live TV fork: Live TV, Sports and On Demand rows added from Reorder Home Catalogs. */
@@ -163,14 +164,15 @@ internal fun HomeViewModel.observeLiveRowsPipeline() {
     homeLiveRows.keepPlaces()
     viewModelScope.launch {
         kotlinx.coroutines.flow.combine(
-            homeLiveRows.shownRows, homeLiveRows.names, homeLiveRows.emptyRowIds, homeLiveRows.vodRows
-        ) { rows, names, empty, vod ->
+            homeLiveRows.shownRows, homeLiveRows.names, homeLiveRows.emptyRowIds, homeLiveRows.vodRows, homeLiveRows.tileRows
+        ) { rows, names, empty, vod, tiles ->
             LiveRowsInput(
                 rows = rows.map { it.key to (names[it.id] ?: it.title) },
                 vodKeys = rows.filter { it.isPosterRow }.mapTo(HashSet()) { it.key },
                 empty = rows.filter { it.id in empty }.mapTo(HashSet()) { it.key },
                 // On Demand rows under the row's own name (renaming it on Home renames it here).
-                vod = rows.mapNotNull { r -> vod[r.id]?.let { r.key to it.copy(catalogName = names[r.id] ?: it.catalogName) } }.toMap()
+                vod = rows.mapNotNull { r -> vod[r.id]?.let { r.key to it.copy(catalogName = names[r.id] ?: it.catalogName) } }.toMap(),
+                tiles = rows.mapNotNull { r -> tiles[r.id]?.let { r.key to it.copy(title = names[r.id] ?: it.title) } }.toMap()
             )
         }
             .distinctUntilChanged()
@@ -181,6 +183,7 @@ internal fun HomeViewModel.observeLiveRowsPipeline() {
                 vodRowKeys = input.vodKeys
                 emptyLiveRowKeys = input.empty
                 vodRowsCache = input.vod
+                tileRowsCache = input.tiles
                 if (orderChanged) rebuildCatalogOrder(addonsCache)
                 scheduleUpdateCatalogRows()
             }
@@ -1041,6 +1044,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
         val liveRowsSnapshot = liveRowsCache.toMap()
         val vodSnapshot = vodRowsCache
         val vodKeysSnapshot = vodRowKeys
+        val tilesSnapshot = tileRowsCache
         val emptySnapshot = emptyLiveRowKeys
         for (key in orderedKeys) {
             if (key in disabledHomeCatalogKeys) continue
@@ -1048,7 +1052,9 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
             if (liveTitle != null) {
                 // On Demand: a normal catalog row of posters. A row with nothing to show is left
                 // out altogether (no empty gap where it would be).
-                if (key in vodKeysSnapshot) {
+                if (key in tilesSnapshot) {
+                    add(HomeRow.CollectionRow(tilesSnapshot.getValue(key)))
+                } else if (key in vodKeysSnapshot) {
                     vodSnapshot[key]?.takeIf { it.items.isNotEmpty() }?.let { add(HomeRow.Catalog(it)) }
                 } else if (key !in emptySnapshot) {
                     add(HomeRow.LiveRow(key, liveTitle))

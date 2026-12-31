@@ -51,7 +51,7 @@ interface ReminderEntryPoint {
 
 /**
  * Shows "Remind me" messages anywhere in Nuvio: a minute before the show starts, with Watch
- * (switches to the channel, full screen) or Dismiss. Lives next to the app's navigation.
+ * (switches to the channel, full screen) or Dismiss. Whichever profile set it: another one can be in use by then. Lives next to the app's navigation.
  */
 @Composable
 fun LiveTvReminderHost(navController: NavController) {
@@ -68,23 +68,32 @@ fun LiveTvReminderHost(navController: NavController) {
     }
     var due by remember { mutableStateOf<Reminder?>(null) }
     val shown = remember { HashSet<String>() }
+    // When the reminder showing came due (see ReminderAge).
+    val dueAt = remember { longArrayOf(0L) }
 
     LaunchedEffect(Unit) {
         val prefs = entry.liveTvPreferences()
         var loaded = false
         while (true) {
             // Load channels in the background once there's a reminder, so Watch can tune in.
-            if (!loaded && runCatching { prefs.userState.first().reminders.isNotEmpty() }.getOrDefault(false)) {
+            if (!loaded && runCatching { prefs.allReminders().isNotEmpty() }.getOrDefault(false)) {
                 entry.liveTvRepository().ensureLoaded(updateCheckDelayMs = 20_000)
                 loaded = true
             }
             val now = System.currentTimeMillis()
-            runCatching { prefs.pruneReminders(now) }
+            runCatching { prefs.pruneEveryProfilesReminders(now) }
+            // It came due while the app was in the background and was never seen: dropped, as
+            // its own two minutes would have, rather than shown on the way back.
+            val waiting = due
+            if (waiting != null && ReminderAge.expired(dueAt[0], now)) {
+                due = null
+                runCatching { prefs.removeReminderEverywhere(waiting.channelKey, waiting.startMs) }
+            }
             if (due == null) {
-                val reminders = runCatching { prefs.userState.first().reminders }.getOrDefault(emptyList())
+                val reminders = runCatching { prefs.allReminders() }.getOrDefault(emptyList())
                 due = reminders.firstOrNull { r ->
                     "${r.channelKey}|${r.startMs}" !in shown && now >= r.startMs - 60_000 && now < r.startMs + 10 * 60_000
-                }?.also { shown += "${it.channelKey}|${it.startMs}" }
+                }?.also { shown += "${it.channelKey}|${it.startMs}"; dueAt[0] = now }
             }
             delay(10_000)
         }
@@ -93,7 +102,7 @@ fun LiveTvReminderHost(navController: NavController) {
     val r = due ?: return
     fun finish() {
         due = null
-        scope.launch { entry.liveTvPreferences().removeReminder(r.channelKey, r.startMs) }
+        scope.launch { entry.liveTvPreferences().removeReminderEverywhere(r.channelKey, r.startMs) }
     }
     // Goes away by itself after a couple of minutes.
     LaunchedEffect(r) { delay(120_000); if (due == r) finish() }
@@ -103,8 +112,11 @@ fun LiveTvReminderHost(navController: NavController) {
         scope.launch {
             if (channel == null) return@launch
             val prefs = entry.liveTvPreferences()
+            val user = prefs.userState.first()
+            // Another profile's reminder, for a playlist this profile has switched off: its channels aren't played here.
+            if (user.hidesPlaylistOf(channel)) return@launch
             // A locked group's channel asks for its PIN in the guide.
-            if (com.nuvio.tv.livetv.ui.channelNeedsPin(channel, prefs.currentSettings(), prefs.userState.first())) {
+            if (com.nuvio.tv.livetv.ui.channelNeedsPin(channel, prefs.currentSettings(), user)) {
                 navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 return@launch
             }

@@ -5,7 +5,7 @@
     <string name="nutube_tab_history">ইতিহাস</string>
     <string name="nutube_tab_playlists">প্লেলিস্ট</string>
     <string name="nutube_tab_live">লাইভ</string>
-    <string name="nutube_tab_music">Music</string>
+    <string name="nutube_tab_music">মিউজিক</string>
     <string name="nutube_tab_gaming">গেমিং</string>
     <string name="nutube_tab_news">খবর</string>
     <string name="nutube_tab_sports">স্পোর্টস</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"সাবস্ক্রাইব করার মতো এই ভিডিওর চ্যানেল নেই।"</string>
     <string name="nutube_no_channel_hide">"লুকানোর মতো এই ভিডিওর চ্যানেল নেই।"</string>
     <string name="nutube_this_channel">"এই চ্যানেল"</string>
-    <string name="nutube_hidden">"লুকানো: %1$s। সেটিংস, তারপর NuTube-এ ফিরিয়ে আনুন।"</string>
+    <string name="nutube_hidden">"লুকানো: %1$s। সেটিংস, লাইভ টিভি +, তারপর মিউজিক ও NuTube-এ ফিরিয়ে আনুন।"</string>
     <string name="nutube_comments_newest_off">"এই ভিডিওর জন্য সবচেয়ে নতুন আগে পাওয়া যায় না।"</string>
     <string name="nutube_comments_off">"এই ভিডিওর মন্তব্য বন্ধ।"</string>
     <string name="nutube_comment_like_failed">"এই মন্তব্য এখান থেকে পছন্দ করা যায় না।"</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"ক্রম বদলান"</string>
     <string name="nutube_set_order_sub">"একটি ট্যাব বেছে উপরে বা নিচে সরান"</string>
     <string name="nutube_set_drawer_sub">"অ্যাকাউন্ট, প্লেব্যাক ও আপনি যা দেখেন"</string>
+    <string name="nutube_playback_stopped">"প্লেব্যাক থেমে গেছে (%1$s)। আবার চেষ্টা করতে OK বা ফিরে যেতে Back চাপুন।"</string>
 </resources>

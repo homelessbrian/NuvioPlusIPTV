@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">הבא בתור והצעות</string>
+    <string name="nutube_live_start">תחילת השידור</string>
+    <string name="nutube_not_interested_done">הסרטון הזה לא יוצג כאן שוב.</string>
+    <string name="nutube_description">תיאור</string>
+    <string name="nutube_description_hint">OK פותח את הטקסט המלא, ▲ / ▼ לקריאה</string>
+</resources>

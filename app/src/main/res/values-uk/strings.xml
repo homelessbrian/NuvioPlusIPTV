@@ -1100,7 +1100,7 @@
     <string name="trakt_description">Синхронізуйте свій список перегляду, прогрес, історію переглядів (скроблінг) та особисті списки з Trakt.</string>
     <string name="trakt_connected_as">Підключено як %1$s</string>
     <string name="trakt_account_login">Вхід до акаунту</string>
-    <string name="trakt_awaiting_instruction">Перейдіть на trakt.tv/activate та введіть цей код:</string>
+    <string name="trakt_awaiting_instruction">Перейдіть на auth.trakt.tv/activate та введіть цей код:</string>
     <string name="trakt_waiting_approval">Очікування підтвердження…</string>
     <string name="qr_login_approved">Вхід підтверджено. Завершення…</string>
     <string name="qr_login_pending">Очікування підтвердження на вашому телефоні…</string>
@@ -1911,7 +1911,7 @@
     <string name="trakt_error_public_request_failed">Запит Trakt не виконано</string>
     <string name="trakt_error_list_not_found_or_private">Список Trakt не знайдено або він не публічний</string>
     <string name="trakt_error_rate_limit_reached">Досягнуто ліміту запитів Trakt</string>
-    <string name="trakt_status_enter_activation_code">Введіть код на trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Введіть код на auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Синхронізація...</string>
     <string name="trakt_status_sync_completed">Синхронізацію завершено</string>
     <string name="trakt_status_disconnected">Відключено від Trakt</string>
@@ -2422,7 +2422,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Перекладач</string>
-    <string name="contributor_role_maintainer">Мейнтейнер</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Порожнє тіло відповіді</string>
@@ -2722,4 +2721,5 @@
     <string name="collections_editor_tmdb_collection_fallback">Колекція TMDB %1$d</string>
     <string name="settings_home_screen_rows">Ряди головного екрана</string>
     <string name="settings_home_screen_rows_subtitle">Виберіть порядок рядів на головному екрані</string>
+    <string name="settings_content_discovery_addons_subtitle">Керувати аддонами, порядком каталогів і колекціями</string>
 </resources>

@@ -25,11 +25,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,9 +59,11 @@ import com.music.bitchord.data.model.Song
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiActionRound
-import com.nuvio.tv.livetv.mui.MuiConfirmDialog
+import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.ondemand.PlaylistDownloadFolderPicker
 import com.nuvio.tv.livetv.ondemand.activeDownloadProfile
+import com.nuvio.tv.livetv.ondemand.MuiRemoveDownloadDialog
 import com.nuvio.tv.livetv.ondemand.vodDownloads
 import com.nuvio.tv.livetv.record.RecordingStorage
 import kotlinx.coroutines.launch
@@ -76,6 +80,8 @@ private data class DownloadedAlbum(
     val name: String,
     val artist: String,
     override val songs: List<MusicDownloadItem>,
+    /** A podcast: its episodes, listed under Podcasts. */
+    val podcast: Boolean = false,
 ) : Downloaded
 
 private data class DownloadedSong(val item: MusicDownloadItem) : Downloaded {
@@ -94,6 +100,11 @@ private fun groupDownloaded(items: List<MusicDownloadItem>): List<Downloaded> {
     return (albums + single.map { DownloadedSong(it) }).sortedByDescending { it.newest }
 }
 
+/** Podcast episodes by show, the show with the newest download first. */
+private fun groupShows(items: List<MusicDownloadItem>): List<DownloadedAlbum> = items.groupBy { MusicPodcasts.showKey(it.song) }
+    .map { (key, songs) -> DownloadedAlbum("pod:$key", MusicPodcasts.showOf(songs.first().song), "", songs, podcast = true) }
+    .sortedByDescending { it.newest }
+
 /**
  * Music › Local's Downloaded group: downloaded songs, an album's songs under one album line (OK opens it), with the
  * highlighted album or song's card on the right (Play, Move To, Remove). Hold OK on a song: its menu.
@@ -104,13 +115,17 @@ internal fun LocalDownloadedSection(onPlay: (List<Song>, Int) -> Unit, modifier:
     val state by MusicDownloads.state.collectAsState()
     val items = state.items
     if (items.isEmpty()) return
-    val groups = remember(items) { groupDownloaded(items) }
+    val pods by MusicPodcasts.state.collectAsState()
+    val (episodes, music) = remember(items, pods.songs, pods.shows, pods.labelled) { items.partition { pods.isPodcast(it.song) } }
+    val albums = remember(music) { groupDownloaded(music) }
+    val shows = remember(episodes) { groupShows(episodes) }
+    val groups = remember(albums, shows) { albums + shows }
     var openAlbum by rememberSaveable { mutableStateOf<String?>(null) }
     var shownKey by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = groups.firstOrNull { it.key == shownKey }
         ?: groups.flatMap { g -> if (g is DownloadedAlbum) g.songs.map { DownloadedSong(it) } else emptyList() }.firstOrNull { it.key == shownKey }
         ?: groups.first()
-    val totalBytes = items.filter { it.status == MusicDownloadStatus.COMPLETE }.sumOf { it.totalBytes }
+    val totalBytes = music.filter { it.status == MusicDownloadStatus.COMPLETE }.sumOf { it.totalBytes }
 
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -122,20 +137,42 @@ internal fun LocalDownloadedSection(onPlay: (List<Song>, Int) -> Unit, modifier:
                 )
                 Text(
                     listOfNotNull(
-                        pluralStringResource(R.plurals.music_dl_songs, items.size, items.size),
+                        pluralStringResource(R.plurals.music_dl_songs, music.size, music.size),
                         totalBytes.takeIf { it > 0 }?.let { RecordingStorage.sizeLabel(context, it) },
                     ).joinToString(" · "),
-                    color = MusicPalette.textMuted, fontSize = 12.sp,
+                    color = MusicPalette.textMuted, fontSize = 12.sp, modifier = Modifier.weight(1f),
+                )
+                val ready = music.filter { it.status == MusicDownloadStatus.COMPLETE }
+                if (ready.size > 1) MuiPill(
+                    stringResource(R.string.pod_shuffle_all), selected = false, vector = Icons.Default.Shuffle, height = 40.dp, size = 14,
+                    onClick = { onPlay(ready.shuffled().map { it.song }, 0) },
                 )
             }
             groups.forEach { g ->
+                if (g === shows.firstOrNull()) Row(
+                    Modifier.padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.pod_title), color = MusicPalette.text,
+                        fontFamily = MusicDisplay, fontSize = 21.sp, fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        listOfNotNull(
+                            pluralStringResource(R.plurals.pod_shows, shows.size, shows.size),
+                            pluralStringResource(R.plurals.pod_episodes, episodes.size, episodes.size),
+                            episodes.sumOf { it.totalBytes }.takeIf { it > 0 }?.let { RecordingStorage.sizeLabel(context, it) },
+                        ).joinToString(" · "),
+                        color = MusicPalette.textMuted, fontSize = 12.sp,
+                    )
+                }
                 when (g) {
                     is DownloadedAlbum -> {
                         val expanded = openAlbum == g.key
                         DownloadedLine(
                             cover = g.songs.firstOrNull()?.song?.thumbnailUrl,
-                            title = g.name,
-                            sub = listOfNotNull(g.artist.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.music_dl_songs, g.songs.size, g.songs.size)).joinToString(" · "),
+                            title = g.name.ifBlank { stringResource(R.string.pod_label) },
+                            sub = if (g.podcast) podcastSub(pods, g.songs) else listOfNotNull(g.artist.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.music_dl_songs, g.songs.size, g.songs.size)).joinToString(" · "),
                             end = sizeOf(context, g.songs),
                             icon = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                             onFocus = { shownKey = g.key },
@@ -155,6 +192,16 @@ internal fun LocalDownloadedSection(onPlay: (List<Song>, Int) -> Unit, modifier:
         }
         DownloadedCard(shown, onPlay, Modifier.width(330.dp))
     }
+}
+
+/** "2 episodes · 1 to play". */
+@Composable
+private fun podcastSub(pods: MusicPodcasts.State, songs: List<MusicDownloadItem>): String {
+    val left = songs.count { it.status == MusicDownloadStatus.COMPLETE && !pods.played(it.videoId) }
+    return listOfNotNull(
+        pluralStringResource(R.plurals.pod_episodes, songs.size, songs.size),
+        left.takeIf { it > 0 }?.let { stringResource(R.string.pod_to_play, it) },
+    ).joinToString(" · ")
 }
 
 /** Plays the saved songs of [list] in order, starting at [from] (songs still downloading are left out). */
@@ -178,10 +225,14 @@ private fun DownloadedSongLine(item: MusicDownloadItem, indent: Boolean, onFocus
     var menu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val hold = remember { MusicHold() }
+    val pods by MusicPodcasts.state.collectAsState()
+    val podcast = pods.isPodcast(item.song)
     DownloadedLine(
         cover = item.song.thumbnailUrl,
         title = item.song.title,
-        sub = listOfNotNull(item.song.artist.takeIf { it.isNotBlank() }, item.song.durationText?.takeIf { it.isNotBlank() }).joinToString(" · "),
+        progress = if (podcast) pods.started(item.videoId)?.fraction else null,
+        icon = if (podcast && pods.played(item.videoId)) Icons.Default.CheckCircle else null,
+        sub = if (podcast) podcastLine(pods, item.song) else listOfNotNull(item.song.artist.takeIf { it.isNotBlank() }, item.song.durationText?.takeIf { it.isNotBlank() }).joinToString(" · "),
         end = sizeOf(context, listOf(item)),
         indent = indent,
         onFocus = onFocus,
@@ -202,6 +253,8 @@ private fun DownloadedLine(
     indent: Boolean = false,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     onKey: ((androidx.compose.ui.input.key.KeyEvent) -> Boolean)? = null,
+    /** A podcast episode you're part way through. */
+    progress: Float? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
@@ -220,6 +273,7 @@ private fun DownloadedLine(
         MusicArtwork(url = cover, modifier = Modifier.size(40.dp), cornerRadius = 7.dp, iconSize = 18.dp)
         Column(Modifier.weight(1f)) {
             Text(title, color = MusicPalette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (progress != null) MuiProgress(progress, Modifier.fillMaxWidth().padding(vertical = 3.dp), height = 3.dp)
             if (sub.isNotBlank()) Text(sub, color = MusicPalette.textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (end.isNotBlank()) Text(end, color = MusicPalette.textMuted, fontSize = 12.sp)
@@ -241,7 +295,9 @@ private fun DownloadedCard(shown: Downloaded, onPlay: (List<Song>, Int) -> Unit,
     val complete = songs.filter { it.status == MusicDownloadStatus.COMPLETE }
     // Older downloads live in Music's own store on this TV and can't be moved; songs saved as files can.
     val movable = complete.mapNotNull { it.file?.id }
-    val title = if (shown is DownloadedAlbum) shown.name else first.song.title
+    val title = if (shown is DownloadedAlbum) shown.name.ifBlank { stringResource(R.string.pod_label) } else first.song.title
+    val show = (shown as? DownloadedAlbum)?.podcast == true
+    val pods by MusicPodcasts.state.collectAsState()
     val where = songs.firstNotNullOfOrNull { it.file?.folderLabel?.takeIf { l -> l.isNotBlank() } }
         ?: stringResource(R.string.music_dl_on_this_tv)
     Column(
@@ -251,19 +307,21 @@ private fun DownloadedCard(shown: Downloaded, onPlay: (List<Song>, Int) -> Unit,
         MusicArtwork(url = first.song.thumbnailUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f), cornerRadius = 12.dp, artworkPx = 1200)
         Text(title, color = MusicPalette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(
-            listOfNotNull(first.song.artist.takeIf { it.isNotBlank() }, first.song.albumName?.takeIf { shown !is DownloadedAlbum && it.isNotBlank() }).joinToString(" · "),
+            if (show) stringResource(R.string.pod_label) else listOfNotNull(first.song.artist.takeIf { it.isNotBlank() }, first.song.albumName?.takeIf { shown !is DownloadedAlbum && it.isNotBlank() }).joinToString(" · "),
             color = MusicPalette.textSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Text(
             listOfNotNull(
-                if (shown is DownloadedAlbum) pluralStringResource(R.plurals.music_dl_songs, songs.size, songs.size) else first.song.durationText,
+                if (show) podcastSub(pods, songs)
+                else if (shown is DownloadedAlbum) pluralStringResource(R.plurals.music_dl_songs, songs.size, songs.size) else first.song.durationText,
                 sizeOf(context, songs).takeIf { it.isNotBlank() },
             ).joinToString(" · "),
             color = MusicPalette.textMuted, fontSize = 13.sp,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (complete.isNotEmpty()) MuiActionRound(Icons.Default.PlayArrow, stringResource(R.string.iptv_od_play), onClick = {
-                onPlay(complete.map { it.song }, 0)
+                val list = complete.map { it.song }
+                onPlay(list, if (show) nextEpisode(pods, list) else 0)
             })
             if (movable.isNotEmpty() && profile != null) MuiActionRound(
                 Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_od_move_to), onClick = { moving = true },
@@ -289,11 +347,11 @@ private fun DownloadedCard(shown: Downloaded, onPlay: (List<Song>, Int) -> Unit,
         onDismissRequest = { confirmRemove = false },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        MuiConfirmDialog(
-            title = stringResource(R.string.iptv_od_remove_download),
-            message = if (shown is DownloadedAlbum) stringResource(R.string.music_dl_remove_album, songs.size, title) else title,
-            confirmLabel = stringResource(R.string.iptv_od_remove_download),
-            onConfirm = { confirmRemove = false; songs.forEach { MusicDownloads.remove(it.videoId) } },
+        MuiRemoveDownloadDialog(
+            profile, songs.mapNotNull { it.file?.id },
+            message = if (show) title + " · " + pluralStringResource(R.plurals.pod_episodes, songs.size, songs.size)
+            else if (shown is DownloadedAlbum) stringResource(R.string.music_dl_remove_album, songs.size, title) else title,
+            onConfirm = { confirmRemove = false; songs.forEach { MusicDownloads.remove(it.videoId, asked = true) } },
             onClose = { confirmRemove = false },
         )
     }

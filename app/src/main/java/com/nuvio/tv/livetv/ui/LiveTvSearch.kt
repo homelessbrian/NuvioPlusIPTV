@@ -54,6 +54,9 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.ui.theme.NuvioTheme
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 data class LiveSearchHit(
     val channel: LiveChannel,
     /** The program to show on the card: what's on now, or the upcoming show that matched. */
@@ -316,6 +319,7 @@ fun LiveTvSearchRow(
             hit = hit,
             playlistName = results.playlistNames[hit.channel.sourceId],
             posterFor = results.posterFor,
+            gameCards = settingsNow?.showPosters ?: true,
             posterCardStyle = posterCardStyle,
             playing = hit.channel.key == results.previewKey,
             style = style,
@@ -472,6 +476,7 @@ private fun LiveSearchCard(
     hit: LiveSearchHit,
     playlistName: String?,
     posterFor: suspend (LiveSearchHit) -> String?,
+    gameCards: Boolean,
     posterCardStyle: com.nuvio.tv.ui.components.PosterCardStyle,
     playing: Boolean,
     style: String,
@@ -489,6 +494,17 @@ private fun LiveSearchCard(
         // Give Nuvio's own addon search a head start, so poster lookups never compete with it.
         kotlinx.coroutines.delay(2_500)
         posterFor(hit)?.let { value = it }
+    }
+    // A game: its card in the design picked in Sports settings (upright in the Posters view, else wide).
+    val game = if (gameCards) com.nuvio.tv.livetv.home.rememberGameOn(hit.channel.key, p) else null
+    val picture: (@Composable () -> Unit)? = game?.let { ev ->
+        {
+            com.nuvio.tv.livetv.home.GamePosterCard(
+                ev, Modifier.fillMaxSize(),
+                shape = if (style == "posters" && posterCardStyle.height > posterCardStyle.width) com.nuvio.tv.livetv.home.CardShape.TALL else com.nuvio.tv.livetv.home.CardShape.WIDE,
+                aired = p != null && p.stopMs <= now
+            )
+        }
     }
     val title = p?.title?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) }?.let { titleMarks(it).title } ?: hit.channel.name
     val channelLine = if (title != hit.channel.name) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name) else null
@@ -527,7 +543,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
         "list" -> SearchResultListRow(
             title = title,
@@ -540,7 +557,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
         else -> SearchResultWideCard(
             title = title,
@@ -552,7 +570,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
     }
 }
@@ -623,11 +642,11 @@ object LiveTvSearchBridge {
     /** [raw] without the small raised words in [words] ("ᴸᴵⱽᴱ" when [words] has "live"). */
     internal fun withoutSmallWords(raw: String, words: Set<String>): String =
         if (raw.none { it in SMALL }) raw
-        else raw.replace(smallRun) { m -> if (plainOf(m.value) in words) " " else m.value }.replace(Regex("\\s+"), " ").trim()
+        else raw.replace(smallRun) { m -> if (plainOf(m.value) in words) " " else m.value }.replace(WHITE_SPACE_RUN, " ").trim()
 
     /** [raw] without its small raised letters ("Monday Night Football ᴸᴵⱽᴱ" -> "Monday Night Football"). */
     internal fun withoutSmallMarks(raw: String): String =
-        if (raw.none { it in SMALL }) raw else raw.replace(smallRun, " ").replace(Regex("\\s+"), " ").trim()
+        if (raw.none { it in SMALL }) raw else raw.replace(smallRun, " ").replace(WHITE_SPACE_RUN, " ").trim()
 
     internal fun cleanTitle(raw: String): String {
         // Small raised "ᴸᴵⱽᴱ" / "ᴺᴱᵂ" / "ᴴᴰ" marks aren't part of the name: searching with them
@@ -637,7 +656,7 @@ object LiveTvSearchBridge {
         t = t.replace(bracketed, " ")
             .replace(episodeCode, " ")
             .replace(trailingEpisode, "")
-        return t.replace(Regex("""\s+"""), " ").trim().trimEnd(':', '-', '–').trim()
+        return t.replace(WHITE_SPACE_RUN, " ").trim().trimEnd(':', '-', '–').trim()
     }
 }
 

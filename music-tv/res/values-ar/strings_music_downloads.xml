@@ -9,7 +9,11 @@
     <string name="music_dl_remove_album">يزيل %1$d من الأغاني المنزّلة من %2$s.</string>
     <string name="music_dl_local_subtitle">الأغاني التي نزّلتها والموسيقى على هذا التلفاز ومحركات USB</string>
     <plurals name="music_dl_songs">
+        <item quantity="zero">%d أغنية</item>
         <item quantity="one">%d أغنية</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%d أغانٍ</item>
+        <item quantity="many">%d أغنية</item>
         <item quantity="other">%d أغنية</item>
     </plurals>
 </resources>

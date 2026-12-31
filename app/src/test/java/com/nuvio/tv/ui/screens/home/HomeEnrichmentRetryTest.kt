@@ -480,6 +480,7 @@ class HomeEnrichmentRetryTest {
                 every { names } returns MutableStateFlow(emptyMap())
                 every { emptyRowIds } returns MutableStateFlow(emptySet())
                 every { vodRows } returns MutableStateFlow(emptyMap())
+                every { tileRows } returns MutableStateFlow(emptyMap())
             }
         )
         // The pipeline defers everything while the startup grace period is active, and TMDB is

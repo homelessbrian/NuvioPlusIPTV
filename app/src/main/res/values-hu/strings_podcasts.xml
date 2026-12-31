@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcastok</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Még %1$d perc</string>
+    <string name="pod_resume">Folytatás</string>
+    <string name="pod_played">Lejátszva</string>
+    <string name="pod_mark_podcast">Megjelölés podcastként</string>
+    <string name="pod_mark_podcast_sub">A Podcastokhoz kerül, kimarad a keverésből</string>
+    <string name="pod_mark_music">Megjelölés zeneként</string>
+    <string name="pod_mark_played">Megjelölés lejátszottként</string>
+    <string name="pod_mark_unplayed">Megjelölés nem lejátszottként</string>
+    <string name="pod_play_from_start">Lejátszás az elejétől</string>
+    <string name="pod_mark_all_title">Megjelölsz mindent innen: %1$s?</string>
+    <string name="pod_mark_all_count">Most %d letöltés, és az új adások ebből a műsorból.</string>
+    <string name="pod_mark_all_new">Az új adások is ebből a műsorból.</string>
+    <string name="pod_only_this">Csak ez</string>
+    <string name="pod_whole_show">Az egész műsor</string>
+    <string name="pod_shuffle_all">Összes keverése</string>
+    <string name="pod_to_play">%d lejátszásra vár</string>
+    <string name="pod_ok_resumes">OK: folytatás</string>
+    <string name="pod_hint">Tartsd nyomva az OK-t egy epizódon: Lejátszás az elejétől · Megjelölés lejátszottként · Megjelölés zeneként · Letöltés eltávolítása</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d epizód</item>
+        <item quantity="other">%d epizód</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d műsor</item>
+        <item quantity="other">%d műsor</item>
+    </plurals>
+</resources>

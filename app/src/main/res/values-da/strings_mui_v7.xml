@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Gruppér dublerede kanaler</string>
     <string name="mui7_hidden">Skjult</string>
     <string name="mui7_hide_group">Skjul gruppe “%1$s”</string>
-    <string name="mui7_live_settings">Live TV-indstillinger</string>
+    <string name="mui7_live_settings">Live-tv-indstillinger</string>
     <string name="mui7_lock_removed">Lås fjernet</string>
     <string name="mui7_manage_visibility">Administrer synlighed</string>
     <string name="mui7_manage_visibility_hint">Vælg, hvilke grupper der vises</string>

@@ -48,6 +48,7 @@ internal fun BoxScope.MuiGamePanelCard(
     zone: Int,
     keys: Modifier,
     channelName: String,
+    spread: SpreadText?,
     body: @Composable () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -84,6 +85,7 @@ internal fun BoxScope.MuiGamePanelCard(
                     if (!hideScores && game.hasScore && sides.size > 1) "${sides[0].score} – ${sides[1].score}" else stringResource(R.string.iptv_panel_versus),
                     size = 26, strong = true,
                 )
+                if (spread != null) MuiText(spread.short, size = 12, strong = true, color = spread.color, maxLines = 1)
             }
             sides.getOrNull(1)?.let { s ->
                 MuiText(s.team.name, size = 15, strong = true, modifier = Modifier.widthIn(max = 100.dp))

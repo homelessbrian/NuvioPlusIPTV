@@ -493,7 +493,8 @@ fun AdvancedSettingsContent(
                                 !uiState.rgb565Enabled
                             )
                         )
-                    }
+                    },
+                    choice = "shared:image_performance/rgb565_enabled"
                 )
                 SettingsToggleRow(
                     title = stringResource(R.string.advanced_hardware_bitmaps),
@@ -505,7 +506,8 @@ fun AdvancedSettingsContent(
                                 !uiState.hardwareBitmapsEnabled
                             )
                         )
-                    }
+                    },
+                    choice = "shared:image_performance/hardware_bitmaps_enabled"
                 )
             }
         }
@@ -530,7 +532,8 @@ fun AdvancedSettingsContent(
                         scope.launch {
                             profileManager.setStartupSplashEnabled(!startupSplashEnabled)
                         }
-                    }
+                    },
+                    choice = "global:profile_preferences/startup_splash_enabled"
                 )
                 val rememberLastProfileEnabled by profileManager.rememberLastProfileEnabled.collectAsState()
                 SettingsToggleRow(
@@ -541,7 +544,8 @@ fun AdvancedSettingsContent(
                         scope.launch {
                             profileManager.setRememberLastProfileEnabled(!rememberLastProfileEnabled)
                         }
-                    }
+                    },
+                    choice = "global:profile_preferences/remember_last_profile_enabled"
                 )
 
                 val confirmExitEnabled by profileManager.confirmExitEnabled.collectAsState()
@@ -553,7 +557,8 @@ fun AdvancedSettingsContent(
                         scope.launch {
                             profileManager.setConfirmExitEnabled(!confirmExitEnabled)
                         }
-                    }
+                    },
+                    choice = "global:profile_preferences/confirm_exit_enabled"
                 )
             }
         }
@@ -567,7 +572,8 @@ fun AdvancedSettingsContent(
                     title = stringResource(R.string.advanced_sentry_reports),
                     subtitle = stringResource(R.string.advanced_sentry_reports_subtitle),
                     checked = uiState.sentryEnabled,
-                    onToggle = { showSentryDialog = true }
+                    onToggle = { showSentryDialog = true },
+                    choice = "global:sentry/enabled"
                 )
                 SettingsToggleRow(
                     title = stringResource(R.string.advanced_playback_issue_reports),
@@ -591,7 +597,8 @@ fun AdvancedSettingsContent(
                                 !uiState.playerStatsHudEnabled
                             )
                         )
-                    }
+                    },
+                    choice = "global:device_player/player_stats_hud_enabled"
                 )
             }
         }
@@ -834,7 +841,8 @@ fun AdvancedSettingsContent(
                         subtitle = stringResource(R.string.dv7_libdovi_mode_caption),
                         value = currentLabel,
                         onClick = { showModeDialog = true },
-                        enabled = overrideEnabled
+                        enabled = overrideEnabled,
+                        choice = "profile:player_settings/dv7_libdovi_mode_override"
                     )
                 }
                 if (showModeDialog) {

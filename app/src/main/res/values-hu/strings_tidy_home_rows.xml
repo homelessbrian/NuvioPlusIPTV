@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Felkapott, népszerű vagy legjobbra értékelt</string>
+    <string name="home_rows_tidy_lists_hint">A saját címeid a TMDB sorrendjében</string>
+    <string name="home_rows_tidy_one_genre">Egy műfaj</string>
+    <string name="home_rows_tidy_one_director">Egy rendező</string>
+    <string name="home_rows_tidy_tiles_hint">Egy sor csempe, mindegyikhez egy</string>
+    <string name="home_rows_tidy_none">Még nincs miből választani. Egy új lejátszási lista rendezése néhány percig tart.</string>
+</resources>

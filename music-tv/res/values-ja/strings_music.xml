@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"ギャップレスでは先読みした次のストリームを使い、フェードではつなぎがやわらかくなります。"</string>
     <string name="music_settings_downloads_wait">"ダウンロードは従量制でないネットワークを待ちます。"</string>
     <string name="music_account_waiting_approval">"ログインの承認を待っています"</string>
-    <string name="music_settings_detail_keep_playing">"映画、Live TV、ライブラリを見ている間も音楽が続きます。動画が始まると一時停止します。"</string>
+    <string name="music_settings_detail_keep_playing">"映画、ライブTV、ライブラリを見ている間も音楽が続きます。動画が始まると一時停止します。"</string>
     <string name="music_settings_downloads_mobile">"ダウンロードにモバイルデータを使えます。"</string>
     <string name="music_settings_detail_lyrics_speed">"歌詞と進行が速度に追随します。"</string>
     <string name="music_settings_pauses_after">"選んだ時間が経過すると再生を一時停止します。"</string>

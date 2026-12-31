@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">BXH %1$s</string>
     <string name="msp_your_teams_live_today">Trực tiếp và hôm nay</string>
     <string name="msp_upcoming">Sắp tới</string>
+    <string name="msp_spread">Kèo chấp</string>
+    <string name="msp_spread_opened">Kèo chấp ban đầu</string>
+    <string name="msp_spread_result">So với kèo chấp</string>
+    <string name="msp_spread_covering" formatted="true">%1$s đang thắng kèo</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s chưa thắng kèo</string>
+    <string name="msp_spread_covered" formatted="true">%1$s thắng kèo</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s thua kèo</string>
+    <string name="msp_spread_push" formatted="true">%1$s hòa kèo</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s đang vượt kèo %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s vượt kèo %2$s</string>
+    <string name="msp_spread_push_now">Vừa bằng kèo</string>
+    <string name="msp_spread_push_final">Hòa kèo</string>
 </resources>

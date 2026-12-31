@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">Ukryj wyniki</string>
     <string name="sports_hub_show_scores">Pokaż wyniki</string>
-    <string name="sports_hub_show_scores_hint">Wybierz Pokaż wyniki w Sports Hub.</string>
+    <string name="sports_hub_show_scores_hint">Wybierz Pokaż wyniki w Sport Hub.</string>
 </resources>

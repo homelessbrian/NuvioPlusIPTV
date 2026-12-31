@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">எதை அமைக்க விரும்புகிறீர்கள்?</string>
+    <string name="setup_subtitle">நீங்கள் பயன்படுத்துவதைத் தேர்வுசெய்யவும். தவிர்ப்பதை பின்னர் அமைப்புகளில் சேர்க்கலாம்.</string>
+    <string name="setup_skip">இப்போது தவிர்</string>
+    <string name="setup_checking">உங்கள் கணக்கு சரிபார்க்கப்படுகிறது…</string>
+    <string name="setup_welcome_back">மீண்டும் வரவேற்கிறோம்</string>
+    <string name="setup_bringing_back">உங்கள் அமைப்பு மீட்கப்படுகிறது…</string>
+    <string name="setup_iptv_text">M3U, Xtream, Stalker அல்லது துணை நிரலிலிருந்து நேரலை டிவி</string>
+    <string name="setup_addons_text">உங்கள் துணை நிரல்களின் படங்கள், தொடர்கள்</string>
+    <string name="setup_server">மீடியா சேவையகம்</string>
+    <string name="setup_nutube_text">செயலிக்குள் YouTube வீடியோக்கள்</string>
+    <string name="setup_music_text">பாடல்கள், ஆல்பங்கள், பட்டியல்கள்</string>
+    <string name="setup_usenet_text">உங்கள் வழங்குநர் மற்றும் இன்டெக்சர்</string>
+    <string name="setup_tag_loading">சேனல்கள் ஏற்றப்படுகின்றன…</string>
+    <string name="setup_tag_check">உள்நுழைவைச் சரிபார்</string>
+    <string name="setup_scan_phone">போனால் ஸ்கேன் செய்யவும்</string>
+    <string name="setup_type_remote">அல்லது ரிமோட்டால் தட்டச்சு செய்யவும்</string>
+    <string name="setup_iptv_title">உங்கள் சேனல்களைச் சேர்க்கவும்</string>
+    <string name="setup_iptv_subtitle">அமைப்பை முடிக்கும்போதே சேனல்கள் ஏற்றப்படும்.</string>
+    <string name="setup_iptv_try_again">அகற்றி மீண்டும் முயல்</string>
+    <string name="setup_addons_title">உங்கள் துணை நிரல்களைச் சேர்க்கவும்</string>
+    <string name="setup_addon_link">துணை நிரல் இணைப்பு</string>
+    <string name="setup_debrid_title">உங்கள் debrid சேவையை இணைக்கவும்</string>
+    <string name="setup_debrid_real">Real-Debrid பயன்படுத்துகிறீர்களா? அதை உங்கள் துணை நிரலில் அமைக்கவும்.</string>
+    <string name="setup_server_title">உங்கள் மீடியா சேவையகத்தை இணைக்கவும்</string>
+    <string name="setup_with_code">குறியீட்டால் இணை</string>
+    <string name="setup_with_login">சேவையக முகவரி மற்றும் உள்நுழைவு</string>
+    <string name="setup_code_scan">போனால் ஸ்கேன் செய்து உள்நுழையவும். குறியீடு கேட்டால் இதை உள்ளிடவும்:</string>
+    <string name="setup_code_moves_on">இணைந்ததும் இந்தப் பக்கம் தானாக நகரும்.</string>
+    <string name="setup_turn_on">%1$s ஐ இயக்கு</string>
+    <string name="setup_adds_to_menu">மெனுவில் %1$s ஐச் சேர்க்கிறது</string>
+    <string name="setup_nutube_signin">உள்நுழைந்தால் உங்கள் சந்தாக்கள், பட்டியல்கள், வரலாறு வரும்.</string>
+    <string name="setup_music_signin">உள்நுழைந்தால் நீங்கள் விரும்பிய பாடல்கள், பட்டியல்கள் வரும்.</string>
+    <string name="setup_google_title">Google மூலம் உள்நுழையவும் (விருப்பம்)</string>
+    <string name="setup_google_skip">கணக்கின்றி பயன்படுத்த இதைத் தவிர்க்கவும்.</string>
+    <string name="setup_tracking_title">நீங்கள் பார்ப்பதைக் கண்காணிக்கவும்</string>
+    <string name="setup_tracking_subtitle">உங்கள் பார்வை வரலாறு, பட்டியல்களைக் கொண்டுவரும்.</string>
+    <string name="setup_usenet_title">உங்கள் Usenet சேவைகளைச் சேர்க்கவும்</string>
+    <string name="setup_usenet_subtitle">இரண்டும் தேவை: வழங்குநர் கோப்புகளைப் பதிவிறக்கும், இன்டெக்சர் கண்டுபிடிக்கும்.</string>
+    <string name="setup_usenet_save">சரிபார்த்து சேமி</string>
+    <string name="setup_debrid_text">Torbox அல்லது Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby அல்லது Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl அல்லது MDBList</string>
+</resources>

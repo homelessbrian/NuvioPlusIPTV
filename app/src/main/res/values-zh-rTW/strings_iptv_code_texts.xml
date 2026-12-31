@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">倒轉 30 秒</string>
+    <string name="iptv_code_forward_30_seconds">快轉 30 秒</string>
+    <string name="iptv_code_picture_quality">畫質</string>
+    <string name="iptv_code_reload_video">重新載入影片</string>
+    <string name="iptv_code_replay_video">重播</string>
+    <string name="iptv_code_channel_hidden">已隱藏。可在「管理可見性」中復原。</string>
+    <string name="iptv_code_series_premiere">影集首播</string>
+    <string name="iptv_code_season_premiere">本季首播</string>
+    <string name="iptv_code_season_finale">本季完結</string>
+    <string name="iptv_code_series_finale">全劇終</string>
+    <string name="iptv_code_in_theaters">戲院上映</string>
+    <string name="iptv_code_at_home">可在家觀看</string>
+    <string name="iptv_code_on_disc">已發行光碟</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="other">%1$d 個副本</item>
+    </plurals>
+</resources>

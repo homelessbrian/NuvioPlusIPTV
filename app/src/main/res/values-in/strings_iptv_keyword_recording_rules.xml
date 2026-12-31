@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Rekaman yang Disimpan</string>
     <string name="iptv_keyword_recording_keep_all">Simpan Semua Rekaman</string>
     <string name="iptv_keyword_recording_retention_help">Jika Anda menetapkan batas, rekaman lama dari aturan ini dihapus saat rekaman baru dibuat.</string>
-    <string name="iptv_keyword_recording_padding_help">Berlaku untuk setiap kecocokan aturan ini, termasuk rekaman yang sudah terjadwal. Bawaan mengikuti pengaturan Rekaman Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Berlaku untuk setiap kecocokan aturan ini, termasuk rekaman yang sudah terjadwal. Bawaan mengikuti pengaturan Rekaman TV Langsung.</string>
 </resources>

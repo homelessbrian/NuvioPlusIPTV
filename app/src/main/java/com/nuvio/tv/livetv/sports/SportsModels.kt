@@ -33,6 +33,9 @@ enum class Sport(@StringRes val labelRes: Int, val icon: String) {
 
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
+
+    /** So many scores that a league followed whole only sends final scores as alerts (a followed team sends them all). */
+    val leagueAlertsFinalOnly: Boolean get() = this == BASKETBALL || this == HANDBALL || this == NETBALL || this == AUSSIE_RULES
 }
 
 /** The score after a goal or play, its two sides in the order the teams are shown ([Sport.homeFirst]). */
@@ -172,6 +175,8 @@ data class SportsEvent(
     val round: Int? = null,
     /** The week number when the subtitle contains "Week N" (ESPN games). */
     val week: Int? = null,
+    /** Loaded from the local scoreboard cache; not a fresh observation in this app session. Never serialized. */
+    val restoredScore: Boolean = false,
 ) {
     val sides: List<Side> get() = listOfNotNull(away, home)
     val hasScore: Boolean get() = (state == GameState.LIVE || state == GameState.POST) && sides.size == 2 && sides.all { !it.score.isNullOrBlank() }
@@ -389,6 +394,8 @@ data class SportsSettings(
     /** When a reminder goes off: switch to the game by itself, about a minute before it starts. */
     val autoSwitch: Boolean = false,
     val scoringAlerts: Boolean = false,
+    /** With [scoringAlerts]: also for every game of the leagues you follow whole, not only your teams. */
+    val leagueAlerts: Boolean = false,
     /** Leave out games none of your channels show (games of teams you follow always show). */
     val onlyOnMyChannels: Boolean = false,
     /** Channels in groups you've hidden from Live TV still count for games (hidden channels and playlists stay out). */
@@ -399,10 +406,10 @@ data class SportsSettings(
     val plainGameRows: Boolean = false,
     /** Moving between games goes in one step instead of sliding. */
     val jumpBetweenCards: Boolean = false,
-    /** The look of the match cards: "gradient" (the default), "split", "ghost" or "studio". */
-    val cardDesign: String = "gradient",
-    /** Which logo source is tried first: "auto", "tsdb", "footballlogos", "sdv" or "espn". The others stay fallbacks. */
-    val logoProvider: String = "auto",
+    /** The betting line on game cards and game pages ("KC -3.5", see [SportsSpreads]). */
+    val showSpread: Boolean = false,
+    /** The look of the match cards: "split" (the default), "color_fade", "stacked" or "tiles" (see CardStyle). */
+    val cardDesign: String = "split",
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
     /** Your own order of the leagues inside each sport (Edit League List, hold OK): league ids, first first. */
@@ -454,13 +461,14 @@ data class SportsSettings(
         .put("remindMinutes", remindMinutes)
         .put("autoSwitch", autoSwitch)
         .put("scoringAlerts", scoringAlerts)
+        .put("leagueAlerts", leagueAlerts)
         .put("onlyMyChannels", onlyOnMyChannels)
         .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
         .put("plainGameRows", plainGameRows)
         .put("jumpBetweenCards", jumpBetweenCards)
+        .put("showSpread", showSpread)
         .put("cardDesign", cardDesign)
-        .put("logoProvider", logoProvider)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
         .put("leagueOrder", JSONArray(leagueOrder))
         .put("networkChannels", JSONObject(networkChannels as Map<*, *>))
@@ -500,14 +508,15 @@ data class SportsSettings(
                     remindMinutes = o.optInt("remindMinutes", d.remindMinutes),
                     autoSwitch = o.optBoolean("autoSwitch", d.autoSwitch),
                     scoringAlerts = o.optBoolean("scoringAlerts", d.scoringAlerts),
+                    leagueAlerts = o.optBoolean("leagueAlerts", d.leagueAlerts),
                     // Saved under a new name: the old one was on for everyone by default, so it starts off.
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
                     includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
                     plainGameRows = o.optBoolean("plainGameRows", d.plainGameRows),
                     jumpBetweenCards = o.optBoolean("jumpBetweenCards", d.jumpBetweenCards),
+                    showSpread = o.optBoolean("showSpread", d.showSpread),
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
-                    logoProvider = o.optString("logoProvider", d.logoProvider).ifBlank { d.logoProvider },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
                     leagueOrder = o.optJSONArray("leagueOrder").strings(),
                     networkChannels = o.optJSONObject("networkChannels").stringMap(),
@@ -555,6 +564,8 @@ data class SportsFollows(
     val reminders: List<SportsReminder> = emptyList(),
     /** True once Pick Your Teams has been seen (it opens by itself the first time otherwise). */
     val setUp: Boolean = false,
+    /** True once the card designs have been shown (Sports opens with them once). */
+    val cardStyleAsked: Boolean = false,
     /** Leagues with their own button in the Sports top bar (and a row under My Teams), in order. */
     val pins: List<String> = emptyList(),
     /** Leagues taken off the top bar (not added back by themselves when you follow a team there). */
@@ -591,6 +602,19 @@ data class SportsFollows(
         return teams.any { it.teamId == teamId && (it.leagueId == leagueId || SportsCatalog.teamFamily(it.leagueId) == family) }
     }
 
+    /** Followed whole ("Follow every game"). That's saved as the league's pin; [leagues] is the older switch. */
+    fun followsWholeLeague(leagueId: String): Boolean = leagueId in pins || leagueId in leagues
+
+    /** Whether Scoring Alerts cover [teamId] in [leagueId]: a team you follow or, with [leagues] ([SportsSettings.leagueAlerts]), every game of the league. */
+    fun alertsFor(leagueId: String, teamId: String?, leagues: Boolean): Boolean = (leagues && followsWholeLeague(leagueId)) || followsTeam(leagueId, teamId)
+
+    /**
+     * Whether each score of [teamId] in [league] is an alert. A league followed whole in a
+     * high-scoring sport ([Sport.leagueAlertsFinalOnly]) only sends final scores; a team you follow sends them all.
+     */
+    fun everyScoreAlertsFor(league: League, teamId: String?, leagues: Boolean): Boolean =
+        followsTeam(league.id, teamId) || (leagues && !league.sport.leagueAlertsFinalOnly && followsWholeLeague(league.id))
+
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {
         val family = SportsCatalog.teamFamily(team.leagueId)
@@ -621,6 +645,7 @@ data class SportsFollows(
             reminders.forEach { r -> a.put(JSONObject().put("e", r.eventId).put("t", r.title).put("s", r.startMs).also { o -> r.autoSwitch?.let { o.put("a", it) } }) }
         })
         .put("setUp", setUp)
+        .put("cardStyleAsked", cardStyleAsked)
         .put("pins", JSONArray(pins))
         .put("unpinned", JSONArray(unpinned.toList()))
         .put("order", JSONArray(order))
@@ -663,6 +688,7 @@ data class SportsFollows(
                     excludedGuideTitles = SportsGuideTitleExclusions.unique(o.optJSONArray("excludedGuideTitles").strings()),
                     reminders = reminders,
                     setUp = o.optBoolean("setUp", false),
+                    cardStyleAsked = o.optBoolean("cardStyleAsked", false),
                     // "Every game" leagues (from before there was one Follow) are followed leagues now.
                     pins = (o.optJSONArray("pins").strings() + o.optJSONArray("leagues").strings()).distinct(),
                     unpinned = o.optJSONArray("unpinned").strings().toSet(),

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasts</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Noch %1$d Min.</string>
+    <string name="pod_resume">Fortsetzen</string>
+    <string name="pod_played">Gehört</string>
+    <string name="pod_mark_podcast">Als Podcast markieren</string>
+    <string name="pod_mark_podcast_sub">Kommt zu Podcasts, bleibt aus der Zufallswiedergabe</string>
+    <string name="pod_mark_music">Als Musik markieren</string>
+    <string name="pod_mark_played">Als gehört markieren</string>
+    <string name="pod_mark_unplayed">Als ungehört markieren</string>
+    <string name="pod_play_from_start">Von vorne abspielen</string>
+    <string name="pod_mark_all_title">Alles von %1$s markieren?</string>
+    <string name="pod_mark_all_count">Jetzt %d Downloads, und neue aus dieser Sendung.</string>
+    <string name="pod_mark_all_new">Auch neue aus dieser Sendung.</string>
+    <string name="pod_only_this">Nur diese</string>
+    <string name="pod_whole_show">Ganze Sendung</string>
+    <string name="pod_shuffle_all">Alle zufällig</string>
+    <string name="pod_to_play">%d offen</string>
+    <string name="pod_ok_resumes">OK setzt fort</string>
+    <string name="pod_hint">OK auf einer Folge halten: Von vorne abspielen · Als gehört markieren · Als Musik markieren · Download entfernen</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d Folge</item>
+        <item quantity="other">%d Folgen</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d Sendung</item>
+        <item quantity="other">%d Sendungen</item>
+    </plurals>
+</resources>

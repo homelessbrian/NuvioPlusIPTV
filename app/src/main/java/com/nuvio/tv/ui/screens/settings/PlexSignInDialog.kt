@@ -35,6 +35,29 @@ internal fun PlexSignInDialog(
 ) {
     val flow = viewModel.plexSignIn
     val state by flow.state.collectAsStateWithLifecycle()
+    RunPlexSignIn(flow, onConnected)
+    val busy = state.busy || state.step == PlexSignInStep.SIGNING_IN
+    val title = plexStepTitle(state)
+    val subtitle = when (state.step) {
+        PlexSignInStep.CODE, PlexSignInStep.FAILED -> stringResource(R.string.plex_sign_in_subtitle)
+        PlexSignInStep.SERVERS -> state.accountName?.let { stringResource(R.string.plex_servers_subtitle, it) }
+        PlexSignInStep.USERS -> stringResource(R.string.plex_users_subtitle, state.server?.name.orEmpty())
+        else -> state.server?.name
+    }
+
+    NuvioDialog(
+        onDismiss = { if (!busy) onDismiss() },
+        title = title,
+        subtitle = subtitle,
+        width = 640.dp
+    ) {
+        PlexStep(state, flow, onCancel = onDismiss)
+    }
+}
+
+/** Starts the Plex sign-in, pauses it while the app is in the background, and ends it when this leaves the screen. */
+@Composable
+internal fun RunPlexSignIn(flow: PlexSignInFlow, onConnected: (ServerConnection) -> Unit) {
     LaunchedEffect(Unit) { flow.start(onConnected) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -51,48 +74,40 @@ internal fun PlexSignInDialog(
             flow.close()
         }
     }
-    val busy = state.busy || state.step == PlexSignInStep.SIGNING_IN
-    val title = when (state.step) {
-        PlexSignInStep.SERVERS -> stringResource(R.string.plex_servers_title)
-        PlexSignInStep.USERS -> stringResource(R.string.plex_users_title)
-        PlexSignInStep.PIN -> stringResource(R.string.servers_pin_title, state.pinFor?.name.orEmpty())
-        else -> stringResource(R.string.servers_sign_in_title, "Plex")
-    }
-    val subtitle = when (state.step) {
-        PlexSignInStep.CODE, PlexSignInStep.FAILED -> stringResource(R.string.plex_sign_in_subtitle)
-        PlexSignInStep.SERVERS -> state.accountName?.let { stringResource(R.string.plex_servers_subtitle, it) }
-        PlexSignInStep.USERS -> stringResource(R.string.plex_users_subtitle, state.server?.name.orEmpty())
-        else -> state.server?.name
-    }
+}
 
-    NuvioDialog(
-        onDismiss = { if (!busy) onDismiss() },
-        title = title,
-        subtitle = subtitle,
-        width = 640.dp
-    ) {
-        when (state.step) {
-            PlexSignInStep.CODE -> PlexCodeStep(state, onNewCode = flow::newCode, onCancel = onDismiss)
-            PlexSignInStep.SERVERS -> PlexServersStep(state, onPick = flow::pickServer, onCancel = onDismiss)
-            PlexSignInStep.USERS -> PlexUsersStep(state, onPick = flow::pickUser, onBack = flow::back)
-            PlexSignInStep.PIN -> ServerSignInPin(
-                key = state.pinFor?.uuid,
-                hint = stringResource(R.string.servers_pin_hint),
-                maxLength = PIN_LENGTH,
-                wrongText = if (state.pinWrong) stringResource(R.string.servers_pin_wrong) else null,
-                busy = state.busy,
-                backText = stringResource(R.string.action_back),
-                onBack = flow::back,
-                onSubmit = flow::submitPin,
-                error = { PlexError(state) }
-            )
-            PlexSignInStep.SIGNING_IN -> ServerSignInStatus(stringResource(R.string.servers_signing_in), loading = true)
-            PlexSignInStep.FAILED -> {
-                PlexError(state)
-                SettingsDialogActionRow {
-                    SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onDismiss)
-                    SettingsDialogActionButton(text = stringResource(R.string.action_retry), onClick = flow::newCode, primary = true)
-                }
+@Composable
+internal fun plexStepTitle(state: PlexSignInState): String = when (state.step) {
+    PlexSignInStep.SERVERS -> stringResource(R.string.plex_servers_title)
+    PlexSignInStep.USERS -> stringResource(R.string.plex_users_title)
+    PlexSignInStep.PIN -> stringResource(R.string.servers_pin_title, state.pinFor?.name.orEmpty())
+    else -> stringResource(R.string.servers_sign_in_title, "Plex")
+}
+
+/** What the current step of the Plex sign-in shows, with its buttons (also used by first-time setup). */
+@Composable
+internal fun ColumnScope.PlexStep(state: PlexSignInState, flow: PlexSignInFlow, onCancel: () -> Unit) {
+    when (state.step) {
+        PlexSignInStep.CODE -> PlexCodeStep(state, onNewCode = flow::newCode, onCancel = onCancel)
+        PlexSignInStep.SERVERS -> PlexServersStep(state, onPick = flow::pickServer, onCancel = onCancel)
+        PlexSignInStep.USERS -> PlexUsersStep(state, onPick = flow::pickUser, onBack = flow::back)
+        PlexSignInStep.PIN -> ServerSignInPin(
+            key = state.pinFor?.uuid,
+            hint = stringResource(R.string.servers_pin_hint),
+            maxLength = PIN_LENGTH,
+            wrongText = if (state.pinWrong) stringResource(R.string.servers_pin_wrong) else null,
+            busy = state.busy,
+            backText = stringResource(R.string.action_back),
+            onBack = flow::back,
+            onSubmit = flow::submitPin,
+            error = { PlexError(state) }
+        )
+        PlexSignInStep.SIGNING_IN -> ServerSignInStatus(stringResource(R.string.servers_signing_in), loading = true)
+        PlexSignInStep.FAILED -> {
+            PlexError(state)
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onCancel)
+                SettingsDialogActionButton(text = stringResource(R.string.action_retry), onClick = flow::newCode, primary = true)
             }
         }
     }

@@ -22,14 +22,16 @@ internal fun PlaybackPlayerSection(
         title = stringResource(R.string.playback_default_player),
         subtitle = null,
         value = playerPreferenceLabel(settings.playerPreference),
-        onClick = { onOpenDialog(PlaybackDialog.PLAYER_PREFERENCE) }
+        onClick = { onOpenDialog(PlaybackDialog.PLAYER_PREFERENCE) },
+        choice = "profile:player_settings/player_preference"
     )
     SettingsActionRow(
         title = stringResource(R.string.playback_internal_player_engine),
         subtitle = null,
         value = internalEngineLabel(settings.internalPlayerEngine),
         enabled = !usesExternalPlayer,
-        onClick = { onOpenDialog(PlaybackDialog.INTERNAL_ENGINE) }
+        onClick = { onOpenDialog(PlaybackDialog.INTERNAL_ENGINE) },
+        choice = "profile:player_settings/internal_player_engine"
     )
     // Excludes falling back to the next source: both react to the same failure. Only the switch
     // that is off is locked, so both stay reachable if both ended up on.
@@ -45,14 +47,16 @@ internal fun PlaybackPlayerSection(
         ),
         checked = settings.autoSwitchInternalPlayerOnError,
         onToggle = { onUpdate { setAutoSwitchInternalPlayerOnError(!settings.autoSwitchInternalPlayerOnError) } },
-        enabled = !usesExternalPlayer && !blockedBySourceFallback
+        enabled = !usesExternalPlayer && !blockedBySourceFallback,
+        choice = "profile:player_settings/auto_switch_internal_player_on_error"
     )
     if (!usesExternalPlayer) {
         SettingsToggleRow(
             title = stringResource(R.string.playback_release_decoder_on_background),
             subtitle = stringResource(R.string.playback_release_decoder_on_background_sub),
             checked = releaseDecoderOnBackground,
-            onToggle = { onUpdate { setReleaseDecoderOnBackground(!releaseDecoderOnBackground) } }
+            onToggle = { onUpdate { setReleaseDecoderOnBackground(!releaseDecoderOnBackground) } },
+            choice = "global:device_player/release_decoder_on_background"
         )
     }
 
@@ -62,13 +66,15 @@ internal fun PlaybackPlayerSection(
             title = stringResource(R.string.playback_external_forward_subtitles),
             subtitle = stringResource(R.string.playback_external_forward_subtitles_sub),
             checked = settings.externalPlayerForwardSubtitles,
-            onToggle = { onUpdate { setExternalPlayerForwardSubtitles(!settings.externalPlayerForwardSubtitles) } }
+            onToggle = { onUpdate { setExternalPlayerForwardSubtitles(!settings.externalPlayerForwardSubtitles) } },
+            choice = "profile:player_settings/external_player_forward_subtitles"
         )
         SettingsToggleRow(
             title = stringResource(R.string.playback_external_send_skip_segments),
             subtitle = stringResource(R.string.playback_external_send_skip_segments_sub),
             checked = settings.externalPlayerSendSkipSegments,
-            onToggle = { onUpdate { setExternalPlayerSendSkipSegments(!settings.externalPlayerSendSkipSegments) } }
+            onToggle = { onUpdate { setExternalPlayerSendSkipSegments(!settings.externalPlayerSendSkipSegments) } },
+            choice = "profile:player_settings/external_player_send_skip_segments"
         )
     }
 }
@@ -87,6 +93,20 @@ internal fun PlaybackSkipSegmentsSection(
         checked = settings.skipIntroEnabled,
         onToggle = { onUpdate { setSkipIntroEnabled(!settings.skipIntroEnabled) } },
         enabled = internalPlayer
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_recognize_openings),
+        subtitle = stringResource(R.string.playback_recognize_openings_sub),
+        checked = settings.recognizeOpenings,
+        onToggle = { onUpdate { setRecognizeOpenings(!settings.recognizeOpenings) } },
+        enabled = autoSkipEnabled
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_share_openings),
+        subtitle = stringResource(R.string.playback_share_openings_sub),
+        checked = settings.shareOpenings,
+        onToggle = { onUpdate { setShareOpenings(!settings.shareOpenings) } },
+        enabled = autoSkipEnabled && settings.recognizeOpenings
     )
 
     SettingsSectionLabel(
@@ -200,7 +220,8 @@ internal fun PlaybackPlayerInterfaceSection(
         subtitle = stringResource(R.string.playback_chapter_title_sub),
         checked = settings.chapterTitleEnabled,
         onToggle = { onUpdate { setChapterTitleEnabled(!settings.chapterTitleEnabled) } },
-        enabled = internalPlayer && settings.exoChaptersEnabled
+        enabled = internalPlayer && settings.exoChaptersEnabled,
+        choice = "profile:player_settings/chapter_title_enabled"
     )
 }
 

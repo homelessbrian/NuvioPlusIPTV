@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Thịnh hành, phổ biến hoặc được đánh giá cao nhất</string>
+    <string name="home_rows_tidy_lists_hint">Nội dung của chính bạn, theo thứ tự của TMDB</string>
+    <string name="home_rows_tidy_one_genre">Một thể loại</string>
+    <string name="home_rows_tidy_one_director">Một đạo diễn</string>
+    <string name="home_rows_tidy_tiles_hint">Một hàng ô, mỗi mục một ô</string>
+    <string name="home_rows_tidy_none">Chưa có gì để chọn. Danh sách phát mới cần vài phút để sắp xếp.</string>
+</resources>

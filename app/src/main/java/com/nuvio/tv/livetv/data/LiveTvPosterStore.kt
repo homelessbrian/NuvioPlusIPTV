@@ -28,6 +28,11 @@ class LiveTvPosterStore @Inject constructor(@ApplicationContext context: Context
         onCreate(db)
     }
 
+    override fun onOpen(db: SQLiteDatabase) {
+        // Ones too old to be used any more.
+        if (!db.isReadOnly) runCatching { db.delete("posters", "checked < ?", arrayOf((System.currentTimeMillis() - FOUND_MS).toString())) }
+    }
+
     /** null = not known (look it up); "" = looked up, nothing found; else the poster. */
     fun get(key: String): String? = runCatching {
         readableDatabase.rawQuery("SELECT poster, checked FROM posters WHERE k = ?", arrayOf(key)).use { c ->

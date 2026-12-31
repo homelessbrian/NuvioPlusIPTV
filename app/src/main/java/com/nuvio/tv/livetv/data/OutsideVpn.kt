@@ -2,6 +2,10 @@ package com.nuvio.tv.livetv.data
 
 import android.net.VpnService
 import com.nuvio.tv.core.network.NoDelaySocketFactory
+import com.nuvio.vpn.android.VpnOutsideLookup
+import com.nuvio.vpn.android.VpnStartupGate
+import okhttp3.Dns
+import okhttp3.OkHttpClient
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -22,7 +26,23 @@ internal object OutsideVpn {
     /** Only its protect() is used, which needs nothing from a running service. */
     private val marker: VpnService? by lazy { runCatching { VpnService() }.getOrNull() }
 
-    val socketFactory: SocketFactory = object : SocketFactory() {
+    /**
+     * Sends [builder]'s client around the app's VPN: its sockets, its address lookups and past the
+     * Full app startup gate. Call it after any lookup of the client's own has been set.
+     */
+    fun skipVpn(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder
+        .socketFactory(socketFactory)
+        .proxySelector(VpnStartupGate.deviceSelector())
+        .dns(lookup(builder.build().dns))
+
+    /** Under the VPN first ([VpnOutsideLookup]), else the [normal] way the client already had. */
+    fun lookup(normal: Dns, outside: (String) -> List<InetAddress>? = VpnOutsideLookup::lookup): Dns =
+        object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> =
+                outside(hostname)?.takeIf { it.isNotEmpty() } ?: normal.lookup(hostname)
+        }
+
+    private val socketFactory: SocketFactory = object : SocketFactory() {
         override fun createSocket(): Socket = outside(NoDelaySocketFactory.createSocket())
 
         override fun createSocket(host: String?, port: Int): Socket =

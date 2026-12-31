@@ -22,6 +22,8 @@ object VodMatchJson {
             put("v", 1)
             put("a", hit.addonBaseUrl)
             put("t", hit.type)
+            // The add-on list it was found with: with another one it's looked up again.
+            if (hit.list.isNotEmpty()) put("s", hit.list)
             put("id", m.id)
             put("rt", m.rawType)
             put("n", m.name)
@@ -61,6 +63,6 @@ object VodMatchJson {
             imdbId = str("im"),
             trailerYtIds = list("yt")
         )
-        LiveTvPosterResolver.Hit(meta, o.optString("a"), o.optString("t", rawType))
+        LiveTvPosterResolver.Hit(meta, o.optString("a"), o.optString("t", rawType), o.optString("s"))
     }.getOrNull()
 }

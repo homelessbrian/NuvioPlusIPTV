@@ -1210,7 +1210,7 @@
     <string name="trakt_description">Sinkronizo listën e shikimit, progresin e shikimit, Vazhdo shikimin, scrobble-t dhe listat personale me Trakt.</string>
     <string name="trakt_connected_as">Lidhur si %1$s</string>
     <string name="trakt_account_login">Hyrja në llogari</string>
-    <string name="trakt_awaiting_instruction">Shko te trakt.tv/activate dhe shkruaj këtë kod:</string>
+    <string name="trakt_awaiting_instruction">Shko te auth.trakt.tv/activate dhe shkruaj këtë kod:</string>
     <string name="trakt_waiting_approval">Në pritje të miratimit…</string>
     <string name="qr_login_approved">Hyrja u miratua. Duke përfunduar hyrjen…</string>
     <string name="qr_login_pending">Në pritje të miratimit në telefonin tuaj…</string>
@@ -2079,7 +2079,7 @@
     <string name="trakt_error_public_request_failed">Kërkesa Trakt dështoi</string>
     <string name="trakt_error_list_not_found_or_private">Lista Trakt nuk u gjet ose nuk është publike</string>
     <string name="trakt_error_rate_limit_reached">U arrit kufiri i kërkesave Trakt</string>
-    <string name="trakt_status_enter_activation_code">Shkruaj kodin në trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Shkruaj kodin në auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Duke sinkronizuar...</string>
     <string name="trakt_status_sync_completed">Sinkronizimi përfundoi</string>
     <string name="trakt_status_disconnected">U shkëput nga Trakt</string>
@@ -2615,7 +2615,6 @@
     <string name="sponsors_error_api_http">Gabim i API-së së sponsorëve: %1$d</string>
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Përkthyes</string>
-    <string name="contributor_role_maintainer">Mirëmbajtës</string>
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Trup përgjigjeje bosh</string>
     <string name="network_error_unknown">Ndodhi një gabim i panjohur</string>
@@ -2881,4 +2880,5 @@
     <string name="stream_test_error_connection">Lidhja dështoi. Lidhja e transmetimit të luajtur së fundi mund të ketë skaduar ose të jetë e paarritshme. Ju lutemi luajeni videon përsëri dhe provoni sërish.</string>
     <string name="settings_home_screen_rows">Rreshtat e ekranit kryesor</string>
     <string name="settings_home_screen_rows_subtitle">Zgjidhni renditjen e rreshtave në ekranin kryesor</string>
+    <string name="settings_content_discovery_addons_subtitle">Menaxho shtesat, renditjen e katalogëve dhe koleksionet</string>
 </resources>

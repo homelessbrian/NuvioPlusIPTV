@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Cofnij o 30 sekund</string>
+    <string name="iptv_code_forward_30_seconds">Przewiń o 30 sekund</string>
+    <string name="iptv_code_picture_quality">Jakość obrazu</string>
+    <string name="iptv_code_reload_video">Wczytaj wideo ponownie</string>
+    <string name="iptv_code_replay_video">Odtwórz ponownie</string>
+    <string name="iptv_code_channel_hidden">Ukryto. Przywrócisz go w sekcji Zarządzaj widocznością.</string>
+    <string name="iptv_code_series_premiere">Premiera serialu</string>
+    <string name="iptv_code_season_premiere">Premiera sezonu</string>
+    <string name="iptv_code_season_finale">Finał sezonu</string>
+    <string name="iptv_code_series_finale">Finał serialu</string>
+    <string name="iptv_code_in_theaters">W kinach</string>
+    <string name="iptv_code_at_home">Do obejrzenia w domu</string>
+    <string name="iptv_code_on_disc">Na płycie</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopia</item>
+        <item quantity="few">%1$d kopie</item>
+        <item quantity="many">%1$d kopii</item>
+        <item quantity="other">%1$d kopii</item>
+    </plurals>
+</resources>

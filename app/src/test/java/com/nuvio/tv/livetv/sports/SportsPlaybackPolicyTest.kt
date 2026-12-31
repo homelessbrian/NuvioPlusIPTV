@@ -31,6 +31,12 @@ class SportsPlaybackPolicyTest {
         }
     }
 
+    @Test fun `score alerts keep a league followed with Follow every game current`() {
+        val follows = SportsFollows(pins = listOf("football/nfl"))
+        assertEquals(setOf("football/nfl"), required(quiet.copy(scoringAlerts = true, leagueAlerts = true), follows))
+        assertEquals(emptySet<String>(), required(quiet.copy(scoringAlerts = true), follows))
+    }
+
     @Test fun `single game alerts do not depend on global alerts and stale picks do not poll forever`() {
         val follows = SportsFollows(alertGames = listOf(
             GameAlertPick("chosen", "chosen-league", now),

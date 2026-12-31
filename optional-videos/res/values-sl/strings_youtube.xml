@@ -5,7 +5,7 @@
     <string name="nutube_tab_history">Zgodovina</string>
     <string name="nutube_tab_playlists">Seznami predvajanja</string>
     <string name="nutube_tab_live">V živo</string>
-    <string name="nutube_tab_music">Music</string>
+    <string name="nutube_tab_music">Glasba</string>
     <string name="nutube_tab_gaming">Igre</string>
     <string name="nutube_tab_news">Novice</string>
     <string name="nutube_tab_sports">Šport</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Ta video nima kanala za naročnino."</string>
     <string name="nutube_no_channel_hide">"Ta video nima kanala za skrivanje."</string>
     <string name="nutube_this_channel">"Ta kanal"</string>
-    <string name="nutube_hidden">"Skrito: %1$s. Vrnite ga v Nastavitvah, nato NuTube."</string>
+    <string name="nutube_hidden">"Skrito: %1$s. Vrnete ga v Nastavitve, TV v živo +, nato Glasba in NuTube."</string>
     <string name="nutube_comments_newest_off">"Najnovejši najprej za ta video ni na voljo."</string>
     <string name="nutube_comments_off">"Komentarji za ta video so izklopljeni."</string>
     <string name="nutube_comment_like_failed">"Tega komentarja od tukaj ni mogoče všečkati."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Spremeni vrstni red"</string>
     <string name="nutube_set_order_sub">"Izberite zavihek in ga premaknite gor ali dol"</string>
     <string name="nutube_set_drawer_sub">"Račun, predvajanje in kaj vidite"</string>
+    <string name="nutube_playback_stopped">"Predvajanje se je ustavilo (%1$s). Pritisnite OK za ponovni poskus ali Nazaj za vrnitev."</string>
 </resources>

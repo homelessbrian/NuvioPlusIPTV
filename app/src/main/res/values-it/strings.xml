@@ -1327,7 +1327,7 @@
 <string name="trakt_description">Sincronizza la tua watchlist, l\'avanzamento della visione, il "continua a guardare", gli scrobble e le liste personali con Trakt.</string>
 <string name="trakt_connected_as">Connesso come %1$s</string>
 <string name="trakt_account_login">Accesso Account</string>
-<string name="trakt_awaiting_instruction">Vai su trakt.tv/activate e inserisci questo codice:</string>
+<string name="trakt_awaiting_instruction">Vai su auth.trakt.tv/activate e inserisci questo codice:</string>
 <string name="trakt_waiting_approval">In attesa di approvazione\u2026</string>
 <string name="qr_login_approved">Login Eseguito. Completamento accesso…</string>
 <string name="qr_login_pending">In attesa di approvazione dal tuo telefono…</string>
@@ -2319,7 +2319,7 @@
 <string name="trakt_error_public_request_failed">Richiesta Trakt fallita</string>
 <string name="trakt_error_list_not_found_or_private">Lista Trakt non trovata o non pubblica</string>
 <string name="trakt_error_rate_limit_reached">Limite di richieste Trakt raggiunto</string>
-<string name="trakt_status_enter_activation_code">Inserisci il codice su trakt.tv/activate</string>
+<string name="trakt_status_enter_activation_code">Inserisci il codice su auth.trakt.tv/activate</string>
 <string name="trakt_status_syncing">Sincronizzazione in corso…</string>
 <string name="trakt_status_sync_completed">Sincronizzazione completata</string>
 <string name="trakt_status_disconnected">Disconnesso da Trakt</string>
@@ -2880,7 +2880,6 @@
 
     <!-- Contributor role badges -->
 <string name="contributor_role_translator">Traduttore</string>
-<string name="contributor_role_maintainer">Manutentore</string>
 
     <!-- Network / safe API errors -->
 <string name="network_error_empty_response_body">Corpo della risposta vuoto</string>
@@ -3654,4 +3653,5 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clip</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Gestisci add-on, ordine dei cataloghi e raccolte</string>
 </resources>

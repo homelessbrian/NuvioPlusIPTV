@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Podatki aplikacije mimo VPN</string>
+    <string name="iptv_vpn_around_fails">Ko ne uspe</string>
+    <string name="iptv_vpn_around_off">Izklopljeno</string>
+    <string name="iptv_vpn_around_detail">V načinu za celotno aplikacijo se rezultati, sporedi, slike, ocene ali napovedniki, ki se ne naložijo prek VPN, naložijo prek običajne povezave. Ta spletna mesta takrat vidijo vaš domači naslov in kaj se išče. Kanali, filmi, seznami, vodniki in dodatki ostanejo v VPN.</string>
+</resources>

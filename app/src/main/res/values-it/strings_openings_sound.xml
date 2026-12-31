@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Riconosci le sigle dal suono</string>
+    <string name="playback_recognize_openings_sub">Trova la sigla dalla sua musica nel file che riproduci, confrontando gli episodi della stagione tra loro e con il database aperto nuvio-openings su GitHub. L\'audio non lascia mai questo dispositivo.</string>
+    <string name="playback_share_openings">Condividi le sigle trovate</string>
+    <string name="playback_share_openings_sub">Invia i tempi e l\'impronta della sigla a quel database pubblico, con l\'episodio e la dimensione, la durata e il nome cifrato (hash) del file. Nulla su di te o sui tuoi componenti aggiuntivi.</string>
+</resources>

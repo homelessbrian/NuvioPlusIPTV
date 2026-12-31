@@ -170,7 +170,7 @@
     <string name="nutube_no_channel_sub">"This video has no channel to subscribe to."</string>
     <string name="nutube_no_channel_hide">"This video has no channel to hide."</string>
     <string name="nutube_this_channel">"This channel"</string>
-    <string name="nutube_hidden">"Hidden: %1$s. Bring it back in Settings, then NuTube."</string>
+    <string name="nutube_hidden">"Hidden: %1$s. Bring it back in Settings, Live TV &amp; extras, then Music &amp; NuTube."</string>
     <string name="nutube_comments_newest_off">"Newest first isn't available for this video."</string>
     <string name="nutube_comments_off">"Comments are off for this video."</string>
     <string name="nutube_comment_like_failed">"This comment can't be liked from here."</string>
@@ -200,4 +200,5 @@
     <string name="nutube_set_order">"Change the order"</string>
     <string name="nutube_set_order_sub">"Pick a tab, then move it up or down"</string>
     <string name="nutube_set_drawer_sub">"Account, playback and what you see"</string>
+    <string name="nutube_playback_stopped">"Playback stopped (%1$s). Press OK to retry or Back to return."</string>
 </resources>

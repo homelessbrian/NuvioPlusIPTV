@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Használj HTTPS-t vagy helyi HTTP-címet, például http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmek</string>
     <string name="webhook_episodes">TV-epizódok</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Tartalmazza a csatorna nevét. A műsorújság-előnézetek és a Multiview kimaradnak.</string>
+    <string name="webhook_live">Élő TV</string>
+    <string name="webhook_live_detail">Tartalmazza a csatorna nevét. A műsorújság-előnézetek és a Többképes nézet kimaradnak.</string>
     <string name="webhook_chapters">Fejezetváltások</string>
     <string name="webhook_credits">A stáblista kezdete</string>
     <string name="webhook_credits_detail">Felismerhető stáblistajelölő szükséges. A lejátszási idő önmagában sosem számít.</string>

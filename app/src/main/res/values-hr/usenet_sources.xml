@@ -2,8 +2,8 @@
 <resources>
     <string name="usenet_sources_title">Ugrađeni Usenet izvori</string>
     <string name="usenet_builtin_enabled">Pretražuj ugrađene indeksere</string>
-    <string name="usenet_builtin_description">Pronađi NZB-ove i reproduciraj ih izravno putem svojih pružatelja. Vjerodajnice ostaju na ovom uređaju, u ovom profilu.</string>
-    <string name="usenet_notice_body">Nuvio se povezuje s tvojim indekserima i Usenet pružateljima izravno s ovog uređaja, pomoću tvojih vlastitih računa. Ništa ne prolazi kroz Nuvio ili dijeljeni poslužitelj.\n\n• Tvoji indekseri i pružatelji vide IP adresu ovog uređaja, kao i kod svake druge aplikacije koju koristiš kod kuće.\n• API ključevi i prijave ostaju na ovom uređaju, u ovom profilu.\n• Svako pretraživanje troši API pozive na svakom omogućenom indekseru. Indekserima s niskim ograničenjima daj niži prioritet i uključi Pretražuj niže prioritete samo kao rezervu.\n• Svaki indekser i pružatelj i dalje primjenjuje vlastita pravila i ograničenja.</string>
+    <string name="usenet_builtin_description">Pronađi NZB-ove i reproduciraj ih izravno putem svojih pružatelja. API ključevi i prijave spremaju se u ovom profilu i sinkroniziraju se, šifrirani, s tvojim playlistama.</string>
+    <string name="usenet_notice_body">Nuvio se povezuje s tvojim indekserima i Usenet pružateljima izravno s ovog uređaja, pomoću tvojih vlastitih računa. Ništa ne prolazi kroz Nuvio ili dijeljeni poslužitelj.\n\n• Tvoji indekseri i pružatelji vide IP adresu ovog uređaja, kao i kod svake druge aplikacije koju koristiš kod kuće.\n• API ključevi i prijave spremaju se u ovom profilu i sinkroniziraju se, šifrirani, s tvojim playlistama.\n• Svako pretraživanje troši API pozive na svakom omogućenom indekseru. Indekserima s niskim ograničenjima daj niži prioritet i uključi Pretražuj niže prioritete samo kao rezervu.\n• Svaki indekser i pružatelj i dalje primjenjuje vlastita pravila i ograničenja.</string>
     <string name="usenet_notice_turn_on">Uključi</string>
     <string name="usenet_add_provider">Dodaj NNTP pružatelja</string>
     <string name="usenet_add_indexer">Dodaj Newznab indekser</string>

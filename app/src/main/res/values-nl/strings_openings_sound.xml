@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Intro\'s herkennen aan het geluid</string>
+    <string name="playback_recognize_openings_sub">Vindt de intro aan de muziek in het bestand dat je afspeelt, door afleveringen van een seizoen met elkaar en met de open database nuvio-openings op GitHub te vergelijken. Het geluid verlaat dit apparaat nooit.</string>
+    <string name="playback_share_openings">Gevonden intro\'s delen</string>
+    <string name="playback_share_openings_sub">Stuurt de tijden en de vingerafdruk van de intro naar die openbare database, met de aflevering en de grootte, lengte en gehashte naam van het bestand. Niets over jou of je add-ons.</string>
+</resources>

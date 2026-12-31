@@ -9,6 +9,8 @@
 
 package com.nuvio.tv.music
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -60,8 +63,8 @@ import com.music.bitchord.data.model.Song
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiActionRound
-import com.nuvio.tv.livetv.mui.MuiConfirmDialog
 import com.nuvio.tv.livetv.mui.MuiFocusBox
+import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.mui.MuiText
 import com.nuvio.tv.livetv.mui.muiGlowPadding
@@ -69,6 +72,7 @@ import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.ondemand.VodDownload
 import com.nuvio.tv.livetv.ondemand.VodDownloadStatus
 import com.nuvio.tv.livetv.ondemand.fraction
+import com.nuvio.tv.livetv.ondemand.MuiRemoveDownloadDialog
 import com.nuvio.tv.livetv.ondemand.vodDownloads
 import com.nuvio.tv.livetv.record.RecordingStorage
 import kotlinx.coroutines.Dispatchers
@@ -100,6 +104,7 @@ internal fun songOfDownload(d: VodDownload): Song {
             albumId = opt("albumId"),
             albumName = opt("albumName"),
             isVideo = json.optBoolean("isVideo", false),
+            isPodcast = json.optBoolean("isPodcast", false),
         )
     }.getOrNull()
     return parsed ?: Song(
@@ -118,6 +123,8 @@ private class SongGroup(
     val albumId: String?,
     val singles: Boolean,
     val songs: List<VodDownload>,
+    /** A podcast: its episodes, listed under Podcasts. */
+    val podcast: Boolean = false,
 ) {
     val cover: String? get() = songs.firstNotNullOfOrNull { it.poster }
     val newest: Long get() = songs.maxOf { it.addedMs }
@@ -135,6 +142,15 @@ private fun groupSongs(list: List<VodDownload>): List<SongGroup> {
     return albums + singles
 }
 
+/** A download of a podcast episode; reads only what it needs of [VodDownload.songData], as the list can be long. */
+private fun MusicPodcasts.State.isPodcast(d: VodDownload): Boolean = isPodcast(
+    Song(videoId = d.videoId.orEmpty(), title = "", artist = d.artist, thumbnailUrl = null, isPodcast = d.songData?.contains("\"isPodcast\":true") == true),
+)
+
+private fun groupPodcasts(list: List<VodDownload>): List<SongGroup> = list.groupBy { it.artist.trim().lowercase() }
+    .map { (key, songs) -> SongGroup("pod:$key", songs.first().artist.trim(), "", null, false, songs, podcast = true) }
+    .sortedByDescending { it.newest }
+
 private class TrackRow(val song: Song, val saved: VodDownload?)
 
 @Composable
@@ -147,7 +163,12 @@ internal fun MuiDownloadsMusic(
     onMove: (List<String>) -> Unit,
 ) {
     val context = LocalContext.current
-    val groups = remember(songs) { groupSongs(songs) }
+    remember(profile) { MusicPodcasts.init(context, profile); profile }
+    val pods by MusicPodcasts.state.collectAsState()
+    val (episodes, music) = remember(songs, pods.songs, pods.shows, pods.labelled) { songs.partition { pods.isPodcast(it) } }
+    val albums = remember(music) { groupSongs(music) }
+    val shows = remember(episodes) { groupPodcasts(episodes) }
+    val groups = remember(albums, shows) { albums + shows }
     if (groups.isEmpty()) return
     var shownKey by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = groups.firstOrNull { it.key == shownKey } ?: groups.first()
@@ -177,14 +198,21 @@ internal fun MuiDownloadsMusic(
                     MuiProgress(now.fraction(), Modifier.fillMaxWidth(), height = 4.dp)
                 }
             }
-            items(groups, key = { it.key }) { g ->
+            @Composable
+            fun GroupLine(g: SongGroup) {
                 val req = remember { FocusRequester() }
                 DisposableEffect(g.key) {
                     rowReqs[g.key] = req
                     onDispose { if (rowReqs[g.key] === req) rowReqs.remove(g.key) }
                 }
                 val size = g.songs.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
-                val sub = listOfNotNull(
+                val sub = if (g.podcast) {
+                    val left = g.songs.count { it.status == VodDownloadStatus.COMPLETE && !pods.played(it.videoId.orEmpty()) }
+                    listOfNotNull(
+                        pluralStringResource(R.plurals.pod_episodes, g.songs.size, g.songs.size),
+                        left.takeIf { it > 0 }?.let { stringResource(R.string.pod_to_play, it) },
+                    ).joinToString(" · ")
+                } else listOfNotNull(
                     g.artist.takeIf { it.isNotBlank() },
                     pluralStringResource(R.plurals.dl_music_song_count, g.songs.size, g.songs.size),
                     size.takeIf { it > 0 }?.let { RecordingStorage.sizeLabel(context, it) },
@@ -211,8 +239,37 @@ internal fun MuiDownloadsMusic(
                     }
                 }
             }
+            if (albums.isNotEmpty()) item(key = "songs-head") {
+                Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MuiText(stringResource(R.string.dl_music_songs_label), size = 21, strong = true)
+                    MuiText(music.size.toString(), size = 14, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    val ready = music.filter { it.status == VodDownloadStatus.COMPLETE && it.id !in offline }
+                    if (ready.size > 1) MuiPill(
+                        stringResource(R.string.pod_shuffle_all), selected = false, vector = Icons.Filled.Shuffle, height = 42.dp, size = 15,
+                        onClick = { onPlay(ready.shuffled().map(::songOfDownload), 0) },
+                    )
+                }
+            }
+            items(albums, key = { it.key }) { GroupLine(it) }
+            if (shows.isNotEmpty()) item(key = "podcasts-head") {
+                Row(Modifier.fillMaxWidth().padding(top = if (albums.isEmpty()) 0.dp else 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MuiText(stringResource(R.string.pod_title), size = 21, strong = true)
+                    MuiText(pluralStringResource(R.plurals.pod_shows, shows.size, shows.size), size = 14, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+            items(shows, key = { it.key }) { GroupLine(it) }
         }
-        MusicGroupCard(
+        if (shown.podcast) PodcastShowCard(
+            show = shown.title.ifBlank { stringResource(R.string.pod_label) },
+            songs = shown.songs,
+            profile = profile,
+            offline = offline,
+            firstTrack = firstTrack,
+            backToList = { rowReqs[shown.key] },
+            onPlay = onPlay,
+            onMove = onMove,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        ) else MusicGroupCard(
             group = shown,
             groupName = if (shown.singles) singlesName else shown.title,
             profile = profile,
@@ -274,6 +331,9 @@ private fun MusicGroupCard(
     val bytes = group.songs.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
     var confirmRemove by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
+    // The list's way in is its first row on screen: one scrolled away isn't there to take the highlight.
+    val listState = remember(group.key) { LazyGridState() }
+    val entry by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex } }
     val buttonReq = remember(group.key) { FocusRequester() }
     val where = group.songs.firstNotNullOfOrNull { it.folderLabel.takeIf { l -> l.isNotBlank() } }
 
@@ -324,6 +384,7 @@ private fun MusicGroupCard(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().muiGlowRoom(),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -335,11 +396,11 @@ private fun MusicGroupCard(
                 val downloading = saved != null && (saved.status == VodDownloadStatus.DOWNLOADING || saved.status == VodDownloadStatus.QUEUED)
                 val failed = saved?.status == VodDownloadStatus.FAILED
                 MuiFocusBox(
-                    modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(firstTrack) else Modifier),
+                    modifier = Modifier.fillMaxWidth().then(if (i == entry) Modifier.focusRequester(firstTrack) else Modifier),
                     shape = RoundedCornerShape(10.dp),
                     scale = 1f,
-                    // Hold OK: the song's menu (needs Music running for its downloads and likes).
-                    onLong = if (live) ({ menuFor = r.song }) else null,
+                    // Hold OK: the song's menu (a shorter one while Music isn't running).
+                    onLong = { menuFor = r.song },
                     onClick = {
                         when {
                             complete -> onPlay(readySongs, readySongs.indexOfFirst { it.videoId == saved!!.videoId }.coerceAtLeast(0))
@@ -377,10 +438,16 @@ private fun MusicGroupCard(
     }
 
     menuFor?.let { song ->
-        MusicSongMenu(
+        val at = readySongs.indexOfFirst { it.videoId == song.videoId }
+        if (!live) DownloadedSongMenu(
+            song,
+            known = group.songs.filter { it.artist.trim().equals(song.artist.trim(), ignoreCase = true) }.mapNotNull { it.videoId },
+            onPlay = if (at >= 0) ({ onPlay(readySongs, at) }) else null,
+            onRemove = null,
+            onClose = { menuFor = null },
+        ) else MusicSongMenu(
             song,
             onPlay = {
-                val at = readySongs.indexOfFirst { it.videoId == song.videoId }
                 // Not saved yet: play it from YouTube Music.
                 if (at >= 0) onPlay(readySongs, at) else onPlay(listOf(song), 0)
             },
@@ -391,10 +458,9 @@ private fun MusicGroupCard(
         onDismissRequest = { confirmRemove = false },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        MuiConfirmDialog(
-            title = stringResource(R.string.iptv_od_remove_download),
+        MuiRemoveDownloadDialog(
+            profile, group.songs.map { it.id },
             message = if (group.songs.size > 1) stringResource(R.string.music_dl_remove_album, group.songs.size, groupName) else groupName,
-            confirmLabel = stringResource(R.string.iptv_od_remove_download),
             onConfirm = {
                 confirmRemove = false
                 val ids = group.songs.map { it.id }

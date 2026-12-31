@@ -37,6 +37,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import com.nuvio.tv.livetv.data.ForkHttp
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NAMED_4K = Regex("""\b(4k|uhd|2160p)\b""")
+private val NAMED_FULL_HD = Regex("""\b(fhd|1080p)\b""")
+private val NAMED_HD = Regex("""\b(hd|720p)\b""")
+private val NAMED_SD = Regex("""\b(sd|480p)\b""")
+private val NAMED_HEVC = Regex("""\b(hevc|x265|h265)\b""")
+private val YEAR_IN_TEXT = Regex("""(19|20)\d{2}""")
+
 /** What the provider reports about the file itself (from its own media scan). */
 data class VodTech(
     val width: Int?,
@@ -279,14 +287,24 @@ class OnDemandRepository @Inject constructor(
         scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { kotlinx.coroutines.delay(1_500); refresh(force = false) }
     }
 
+    /** A full update is running or waiting its turn: pressing again would only queue another one. */
+    private val updatingAll = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun refreshNow() {
-        scope.launch { refresh(force = true) }
+        if (!updatingAll.compareAndSet(false, true)) return
+        scope.launch { try { refresh(force = true) } finally { updatingAll.set(false) } }
     }
 
     /** "Update now" on one login: re-imports just that provider's movies and series. */
     fun refreshNow(playlistId: String) {
-        scope.launch { kotlinx.coroutines.delay(500); refresh(force = true, onlyId = playlistId) }
+        if (!updatingOne.add(playlistId)) return
+        scope.launch {
+            try { kotlinx.coroutines.delay(500); refresh(force = true, onlyId = playlistId) } finally { updatingOne.remove(playlistId) }
+        }
     }
+
+    /** Logins whose own update is running or waiting its turn: pressing again would only queue another one. */
+    private val updatingOne: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /**
      * Imports providers that are due (or all, when [force]); drops ones that were turned off.
@@ -875,12 +893,12 @@ class OnDemandRepository @Inject constructor(
     private fun qualityOf(name: String): String? {
         val n = name.lowercase()
         return when {
-            Regex("""\b(4k|uhd|2160p)\b""").containsMatchIn(n) -> "4K"
-            Regex("""\b(fhd|1080p)\b""").containsMatchIn(n) -> "Full HD"
-            Regex("""\b(hd|720p)\b""").containsMatchIn(n) -> "HD"
-            Regex("""\b(sd|480p)\b""").containsMatchIn(n) -> "SD"
+            NAMED_4K.containsMatchIn(n) -> "4K"
+            NAMED_FULL_HD.containsMatchIn(n) -> "Full HD"
+            NAMED_HD.containsMatchIn(n) -> "HD"
+            NAMED_SD.containsMatchIn(n) -> "SD"
             else -> null
-        }?.let { q -> if (Regex("""\b(hevc|x265|h265)\b""").containsMatchIn(n)) "$q HEVC" else q }
+        }?.let { q -> if (NAMED_HEVC.containsMatchIn(n)) "$q HEVC" else q }
     }
 
     private fun qualityRank(label: String) = when {
@@ -908,6 +926,40 @@ class OnDemandRepository @Inject constructor(
             val hide = hidingForeign()
             runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
         }
+
+    /** [inOrder] for several lists at once (see [OnDemandDatabase.inOrderEach]). */
+    suspend fun inOrderEach(kind: VodKind, lists: List<List<OnDemandDatabase.TitlePick>>, exclude: Set<String>, playlist: String?, limit: Int): List<List<Pair<Int, VodItem>>> =
+        withContext(Dispatchers.IO) {
+            val hide = hidingForeign()
+            runCatching { db.inOrderEach(kind, lists, exclude, playlist, hide, limit) }.getOrElse { lists.map { emptyList() } }
+        }
+
+    /** Tidy View: these titles by uid, without ones that shouldn't show now (see [OnDemandDatabase.byUids]). */
+    suspend fun byUids(uids: List<String>, exclude: Set<String>): List<VodItem> = withContext(Dispatchers.IO) {
+        val hide = hidingForeign()
+        runCatching { db.byUids(uids, exclude, hide) }.getOrDefault(emptyList())
+    }
+
+    private var stampAt: Pair<Int, String>? = null
+
+    /**
+     * What the saved catalog looks like, as a short text that is the same after a restart (unlike
+     * [version]): when each playlist was imported and how many titles each group has. Tidy View
+     * keeps its finished page with it, and only works the page out again when it changes.
+     */
+    suspend fun catalogStamp(): String {
+        val now = version.value
+        stampAt?.takeIf { it.first == now }?.let { return it.second }
+        val text = buildString {
+            append(hidingForeign())
+            prefs.onDemandImportTimes().toSortedMap().forEach { (id, at) -> append('|').append(id).append('@').append(at) }
+            VodKind.entries.forEach { k -> categories(k).forEach { append('|').append(it.uid).append('=').append(it.count) } }
+        }
+        return shortHash(text).also { stampAt = now to it }
+    }
+
+    internal fun shortHash(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /** Tidy View: how many titles are in each genre (see [OnDemandDatabase.tidyGenreCounts]). */
     suspend fun tidyGenreCounts(kind: VodKind, exclude: Set<String>, playlist: String?): IntArray = withContext(Dispatchers.IO) {
@@ -1313,7 +1365,7 @@ class OnDemandRepository @Inject constructor(
     }
 
     private fun yearOf(s: String?): Int? =
-        s?.let { Regex("""(19|20)\d{2}""").find(it)?.value?.toIntOrNull() }
+        s?.let { YEAR_IN_TEXT.find(it)?.value?.toIntOrNull() }
 
     companion object {
         /** A movie's file info stays; a series can gain episodes, so its list is asked again after a day. */

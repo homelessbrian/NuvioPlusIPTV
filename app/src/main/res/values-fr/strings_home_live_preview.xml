@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV en direct sur l’accueil moderne</string>
     <string name="home_live_keep">Garder la TV en direct en lecture sur l’accueil</string>
-    <string name="home_live_keep_hint">Gardez l’aperçu du guide à droite pendant que vous parcourez les films et séries.</string>
+    <string name="home_live_keep_hint">Gardez l’aperçu du guide ou des sports à droite pendant que vous parcourez les films et séries.</string>
     <string name="home_live_rows">Chaînes en aperçu sur l’accueil</string>
     <string name="home_live_rows_hint">Appuyez sur OK sur une chaîne pour l’apercevoir. Appuyez de nouveau sur OK pour le plein écran. Retour revient au guide.</string>
     <string name="home_live_mute">Couper le son de l’aperçu sur l’accueil</string>

@@ -120,4 +120,36 @@ class PreviousChannelTest {
         com.nuvio.tv.livetv.parental.ParentalControls.unlock(channel.groupId, "4821", settings)
         assertEquals(false, channelNeedsPin(channel, settings, user.copy(lockedGroups = setOf(channel.groupId))))
     }
+
+    @Test fun `channel up and down step from the playing channel when it is not in the group on screen`() {
+        val c = a.copy(key = "c", name = "Films", number = 44, url = "https://example.invalid/c")
+        val d = a.copy(key = "d", name = "Music", number = 45, url = "https://example.invalid/d")
+        val lineup = listOf(a, b, c, d)
+        val shown = listOf(a, b)
+        // In the group: its neighbours there, wrapping round.
+        assertSame(b, zapTarget(shown, "a", 1, lineup))
+        assertSame(b, zapTarget(shown, "a", -1, lineup))
+        // Not in the group: its neighbours in the whole lineup, not the group's first channel both ways.
+        assertSame(d, zapTarget(shown, "c", 1, lineup))
+        assertSame(b, zapTarget(shown, "c", -1, lineup))
+        // Nothing playing, or a channel that is nowhere: the first one on screen, as before.
+        assertSame(a, zapTarget(shown, null, 1, lineup))
+        assertSame(a, zapTarget(shown, "gone", 1, lineup))
+        assertNull(zapTarget(emptyList(), "a", 1, lineup))
+    }
+
+    @Test fun `a copy of another station is a change of channel, a copy of the one playing is not`() {
+        val ui = guide()
+        val forA = BackupGuideReturn(1, "a2", group, spotA)
+        // Watching A, and a copy of A takes over: A isn't the channel before.
+        assertEquals(a.key, ui.replacedByBackup(a.key, forA, null))
+        // Then a second copy of A takes over from the first.
+        assertEquals("a2", ui.replacedByBackup("a2", forA.copy(feed = "a3"), forA))
+        // Watching B, and a copy of A is picked in the guide: Last Channel goes back to B.
+        assertNull(ui.replacedByBackup(b.key, forA, null))
+        // The same from a copy of B.
+        assertNull(ui.replacedByBackup("b2", forA, BackupGuideReturn(1, "b2", group, spotB)))
+        // Not a backup at all.
+        assertNull(ui.replacedByBackup(a.key, null, forA))
+    }
 }

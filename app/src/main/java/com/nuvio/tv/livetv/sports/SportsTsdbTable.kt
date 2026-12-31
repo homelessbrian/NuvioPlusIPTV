@@ -17,7 +17,8 @@ import java.util.concurrent.TimeUnit
  */
 internal object SportsTsdbTable {
     private val http: OkHttpClient by lazy {
-        ForkHttp.builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).build()
+        ForkHttp.builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.SPORTS))
+            .build()
     }
     private val ids = HashMap<String, String?>()
 

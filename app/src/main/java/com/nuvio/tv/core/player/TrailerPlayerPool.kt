@@ -76,6 +76,7 @@ class TrailerPlayerPool @Inject constructor(
     private var loadedVideoUrl: String? = null
     private var ownerLetterboxZoom: Float? = null
     private var ownerBounds: Rect? = null
+    private var ownerZoom = 1f
     private var pendingHandoff: TrailerHandoff? = null
     private var handoffTimeoutJob: Job? = null
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -214,8 +215,10 @@ class TrailerPlayerPool @Inject constructor(
         ownerLetterboxZoom = null
     }
 
-    fun onOwnerBounds(token: Any, bounds: Rect) {
-        if (owner === token) ownerBounds = bounds
+    fun onOwnerBounds(token: Any, bounds: Rect, zoom: Float) {
+        if (owner !== token) return
+        ownerBounds = bounds
+        ownerZoom = zoom
     }
 
     fun onLetterboxZoomChanged(token: Any, zoom: Float) {
@@ -240,7 +243,8 @@ class TrailerPlayerPool @Inject constructor(
             youtubeKey = youtubeKey,
             playInBackground = cachedPlayInBackground,
             letterboxZoom = ownerLetterboxZoom,
-            sourceBounds = ownerBounds
+            sourceBounds = ownerBounds,
+            sourceZoom = ownerZoom
         )
         handoffTimeoutJob?.cancel()
         handoffTimeoutJob = mainScope.launch {
@@ -383,6 +387,16 @@ class TrailerPlayerPool @Inject constructor(
         return ExoPlayer.Builder(context, renderersFactory)
             .setLoadControl(loadControl)
             .setTrackSelector(trackSelector)
+            .setMediaSourceFactory(
+                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context).setDataSourceFactory(
+                    androidx.media3.datasource.DefaultDataSource.Factory(
+                        context,
+                        com.nuvio.tv.core.vpn.TrailerVpnRoute.playerDataSourceFactory(
+                            androidx.media3.datasource.DefaultHttpDataSource.Factory()
+                        )
+                    )
+                )
+            )
             .setBandwidthMeter(
                 DefaultBandwidthMeter.Builder(context)
                     .setInitialBitrateEstimate(50_000_000L) // 50 Mbps – force highest HLS variant from start
@@ -445,5 +459,6 @@ data class TrailerHandoff(
     val youtubeKey: String?,
     val playInBackground: Boolean,
     val letterboxZoom: Float?,
-    val sourceBounds: Rect?
+    val sourceBounds: Rect?,
+    val sourceZoom: Float
 )

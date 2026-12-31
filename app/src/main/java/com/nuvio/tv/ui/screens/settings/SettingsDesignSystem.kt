@@ -103,6 +103,7 @@ import com.nuvio.tv.ui.util.rememberRawSvgPainter
 internal val SettingsContainerRadius = NuvioComponents.tokens.settings.containerRadius
 internal val SettingsPillRadius = NuvioRadii.tokens.full
 internal val SettingsSecondaryCardRadius = NuvioComponents.tokens.settings.secondaryCardRadius
+private val SettingsNotedRowRadius = 40.dp
 internal val SettingsRailItemHeight = NuvioComponents.tokens.settings.railItemHeight
 
 internal val SettingsZenRowShape = RoundedCornerShape(12.dp)
@@ -150,7 +151,13 @@ internal fun settingsHeaderInset(): Dp = when (NuvioTheme.settingsUiStyle) {
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun settingsRowShape(): RoundedCornerShape = when (NuvioTheme.settingsUiStyle) {
-    SettingsUiStyle.CLASSIC -> RoundedCornerShape(SettingsPillRadius)
+    // With large text a noted row is so tall that round ends would cut into its words.
+    // A long description makes a noted row tall too, so its ends stop growing rounder.
+    SettingsUiStyle.CLASSIC -> when {
+        LocalSettingsRowNote.current == null -> RoundedCornerShape(SettingsPillRadius)
+        androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f -> RoundedCornerShape(SettingsSecondaryCardRadius)
+        else -> RoundedCornerShape(SettingsNotedRowRadius)
+    }
     SettingsUiStyle.ZEN -> SettingsZenRowShape
     SettingsUiStyle.HORIZON -> SettingsHorizonRowShape
 }
@@ -609,6 +616,8 @@ internal fun SettingsDetailHeader(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    // A page under "Live TV & extras" sits below that menu's category title and headings.
+    if (LocalExtrasEmbedded.current) return
     when (NuvioTheme.settingsUiStyle) {
         SettingsUiStyle.ZEN -> Column(
             modifier = modifier
@@ -736,6 +745,32 @@ internal fun SettingsGroupCard(
     }
 }
 
+/** A line a row shows under its text: who the setting is for and which devices get it. */
+internal val LocalSettingsRowNote = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.text.AnnotatedString?> { null }
+
+/** A row with a note is taller and, beside its button, narrower: keep its text clear of the round ends. */
+@Composable
+private fun settingsRowSidePadding(): Dp = if (LocalSettingsRowNote.current == null) 18.dp else 28.dp
+
+@Composable
+private fun settingsTitleLines(): Int = if (LocalSettingsRowNote.current == null) 1 else 2
+
+@Composable
+private fun settingsSubtitleLines(focused: Boolean, enabled: Boolean): Int = when {
+    LocalSettingsRowNote.current == null -> 3
+    // Long descriptions stay short in the list and open up on the row the remote is on.
+    // A greyed row can't be highlighted, so it always shows all of it.
+    focused || !enabled || LocalChoiceLineFocused.current -> 16
+    else -> 2
+}
+
+@Composable
+private fun SettingsRowNote(alpha: Float) {
+    val note = LocalSettingsRowNote.current ?: return
+    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+    Text(text = note, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextTertiary.copy(alpha = alpha))
+}
+
 @Composable
 internal fun SettingsToggleRow(
     title: String,
@@ -747,8 +782,14 @@ internal fun SettingsToggleRow(
     enabled: Boolean = true,
     titleTrailingIcon: ImageVector? = null,
     titleTrailingIconTint: Color = NuvioTheme.colors.TextPrimary,
-    expandSubtitleOnFocus: Boolean = false
+    expandSubtitleOnFocus: Boolean = false,
+    /** The stored choices this row stands for, space separated: it gets the "Applies to" button. */
+    choice: String? = null
 ) {
+    if (choice != null) {
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsToggleRow(title = title, subtitle = subtitle, checked = checked, onToggle = onToggle, modifier = modifier, onFocused = onFocused, enabled = enabled, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, expandSubtitleOnFocus = expandSubtitleOnFocus) }
+        return
+    }
     val contentAlpha = if (enabled) 1f else 0.4f
     var isFocused by remember { mutableStateOf(false) }
 
@@ -783,7 +824,7 @@ internal fun SettingsToggleRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = settingsRowSidePadding(), vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -793,7 +834,7 @@ internal fun SettingsToggleRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = settingsTitleLines(),
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -813,10 +854,11 @@ internal fun SettingsToggleRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else 3,
+                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else settingsSubtitleLines(isFocused, enabled),
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                SettingsRowNote(contentAlpha)
             }
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
             SettingsTogglePill(
@@ -842,8 +884,14 @@ internal fun SettingsActionRow(
     leadingIcon: ImageVector? = null,
     @RawRes leadingRawIconRes: Int? = null,
     leadingArtworkSize: Dp = NuvioTheme.spacing.xl,
-    valueColor: Color = NuvioTheme.colors.TextSecondary
+    valueColor: Color = NuvioTheme.colors.TextSecondary,
+    /** The stored choices this row stands for, space separated: it gets the "Applies to" button. */
+    choice: String? = null
 ) {
+    if (choice != null) {
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, onFocused = onFocused, enabled = enabled, trailingIcon = trailingIcon, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, leadingIcon = leadingIcon, leadingRawIconRes = leadingRawIconRes, leadingArtworkSize = leadingArtworkSize, valueColor = valueColor) }
+        return
+    }
     val contentAlpha = if (enabled) 1f else 0.4f
     var isFocused by remember { mutableStateOf(false) }
 
@@ -874,7 +922,7 @@ internal fun SettingsActionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = if (leadingIcon == null && leadingRawIconRes == null) settingsRowSidePadding() else 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingRawIconRes != null) {
@@ -897,7 +945,7 @@ internal fun SettingsActionRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = settingsTitleLines(),
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -917,10 +965,11 @@ internal fun SettingsActionRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = 3,
+                        maxLines = settingsSubtitleLines(isFocused, enabled),
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                SettingsRowNote(contentAlpha)
             }
 
             if (!value.isNullOrBlank()) {
@@ -929,9 +978,10 @@ internal fun SettingsActionRow(
                     text = value,
                     style = MaterialTheme.typography.labelLarge,
                     color = valueColor.copy(alpha = contentAlpha),
-                    maxLines = 1,
+                    // Beside "Applies to" there's less width, so a long value wraps instead of squeezing the title.
+                    maxLines = if (LocalSettingsRowNote.current == null) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 260.dp)
+                    modifier = Modifier.widthIn(max = if (LocalSettingsRowNote.current == null) 260.dp else 170.dp)
                 )
             }
 

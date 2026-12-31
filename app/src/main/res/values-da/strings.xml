@@ -1105,7 +1105,7 @@
     <string name="trakt_description">Synkronisér din watchlist, se-fremdrift, fortsæt med at se, scrobbles og personlige lister med Trakt.</string>
     <string name="trakt_connected_as">Tilknyttet som %1$s</string>
     <string name="trakt_account_login">Kontologin</string>
-    <string name="trakt_awaiting_instruction">Gå til trakt.tv/activate og indtast denne kode:</string>
+    <string name="trakt_awaiting_instruction">Gå til auth.trakt.tv/activate og indtast denne kode:</string>
     <string name="trakt_waiting_approval">Venter på godkendelse…</string>
     <string name="qr_login_approved">Login godkendt. Afslutter login…</string>
     <string name="qr_login_pending">Venter på godkendelse på din telefon…</string>
@@ -1916,7 +1916,7 @@
     <string name="trakt_error_public_request_failed">Trakt-anmodning mislykkedes</string>
     <string name="trakt_error_list_not_found_or_private">Trakt-liste ikke fundet eller ikke offentlig</string>
     <string name="trakt_error_rate_limit_reached">Trakt-hastighedsgrænse nået</string>
-    <string name="trakt_status_enter_activation_code">Indtast kode på trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Indtast kode på auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synkroniserer...</string>
     <string name="trakt_status_sync_completed">Synkronisering fuldført</string>
     <string name="trakt_status_disconnected">Afbrudt fra Trakt</string>
@@ -2427,7 +2427,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Oversætter</string>
-    <string name="contributor_role_maintainer">Vedligeholder</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Tom svartekst</string>
@@ -2690,4 +2689,5 @@
     <string name="collections_editor_tmdb_collection_fallback">TMDB Collection %1$d</string>
     <string name="settings_home_screen_rows">Rækker på startskærmen</string>
     <string name="settings_home_screen_rows_subtitle">Vælg rækkefølgen af rækker på din startskærm</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrer add-ons, katalogrækkefølge og samlinger</string>
 </resources>

@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,29 +34,28 @@ internal fun QualityRulesRows(
     onUpdate: PlaybackSettingsUpdate
 ) {
     val context = LocalContext.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
     var picker by remember { mutableStateOf<QualityPicker?>(null) }
     val rules = settings.streamQualityRules
     fun save(next: DebridStreamPreferences) = onUpdate { setStreamQualityRules(next) }
 
-    SettingsActionRow(
-        title = stringResource(R.string.quality_rules_title),
-        subtitle = stringResource(R.string.quality_rules_subtitle),
-        value = stringResource(if (expanded) R.string.quality_rules_close else R.string.quality_rules_open),
-        onClick = { expanded = !expanded }
-    )
+    SettingChoices {
+        ChoiceRow(stringResource(R.string.stream_sort_sources), "profile:player_settings/stream_list_sort") {
+            SettingsActionRow(
+                title = stringResource(R.string.stream_sort_sources),
+                subtitle = stringResource(R.string.stream_sort_sources_sub),
+                value = stringResource(
+                    if (settings.streamListSort == StreamListSort.BEST_QUALITY_FIRST) R.string.stream_sort_best_first
+                    else R.string.stream_sort_source_order
+                ),
+                onClick = { picker = QualityPicker.ListSort }
+            )
+        }
 
-    SettingsActionRow(
-        title = stringResource(R.string.stream_sort_sources),
-        subtitle = stringResource(R.string.stream_sort_sources_sub),
-        value = stringResource(
-            if (settings.streamListSort == StreamListSort.BEST_QUALITY_FIRST) R.string.stream_sort_best_first
-            else R.string.stream_sort_source_order
-        ),
-        onClick = { picker = QualityPicker.ListSort }
-    )
-
-    if (expanded) {
+        SettingsSectionLabel(stringResource(R.string.quality_rules_title))
+        ChoicePageLine(
+            remember { listOf("profile:player_settings/stream_quality_rules") },
+            label = R.string.choice_all_quality_rules,
+        )
         SettingsActionRow(
             title = stringResource(R.string.quality_low_groups_title),
             subtitle = stringResource(R.string.quality_low_groups_subtitle),
@@ -90,68 +88,68 @@ internal fun QualityRulesRows(
             value = stringResource(R.string.layout_reset_default),
             onClick = { onUpdate { resetStreamQualityRules() } }
         )
-    }
 
-    when (val p = picker) {
-        QualityPicker.ListSort -> SettingsSingleChoiceDialog(
-            title = stringResource(R.string.stream_sort_sources),
-            options = listOf(
-                SettingsPickerOption(
-                    StreamListSort.SOURCE_ORDER,
-                    stringResource(R.string.stream_sort_source_order),
-                    stringResource(R.string.stream_sort_source_order_desc)
+        when (val p = picker) {
+            QualityPicker.ListSort -> SettingsSingleChoiceDialog(
+                title = stringResource(R.string.stream_sort_sources),
+                options = listOf(
+                    SettingsPickerOption(
+                        StreamListSort.SOURCE_ORDER,
+                        stringResource(R.string.stream_sort_source_order),
+                        stringResource(R.string.stream_sort_source_order_desc)
+                    ),
+                    SettingsPickerOption(
+                        StreamListSort.BEST_QUALITY_FIRST,
+                        stringResource(R.string.stream_sort_best_first),
+                        stringResource(R.string.stream_sort_best_first_desc)
+                    )
                 ),
-                SettingsPickerOption(
-                    StreamListSort.BEST_QUALITY_FIRST,
-                    stringResource(R.string.stream_sort_best_first),
-                    stringResource(R.string.stream_sort_best_first_desc)
-                )
-            ),
-            selectedValue = settings.streamListSort,
-            onOptionSelected = { value ->
-                onUpdate { setStreamListSort(value) }
-                picker = null
-            },
-            onDismiss = { picker = null },
-            width = 480.dp
-        )
-        QualityPicker.LowQuality -> SettingsSingleChoiceDialog(
-            title = stringResource(R.string.quality_low_groups_title),
-            options = LowQualityGroups.entries.map { SettingsPickerOption(it, lowQualityLabel(it)) },
-            selectedValue = settings.streamLowQualityGroups,
-            onOptionSelected = { value ->
-                onUpdate { setStreamLowQualityGroups(value) }
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        QualityPicker.TrustedGroups -> DebridTextListDialog(
-            title = stringResource(R.string.quality_trusted_groups_title),
-            selectedValues = rules.preferredReleaseGroups,
-            onSelected = { value ->
-                save(rules.copy(preferredReleaseGroups = value.ifEmpty { TrashReleaseGroups.PREFERRED_LADDER }))
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        QualityPicker.SizeRange -> DebridSizeRangeDialog(
-            selectedValue = rules.sizeMinGb to rules.sizeMaxGb,
-            onSelected = { value ->
-                save(rules.copy(sizeMinGb = value.first, sizeMaxGb = value.second))
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        is QualityPicker.Rule -> RuleDialog(
-            picker = p.picker,
-            rules = rules,
-            onSave = { next ->
-                save(next)
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        null -> Unit
+                selectedValue = settings.streamListSort,
+                onOptionSelected = { value ->
+                    onUpdate { setStreamListSort(value) }
+                    picker = null
+                },
+                onDismiss = { picker = null },
+                width = 480.dp
+            )
+            QualityPicker.LowQuality -> SettingsSingleChoiceDialog(
+                title = stringResource(R.string.quality_low_groups_title),
+                options = LowQualityGroups.entries.map { SettingsPickerOption(it, lowQualityLabel(it)) },
+                selectedValue = settings.streamLowQualityGroups,
+                onOptionSelected = { value ->
+                    onUpdate { setStreamLowQualityGroups(value) }
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            QualityPicker.TrustedGroups -> DebridTextListDialog(
+                title = stringResource(R.string.quality_trusted_groups_title),
+                selectedValues = rules.preferredReleaseGroups,
+                onSelected = { value ->
+                    save(rules.copy(preferredReleaseGroups = value.ifEmpty { TrashReleaseGroups.PREFERRED_LADDER }))
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            QualityPicker.SizeRange -> DebridSizeRangeDialog(
+                selectedValue = rules.sizeMinGb to rules.sizeMaxGb,
+                onSelected = { value ->
+                    save(rules.copy(sizeMinGb = value.first, sizeMaxGb = value.second))
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            is QualityPicker.Rule -> RuleDialog(
+                picker = p.picker,
+                rules = rules,
+                onSave = { next ->
+                    save(next)
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            null -> Unit
+        }
     }
 }
 

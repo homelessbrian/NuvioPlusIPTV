@@ -27,6 +27,12 @@ import java.util.Date
 /** Settings > Playback > Seek Thumbnails. */
 @Composable
 internal fun PlaybackSeekThumbnailSection() {
+    SeekThumbnailRows()
+    SeekrSettingsRows()
+}
+
+@Composable
+private fun SeekThumbnailRows() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { SeekThumbSettings.load(context) }
     val s by SeekThumbSettings.values.collectAsState()
@@ -39,69 +45,79 @@ internal fun PlaybackSeekThumbnailSection() {
     }
     fun update(change: (SeekThumbSettings.Values) -> SeekThumbSettings.Values) = SeekThumbSettings.update(context, change)
 
-    SettingsToggleRow(
-        title = context.getString(R.string.iptv_thumbs_title),
-        subtitle = context.getString(R.string.iptv_thumbs_subtitle),
-        checked = s.enabled,
-        onToggle = { update { it.copy(enabled = !it.enabled) } }
-    )
-    SettingsNote(context.getString(R.string.iptv_thumbs_works_on))
-    if (lowMemoryBox) {
-        SettingsNote(
-            context.getString(R.string.iptv_thumbs_low_memory_note),
-            tone = SettingsNoteTone.Warning
-        )
-    }
-    SettingsToggleRow(
-        title = context.getString(R.string.iptv_thumbs_include_4k),
-        subtitle = context.getString(R.string.iptv_thumbs_include_4k_desc),
-        checked = s.include4k,
-        enabled = s.enabled,
-        onToggle = { update { it.copy(include4k = !it.include4k) } }
-    )
-    SettingsActionRow(
-        title = context.getString(R.string.iptv_thumbs_when_to_make),
-        subtitle = context.getString(whenDetailRes(s.whenToMake)),
-        value = context.getString(whenLabelRes(s.whenToMake)),
-        enabled = s.enabled,
-        leadingIcon = Icons.Default.Schedule,
-        onClick = {
-            val all = SeekThumbSettings.When.entries
-            update { it.copy(whenToMake = all[(all.indexOf(it.whenToMake) + 1) % all.size]) }
-        }
-    )
-    SettingsActionRow(
-        title = context.getString(R.string.iptv_thumbs_storage_limit),
-        subtitle = context.getString(R.string.iptv_thumbs_storage_limit_desc),
-        value = context.getString(R.string.iptv_thumbs_size_mb, s.storageMb.toString()),
-        enabled = s.enabled,
-        leadingIcon = Icons.Default.SdStorage,
-        onClick = {
-            val all = SeekThumbSettings.STORAGE_CHOICES
-            update { it.copy(storageMb = all[(all.indexOf(it.storageMb) + 1) % all.size]) }
-        }
-    )
-    SettingsActionRow(
-        title = context.getString(R.string.iptv_thumbs_clear),
-        subtitle = context.getString(R.string.iptv_thumbs_clear_desc),
-        value = savedBytes?.let { formatSize(context, it) },
-        leadingIcon = Icons.Default.DeleteSweep,
-        onClick = {
-            scope.launch {
-                withContext(Dispatchers.IO) { runCatching { SeekThumbs.clearAll(context) } }
-                refresh++
-            }
-        }
-    )
-    if (s.lastLowMemoryAt > 0L) {
-        val date = Date(s.lastLowMemoryAt)
-        SettingsNote(
-            context.getString(
-                R.string.iptv_thumbs_last_paused,
-                DateFormat.getMediumDateFormat(context).format(date),
-                DateFormat.getTimeFormat(context).format(date)
+    SettingChoices {
+        ChoiceRow(context.getString(R.string.iptv_thumbs_title), "shared:seek_thumbnails/enabled") {
+            SettingsToggleRow(
+                title = context.getString(R.string.iptv_thumbs_title),
+                subtitle = context.getString(R.string.iptv_thumbs_subtitle),
+                checked = s.enabled,
+                onToggle = { update { it.copy(enabled = !it.enabled) } }
             )
+        }
+        SettingsNote(context.getString(R.string.iptv_thumbs_works_on))
+        if (lowMemoryBox) {
+            SettingsNote(
+                context.getString(R.string.iptv_thumbs_low_memory_note),
+                tone = SettingsNoteTone.Warning
+            )
+        }
+        ChoiceRow(context.getString(R.string.iptv_thumbs_include_4k), "shared:seek_thumbnails/include_4k", enabled = s.enabled) {
+            SettingsToggleRow(
+                title = context.getString(R.string.iptv_thumbs_include_4k),
+                subtitle = context.getString(R.string.iptv_thumbs_include_4k_desc),
+                checked = s.include4k,
+                enabled = s.enabled,
+                onToggle = { update { it.copy(include4k = !it.include4k) } }
+            )
+        }
+        ChoiceRow(context.getString(R.string.iptv_thumbs_when_to_make), "shared:seek_thumbnails/when", enabled = s.enabled) {
+            SettingsActionRow(
+                title = context.getString(R.string.iptv_thumbs_when_to_make),
+                subtitle = context.getString(whenDetailRes(s.whenToMake)),
+                value = context.getString(whenLabelRes(s.whenToMake)),
+                enabled = s.enabled,
+                leadingIcon = Icons.Default.Schedule,
+                onClick = {
+                    val all = SeekThumbSettings.When.entries
+                    update { it.copy(whenToMake = all[(all.indexOf(it.whenToMake) + 1) % all.size]) }
+                }
+            )
+        }
+        ChoiceRow(context.getString(R.string.iptv_thumbs_storage_limit), "shared:seek_thumbnails/storage_mb", enabled = s.enabled) {
+            SettingsActionRow(
+                title = context.getString(R.string.iptv_thumbs_storage_limit),
+                subtitle = context.getString(R.string.iptv_thumbs_storage_limit_desc),
+                value = context.getString(R.string.iptv_thumbs_size_mb, s.storageMb.toString()),
+                enabled = s.enabled,
+                leadingIcon = Icons.Default.SdStorage,
+                onClick = {
+                    val all = SeekThumbSettings.STORAGE_CHOICES
+                    update { it.copy(storageMb = all[(all.indexOf(it.storageMb) + 1) % all.size]) }
+                }
+            )
+        }
+        SettingsActionRow(
+            title = context.getString(R.string.iptv_thumbs_clear),
+            subtitle = context.getString(R.string.iptv_thumbs_clear_desc),
+            value = savedBytes?.let { formatSize(context, it) },
+            leadingIcon = Icons.Default.DeleteSweep,
+            onClick = {
+                scope.launch {
+                    withContext(Dispatchers.IO) { runCatching { SeekThumbs.clearAll(context) } }
+                    refresh++
+                }
+            }
         )
+        if (s.lastLowMemoryAt > 0L) {
+            val date = Date(s.lastLowMemoryAt)
+            SettingsNote(
+                context.getString(
+                    R.string.iptv_thumbs_last_paused,
+                    DateFormat.getMediumDateFormat(context).format(date),
+                    DateFormat.getTimeFormat(context).format(date)
+                )
+            )
+        }
     }
 }
 

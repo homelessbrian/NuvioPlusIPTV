@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Atpažinti įžangas iš garso</string>
+    <string name="playback_recognize_openings_sub">Randa įžangą pagal jos muziką leidžiamame faile, lygindama sezono serijas tarpusavyje ir su atvira duomenų baze nuvio-openings „GitHub“ svetainėje. Garsas niekada nepalieka šio įrenginio.</string>
+    <string name="playback_share_openings">Dalytis rastomis įžangomis</string>
+    <string name="playback_share_openings_sub">Siunčia laikus ir įžangos atspaudą į tą viešą duomenų bazę kartu su serija ir failo dydžiu, trukme bei maišos pavadinimu. Nieko apie jus ar jūsų priedus.</string>
+</resources>

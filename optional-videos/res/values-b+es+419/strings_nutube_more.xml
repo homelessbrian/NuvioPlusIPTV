@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">A continuación y sugerencias</string>
+    <string name="nutube_live_start">Inicio de la transmisión</string>
+    <string name="nutube_not_interested_done">Este video no volverá a aparecer aquí.</string>
+    <string name="nutube_description">Descripción</string>
+    <string name="nutube_description_hint">OK abre el texto completo, ▲ / ▼ para leerlo</string>
+</resources>

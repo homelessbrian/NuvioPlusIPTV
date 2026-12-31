@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabella: %1$s</string>
     <string name="msp_your_teams_live_today">Élő és mai</string>
     <string name="msp_upcoming">Közelgő</string>
+    <string name="msp_spread">Hendikep</string>
+    <string name="msp_spread_opened">Nyitó hendikep</string>
+    <string name="msp_spread_result">A hendikephez képest</string>
+    <string name="msp_spread_covering" formatted="true">%1$s teljesül</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s nem teljesül</string>
+    <string name="msp_spread_covered" formatted="true">%1$s teljesült</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s nem teljesült</string>
+    <string name="msp_spread_push" formatted="true">%1$s döntetlen</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s %2$s ponttal a hendikep felett</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s %2$s ponttal a hendikep felett végzett</string>
+    <string name="msp_spread_push_now">Pont a hendikepen</string>
+    <string name="msp_spread_push_final">Döntetlen a hendikephez képest</string>
 </resources>

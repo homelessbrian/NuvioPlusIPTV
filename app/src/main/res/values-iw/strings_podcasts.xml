@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">פודקאסטים</string>
+    <string name="pod_label">פודקאסט</string>
+    <string name="pod_min_left">נותרו %1$d דק׳</string>
+    <string name="pod_resume">המשך</string>
+    <string name="pod_played">הושמע</string>
+    <string name="pod_mark_podcast">סימון כפודקאסט</string>
+    <string name="pod_mark_podcast_sub">עובר לפודקאסטים ולא נכלל בהשמעה אקראית</string>
+    <string name="pod_mark_music">סימון כמוזיקה</string>
+    <string name="pod_mark_played">סימון כהושמע</string>
+    <string name="pod_mark_unplayed">סימון כלא הושמע</string>
+    <string name="pod_play_from_start">ניגון מההתחלה</string>
+    <string name="pod_mark_all_title">לסמן את כל מה שמתוך %1$s?</string>
+    <string name="pod_mark_all_count">%d הורדות כעת, וגם חדשות מהתוכנית הזו.</string>
+    <string name="pod_mark_all_new">גם חדשות מהתוכנית הזו.</string>
+    <string name="pod_only_this">רק את זה</string>
+    <string name="pod_whole_show">כל התוכנית</string>
+    <string name="pod_shuffle_all">השמעה אקראית של הכול</string>
+    <string name="pod_to_play">%d להאזנה</string>
+    <string name="pod_ok_resumes">OK ממשיך</string>
+    <string name="pod_hint">לחיצה ארוכה על OK על פרק: ניגון מההתחלה · סימון כהושמע · סימון כמוזיקה · הסרת ההורדה</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">פרק אחד</item>
+        <item quantity="two">%d פרקים</item>
+        <item quantity="other">%d פרקים</item>
+            <item quantity="many">%d פרקים</item>
+</plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">תוכנית אחת</item>
+        <item quantity="two">%d תוכניות</item>
+        <item quantity="other">%d תוכניות</item>
+            <item quantity="many">%d תוכניות</item>
+</plurals>
+</resources>

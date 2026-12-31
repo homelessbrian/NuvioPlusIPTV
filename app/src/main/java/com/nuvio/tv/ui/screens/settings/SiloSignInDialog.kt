@@ -51,11 +51,7 @@ internal fun SiloSignInDialog(
     DisposableEffect(Unit) { onDispose { flow.close() } }
     val busy = state.busy || state.step == SiloSignInStep.SIGNING_IN
     val serverName = state.server?.name
-    val title = when (state.step) {
-        SiloSignInStep.PROFILES -> stringResource(R.string.silo_profiles_title)
-        SiloSignInStep.PIN -> stringResource(R.string.servers_pin_title, state.pinFor?.name.orEmpty())
-        else -> stringResource(R.string.servers_sign_in_title, "Silo")
-    }
+    val title = siloStepTitle(state)
     val subtitle = when (state.step) {
         SiloSignInStep.ADDRESS, SiloSignInStep.FINDING -> stringResource(R.string.silo_address_subtitle)
         SiloSignInStep.CODE -> serverName?.let { stringResource(R.string.silo_code_subtitle, it) }
@@ -69,32 +65,45 @@ internal fun SiloSignInDialog(
         subtitle = subtitle,
         width = 640.dp
     ) {
-        when (state.step) {
-            SiloSignInStep.ADDRESS, SiloSignInStep.FINDING -> SiloAddressStep(request.address, state, onFind = flow::find, onCancel = onDismiss)
-            SiloSignInStep.CODE -> SiloCodeStep(state, flow, onCancel = onDismiss)
-            SiloSignInStep.PASSWORD -> SiloPasswordStep(state, flow)
-            SiloSignInStep.PROFILES -> SiloProfilesStep(state, onPick = flow::pickProfile, onCancel = onDismiss)
-            SiloSignInStep.PIN -> {
-                val onlyProfile = state.profiles.size <= 1
-                ServerSignInPin(
-                    key = state.pinFor?.id,
-                    hint = stringResource(R.string.servers_pin_hint),
-                    maxLength = PIN_MAX_LENGTH,
-                    wrongText = if (state.pinWrong) stringResource(R.string.servers_pin_wrong) else null,
-                    busy = state.busy,
-                    backText = stringResource(if (onlyProfile) R.string.action_cancel else R.string.action_back),
-                    onBack = if (onlyProfile) onDismiss else flow::backToProfiles,
-                    onSubmit = flow::submitPin,
-                    error = { SiloError(state) }
-                )
-            }
-            SiloSignInStep.SIGNING_IN -> ServerSignInStatus(stringResource(R.string.servers_signing_in), loading = true)
-            SiloSignInStep.FAILED -> {
-                SiloError(state, fallback = true)
-                SettingsDialogActionRow {
-                    SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onDismiss)
-                    SettingsDialogActionButton(text = stringResource(R.string.action_retry), onClick = flow::backToAddress, primary = true)
-                }
+        SiloStep(state, flow, request.address, onCancel = onDismiss)
+    }
+}
+
+@Composable
+internal fun siloStepTitle(state: SiloSignInState): String = when (state.step) {
+    SiloSignInStep.PROFILES -> stringResource(R.string.silo_profiles_title)
+    SiloSignInStep.PIN -> stringResource(R.string.servers_pin_title, state.pinFor?.name.orEmpty())
+    else -> stringResource(R.string.servers_sign_in_title, "Silo")
+}
+
+/** What the current step of the Silo sign-in shows, with its buttons (also used by first-time setup). */
+@Composable
+internal fun ColumnScope.SiloStep(state: SiloSignInState, flow: SiloSignInFlow, address: String, onCancel: () -> Unit) {
+    when (state.step) {
+        SiloSignInStep.ADDRESS, SiloSignInStep.FINDING -> SiloAddressStep(address, state, onFind = flow::find, onCancel = onCancel)
+        SiloSignInStep.CODE -> SiloCodeStep(state, flow, onCancel = onCancel)
+        SiloSignInStep.PASSWORD -> SiloPasswordStep(state, flow)
+        SiloSignInStep.PROFILES -> SiloProfilesStep(state, onPick = flow::pickProfile, onCancel = onCancel)
+        SiloSignInStep.PIN -> {
+            val onlyProfile = state.profiles.size <= 1
+            ServerSignInPin(
+                key = state.pinFor?.id,
+                hint = stringResource(R.string.servers_pin_hint),
+                maxLength = PIN_MAX_LENGTH,
+                wrongText = if (state.pinWrong) stringResource(R.string.servers_pin_wrong) else null,
+                busy = state.busy,
+                backText = stringResource(if (onlyProfile) R.string.action_cancel else R.string.action_back),
+                onBack = if (onlyProfile) onCancel else flow::backToProfiles,
+                onSubmit = flow::submitPin,
+                error = { SiloError(state) }
+            )
+        }
+        SiloSignInStep.SIGNING_IN -> ServerSignInStatus(stringResource(R.string.servers_signing_in), loading = true)
+        SiloSignInStep.FAILED -> {
+            SiloError(state, fallback = true)
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onCancel)
+                SettingsDialogActionButton(text = stringResource(R.string.action_retry), onClick = flow::backToAddress, primary = true)
             }
         }
     }

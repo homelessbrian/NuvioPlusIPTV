@@ -39,10 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -58,8 +61,11 @@ import java.util.Locale
 internal fun rememberGameExtras(ev: SportsEvent, viewModel: SportsViewModel): GameExtras? {
     var extras by remember(ev.id) { mutableStateOf<GameExtras?>(null) }
     val latest = rememberUpdatedState(ev)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ev.id, ev.state) {
         while (true) {
+            // Not while the app is in the background (see rememberScoringPlays).
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             // Held back by Score Delay: look again as soon as the details are due, not a minute on.
             var next = 60_000L
             runCatching { viewModel.repo.heldExtras(latest.value) }.getOrNull()?.let { h ->

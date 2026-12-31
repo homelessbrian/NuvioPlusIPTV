@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Koristi Seekr</string>
+    <string name="iptv_seekr_subtitle">Prikazuje Seekr slike tamo gdje slike još nema, za filmove i serije. Šalje naslov i vaš položaj na seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API ključ</string>
+    <string name="iptv_seekr_key_desc">Besplatan ključ na app.seekr.tv. Ostaje na ovom televizoru</string>
+    <string name="iptv_seekr_key_set">Sačuvan</string>
+    <string name="iptv_seekr_key_none">Nije postavljen</string>
+    <string name="iptv_seekr_key_hint">Unesite ili zalijepite ključ</string>
+    <string name="iptv_seekr_phone">Unesi s telefona</string>
+    <string name="iptv_seekr_phone_scan">Skenirajte telefonom na istoj mreži, pa zalijepite ključ</string>
+    <string name="iptv_seekr_key_bad">Seekr nije mogao potvrditi ovaj ključ</string>
+    <string name="iptv_seekr_page_label">Seekr API ključ</string>
+    <string name="iptv_seekr_page_saved">Sačuvano. Možete zatvoriti ovu stranicu</string>
+    <string name="iptv_seekr_page_invalid">Ovo ne liči na ključ</string>
+</resources>

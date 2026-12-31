@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Berhenti mengikuti %1$s</string>
     <string name="mui_pin_league">Sematkan %1$s</string>
     <string name="mui_league_off_hint">Menghapusnya dari Olahraga Saya dan Klasemen</string>
-    <string name="mui_league_on_hint">Menampilkannya di Olahraga Saya dan Klasemen</string>
+    <string name="mui_league_on_hint">Menampilkannya di Olahraga Saya dan Klasemen. Liga yang Anda ikuti juga mendapat peringatan skor.</string>
     <string name="mui_league_from_team">%1$s berasal dari tim yang Anda ikuti</string>
     <string name="mui_unfollow_team_hint">Berhenti mengikuti tim untuk menghapusnya</string>
     <string name="mui_no_league_matches">Tidak ada pertandingan %1$s</string>

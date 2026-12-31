@@ -1416,7 +1416,7 @@
     <string name="trakt_description">مزامنة قائمة المشاهدة وتقدّم المشاهدة ومتابعة المشاهدة وتسجيلات المشاهدة وقوائمك الشخصية مع Trakt.</string>
     <string name="trakt_connected_as">متصل باسم %1$s</string>
     <string name="trakt_account_login">تسجيل دخول الحساب</string>
-    <string name="trakt_awaiting_instruction">اذهب إلى trakt.tv/activate وأدخل هذا الرمز:</string>
+    <string name="trakt_awaiting_instruction">اذهب إلى auth.trakt.tv/activate وأدخل هذا الرمز:</string>
     <string name="trakt_waiting_approval">بانتظار الموافقة…</string>
     <string name="qr_login_approved">تمت الموافقة على الدخول. جارٍ إنهاء تسجيل الدخول…</string>
     <string name="qr_login_pending">بانتظار الموافقة على هاتفك…</string>
@@ -2394,7 +2394,7 @@
     <string name="trakt_error_public_request_failed">فشل طلب Trakt</string>
     <string name="trakt_error_list_not_found_or_private">قائمة Trakt غير موجودة أو خاصة</string>
     <string name="trakt_error_rate_limit_reached">تم الوصول إلى الحد الأقصى لطلبات Trakt</string>
-    <string name="trakt_status_enter_activation_code">أدخل الرمز في: trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">أدخل الرمز في: auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">جارٍ المزامنة…</string>
     <string name="trakt_status_sync_completed">تمت المزامنة</string>
     <string name="trakt_status_disconnected">مفصول عن Trakt</string>
@@ -2931,7 +2931,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">مترجم</string>
-    <string name="contributor_role_maintainer">مشرف المشروع</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">جسم الاستجابة فارغ</string>
@@ -3693,4 +3692,5 @@
     <string name="web_stream_badge_load_error">تعذر تحميل إعدادات شارات البث</string>
     <string name="settings_home_screen_rows">صفوف الشاشة الرئيسية</string>
     <string name="settings_home_screen_rows_subtitle">اختر ترتيب الصفوف على شاشتك الرئيسية</string>
+    <string name="settings_content_discovery_addons_subtitle">إدارة الإضافات وترتيب القوائم والمجموعات</string>
 </resources>

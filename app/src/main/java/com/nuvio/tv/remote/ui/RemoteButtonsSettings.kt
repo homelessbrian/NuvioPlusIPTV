@@ -63,6 +63,7 @@ import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.ui.screens.settings.unlessHeadings
 import com.nuvio.tv.R
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteButton
@@ -79,6 +80,8 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.RemoteStoreError
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
+import com.nuvio.tv.ui.screens.settings.ChoicePageLine
+import com.nuvio.tv.ui.screens.settings.SettingChoices
 import com.nuvio.tv.ui.screens.settings.SettingsDetailHeader
 import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
 import com.nuvio.tv.ui.screens.settings.isFlatSettingsStyle
@@ -141,7 +144,7 @@ fun RemoteButtonsSettingsContent(
     var escapedPurpose by remember { mutableStateOf<GuideCapturePurpose?>(null) }
 
     val listState = rememberLazyListState()
-    val firstFocus = initialFocusRequester ?: remember { FocusRequester() }
+    val firstFocus = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     val findFocus = remember { FocusRequester() }
     val addFocus = remember { FocusRequester() }
     val checkFocus = remember { FocusRequester() }
@@ -418,6 +421,7 @@ fun RemoteButtonsSettingsContent(
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
+            item(key = "choices") { SettingChoices { ChoicePageLine(listOf("live/remote_buttons_v1")) } }
             item(key = "screens") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RemoteScreen.entries.forEach { item ->
@@ -515,16 +519,14 @@ fun RemoteButtonsSettingsContent(
     }
 
     when (pane) {
-        GuidePane.ADD -> GuideSheet(stringResource(R.string.remote_buttons_add_title), ::closePane, ::handleKey,
-            footer = { GuideRow(stringResource(R.string.remote_guide_cancel), ::closePane,
-                Modifier.testTag("remote_add_cancel"), style = GuideRowStyle.QUIET) }) {
+        GuidePane.ADD -> RemoteListeningSheet(stringResource(R.string.remote_buttons_add_title), ::closePane, ::handleKey,
+            cancelTag = "remote_add_cancel") {
             ListeningReadout(stringResource(R.string.remote_guide_add_prompt),
                 stringResource(if (captureTimedOut) R.string.remote_guide_add_still_listening else R.string.remote_guide_add_hint))
             if (status != null && capture != null) GuideText(status!!, secondary = true)
         }
-        GuidePane.FIND -> GuideSheet(stringResource(R.string.remote_guide_find_button), ::closePane, ::handleKey,
-            footer = { GuideRow(stringResource(R.string.remote_guide_cancel), ::closePane,
-                Modifier.testTag("remote_find_cancel"), style = GuideRowStyle.QUIET) }) {
+        GuidePane.FIND -> RemoteListeningSheet(stringResource(R.string.remote_guide_find_button), ::closePane, ::handleKey,
+            cancelTag = "remote_find_cancel") {
             ListeningReadout(stringResource(R.string.remote_guide_find_prompt),
                 stringResource(if (captureTimedOut) R.string.remote_guide_find_waiting else R.string.remote_guide_find_safe))
         }
@@ -614,9 +616,9 @@ private fun RemoteScreenTab(label: String, selected: Boolean, onSelect: () -> Un
         ),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
             Text(label, color = NuvioTheme.colors.TextPrimary, style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }

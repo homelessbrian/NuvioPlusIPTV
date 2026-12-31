@@ -24,7 +24,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +56,8 @@ data class CloudSyncState(
     val busy: Boolean = false,
     val message: String? = null,
     val lastSyncMs: Long = 0L,
+    /** The signed-in account's saved setup has been looked at, and put on this TV if it could be. */
+    val checked: Boolean = false,
     /** A question waiting for the person (shown by [CloudSyncHost]). */
     val prompt: CloudPrompt? = null
 )
@@ -137,6 +142,12 @@ class LiveTvCloudSync @Inject constructor(
         drive.importListener = { scope.launch { runImport() } }
         // A QR sign-in, or a TV that was already signed in when the app opened: both arrive here.
         scope.launch { authManager.authState.collect { onAuthState(it) } }
+        // A setting shared from here is announced once its value reached the Nuvio account (AccountSwitches.encode).
+        scope.launch {
+            SharingPolicy.state.map { it.toSend }.distinctUntilChanged().drop(1).debounce(1_500).collect {
+                if (!applying && isOn()) syncIfChanged()
+            }
+        }
         // Portable setup or native VPN backup changed. Per-TV history/status never gets here.
         scope.launch {
             prefs.changes.drop(1).debounce(8_000).collect {
@@ -167,6 +178,7 @@ class LiveTvCloudSync @Inject constructor(
                 mutex.withLock {
                     if (on) reconcileAndReport(authState.userId) else decideFirstTime(authState.userId, explicit = false)
                 }
+                _state.value = _state.value.copy(checked = true)
             }
             AuthState.SignedOut -> {
                 userId = null
@@ -191,12 +203,22 @@ class LiveTvCloudSync @Inject constructor(
         edit.apply()
     }
 
+    /** Waits until a signed-in account's saved setup has been looked at. Nothing to wait for when signed out. */
+    suspend fun awaitChecked() {
+        if (available && authManager.authState.value is AuthState.FullAccount) state.first { it.checked }
+    }
+
     // ------------------------------------------------------------------ what the settings screen does
+
+    /** A sync is already waiting for its turn: asking again adds nothing, it will take up whatever changed by then. */
+    private val syncWaiting = java.util.concurrent.atomic.AtomicBoolean()
 
     fun syncNow() {
         val uid = userId ?: return
+        if (!syncWaiting.compareAndSet(false, true)) return
         scope.launch {
             mutex.withLock {
+                syncWaiting.set(false)
                 if (tokenFor(uid) == null) return@withLock
                 if (isEnabled(uid)) reconcileAndReport(uid, doneMessage = text(R.string.iptv_status_sync_up_to_date))
             }

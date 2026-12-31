@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Apa yang ingin Anda siapkan?</string>
+    <string name="setup_subtitle">Pilih yang Anda gunakan. Yang dilewati bisa ditambahkan nanti di Pengaturan.</string>
+    <string name="setup_skip">Lewati dulu</string>
+    <string name="setup_checking">Memeriksa akun Anda…</string>
+    <string name="setup_welcome_back">Selamat datang kembali</string>
+    <string name="setup_bringing_back">Mengembalikan pengaturan Anda…</string>
+    <string name="setup_iptv_text">TV langsung dari M3U, Xtream, Stalker, atau add-on</string>
+    <string name="setup_addons_text">Film dan serial dari add-on Anda</string>
+    <string name="setup_server">Server media</string>
+    <string name="setup_nutube_text">Video YouTube di dalam aplikasi</string>
+    <string name="setup_music_text">Lagu, album, dan playlist</string>
+    <string name="setup_usenet_text">Penyedia dan pengindeks Anda</string>
+    <string name="setup_tag_loading">Memuat saluran…</string>
+    <string name="setup_tag_check">Periksa login</string>
+    <string name="setup_scan_phone">Pindai dengan ponsel</string>
+    <string name="setup_type_remote">Atau ketik dengan remote</string>
+    <string name="setup_iptv_title">Tambahkan saluran Anda</string>
+    <string name="setup_iptv_subtitle">Saluran dimuat selagi Anda menyelesaikan penyiapan.</string>
+    <string name="setup_iptv_try_again">Hapus dan coba lagi</string>
+    <string name="setup_addons_title">Tambahkan add-on Anda</string>
+    <string name="setup_addon_link">Tautan add-on</string>
+    <string name="setup_debrid_title">Hubungkan layanan debrid Anda</string>
+    <string name="setup_debrid_real">Memakai Real-Debrid? Siapkan di dalam add-on Anda.</string>
+    <string name="setup_server_title">Hubungkan server media Anda</string>
+    <string name="setup_with_code">Hubungkan dengan kode</string>
+    <string name="setup_with_login">Alamat server dan login</string>
+    <string name="setup_code_scan">Pindai dengan ponsel lalu masuk. Jika diminta kode, masukkan ini:</string>
+    <string name="setup_code_moves_on">Halaman ini lanjut sendiri setelah Anda terhubung.</string>
+    <string name="setup_turn_on">Aktifkan %1$s</string>
+    <string name="setup_adds_to_menu">Menambahkan %1$s ke menu</string>
+    <string name="setup_nutube_signin">Dengan masuk, langganan, playlist, dan riwayat Anda ikut tampil.</string>
+    <string name="setup_music_signin">Dengan masuk, lagu yang disukai dan playlist Anda ikut tampil.</string>
+    <string name="setup_google_title">Masuk dengan Google (opsional)</string>
+    <string name="setup_google_skip">Lewati untuk memakainya tanpa akun.</string>
+    <string name="setup_tracking_title">Catat yang Anda tonton</string>
+    <string name="setup_tracking_subtitle">Mengambil riwayat dan daftar tontonan Anda.</string>
+    <string name="setup_usenet_title">Tambahkan layanan Usenet Anda</string>
+    <string name="setup_usenet_subtitle">Keduanya diperlukan: penyedia mengunduh file, pengindeks menemukannya.</string>
+    <string name="setup_usenet_save">Periksa dan simpan</string>
+    <string name="setup_debrid_text">Torbox atau Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby atau Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl atau MDBList</string>
+</resources>

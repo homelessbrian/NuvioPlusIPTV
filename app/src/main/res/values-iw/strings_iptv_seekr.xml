@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">שימוש ב-Seekr</string>
+    <string name="iptv_seekr_subtitle">מציג תמונות של Seekr היכן שעדיין אין תמונה, בסרטים ובסדרות. שולח את שם הכותר ואת מיקום הצפייה אל seekr.tv</string>
+    <string name="iptv_seekr_key">מפתח API של Seekr</string>
+    <string name="iptv_seekr_key_desc">מפתח בחינם ב-app.seekr.tv. נשאר בטלוויזיה הזו</string>
+    <string name="iptv_seekr_key_set">נשמר</string>
+    <string name="iptv_seekr_key_none">לא הוגדר</string>
+    <string name="iptv_seekr_key_hint">הקלד או הדבק את המפתח</string>
+    <string name="iptv_seekr_phone">הזנה מהטלפון</string>
+    <string name="iptv_seekr_phone_scan">סרוק בטלפון באותה רשת והדבק את המפתח</string>
+    <string name="iptv_seekr_key_bad">Seekr לא הצליח לאמת את המפתח</string>
+    <string name="iptv_seekr_page_label">מפתח API של Seekr</string>
+    <string name="iptv_seekr_page_saved">נשמר. אפשר לסגור את הדף</string>
+    <string name="iptv_seekr_page_invalid">זה לא נראה כמו מפתח</string>
+</resources>

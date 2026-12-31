@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">通过声音识别片头</string>
+    <string name="playback_recognize_openings_sub">在您播放的文件中根据音乐找到片头：将同一季的各集相互比较，并与 GitHub 上的开放数据库 nuvio-openings 比较。声音绝不会离开此设备。</string>
+    <string name="playback_share_openings">分享找到的片头</string>
+    <string name="playback_share_openings_sub">将时间和片头的指纹发送到该公共数据库，同时附上集数以及文件的大小、时长和哈希后的名称。不包含任何关于您或您的插件的信息。</string>
+</resources>

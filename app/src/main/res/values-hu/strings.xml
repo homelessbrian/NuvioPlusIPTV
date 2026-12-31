@@ -1622,7 +1622,7 @@
     <string name="trakt_description">Szinkronizáld a megnézendőket, a megtekintési előrehaladást, a Nézés folytatását, a scrobble-öket és a személyes listáidat a Trakttal.</string>
     <string name="trakt_connected_as">Csatlakoztatva %1$s néven</string>
     <string name="trakt_account_login">Fiókbejelentkezés</string>
-    <string name="trakt_awaiting_instruction">Látogass el a trakt.tv/activate oldalra, és írd be ezt a kódot:</string>
+    <string name="trakt_awaiting_instruction">Látogass el a auth.trakt.tv/activate oldalra, és írd be ezt a kódot:</string>
     <string name="trakt_waiting_approval">Várakozás a jóváhagyásra...</string>
     <string name="qr_login_approved">Sikeres jóváhagyás. Bejelentkezés befejezése...</string>
     <string name="qr_login_pending">Várakozás a telefonos jóváhagyásra...</string>
@@ -2685,7 +2685,7 @@
     <string name="trakt_error_public_request_failed">A Trakt-kérés meghiúsult</string>
     <string name="trakt_error_list_not_found_or_private">A Trakt-lista nem található vagy nem nyilvános</string>
     <string name="trakt_error_rate_limit_reached">A Trakt lekérdezési korlátja kimerült</string>
-    <string name="trakt_status_enter_activation_code">Írd be a kódot a trakt.tv/activate oldalon</string>
+    <string name="trakt_status_enter_activation_code">Írd be a kódot a auth.trakt.tv/activate oldalon</string>
     <string name="trakt_status_syncing">Szinkronizálás...</string>
     <string name="trakt_status_sync_completed">Szinkronizálás befejezve</string>
     <string name="trakt_status_disconnected">Leválasztva a Trakttól</string>
@@ -3273,7 +3273,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Fordító</string>
-    <string name="contributor_role_maintainer">Karbantartó</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Üres választörzs (body)</string>
@@ -3633,4 +3632,5 @@
 
     <string name="settings_home_screen_rows">Kezdőképernyő sorai</string>
     <string name="settings_home_screen_rows_subtitle">Válaszd ki a sorok sorrendjét a kezdőképernyőn</string>
+    <string name="settings_content_discovery_addons_subtitle">Kiegészítők, katalógussorrend és gyűjtemények kezelése</string>
 </resources>

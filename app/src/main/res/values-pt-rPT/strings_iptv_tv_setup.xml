@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Este ecrã pode mudar a taxa de atualização (%1$s Hz), por isso os filmes reproduzem à sua própria taxa sem trepidação.</string>
     <string name="tv_setup_afr_already">Já está ligada. Este ecrã pode mudar a taxa de atualização (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Este ecrã oferece apenas %1$s Hz, por isso mudar não faz nada, mas pode deixar a imagem em branco.</string>
-    <string name="tv_setup_live_afr_title">Correspondência da taxa de fotogramas (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Correspondência da taxa de fotogramas (TV em direto)</string>
     <string name="tv_setup_live_afr_on_reason">Este ecrã pode mudar a taxa de atualização, por isso os canais de 50 Hz e 60 Hz reproduzem suavemente.</string>
     <string name="tv_setup_res_title">Correspondência de resolução</string>
     <string name="tv_setup_res_choice">Decide se é a TV ou esta box que faz upscale das resoluções mais baixas. Qual parece melhor depende da sua TV, por isso fica ao seu critério.</string>

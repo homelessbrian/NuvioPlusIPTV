@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Neste og forslag</string>
+    <string name="nutube_live_start">Starten av strømmen</string>
+    <string name="nutube_not_interested_done">Denne videoen vises ikke her igjen.</string>
+    <string name="nutube_description">Beskrivelse</string>
+    <string name="nutube_description_hint">OK åpner hele teksten, ▲ / ▼ for å lese</string>
+</resources>

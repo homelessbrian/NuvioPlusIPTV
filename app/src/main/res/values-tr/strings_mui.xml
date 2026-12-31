@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Arayüz boyutu</string>
-    <string name="iptv_settings_modern_size_summary">Yeniden tasarlanan Canlı TV ve Sports\'ta her şeyi birlikte büyütür veya küçültür, her ekrana ve göze göre. Hiçbir şey kesilmez.</string>
+    <string name="iptv_settings_modern_size_summary">Yeniden tasarlanan Canlı TV ve Spor\'ta her şeyi birlikte büyütür veya küçültür, her ekrana ve göze göre. Hiçbir şey kesilmez.</string>
     <string name="iptv_settings_modern_size_compact">Kompakt</string>
     <string name="iptv_settings_modern_size_default">Varsayılan</string>
     <string name="iptv_settings_modern_size_large">Büyük</string>
@@ -25,14 +25,14 @@
     <string name="mui_options">Seçenekler</string>
     <string name="mui_live_tv_settings">Canlı TV ayarları</string>
     <string name="mui_recordings">Kayıtlar</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Çoklu görünüm</string>
     <string name="mui_refresh_playlists_and_guide">Listeleri ve rehberi yenile</string>
     <string name="mui_search_channels">Kanal ara</string>
     <string name="mui_live_tv">Canlı TV</string>
     <string name="mui_tools">Araçlar</string>
     <string name="mui_cancel">Vazgeç</string>
     <string name="mui_done">Bitti</string>
-    <string name="mui_add_to_multiview">Multiview\'a ekle</string>
+    <string name="mui_add_to_multiview">Çoklu görünüm\'a ekle</string>
     <string name="mui_hide_channel">Kanalı gizle</string>
     <string name="mui_move_channel_up">Kanalı yukarı taşı</string>
     <string name="mui_move_channel_down">Kanalı aşağı taşı</string>
@@ -94,9 +94,13 @@
     <string name="mui_leagues">Ligler</string>
     <string name="mui_follow_more">Daha fazla takip et</string>
     <string name="mui_sports_card_design">Maç kartı tasarımı</string>
-    <string name="mui_sports_card_design_hint">Sports sayfasındaki maç kartlarının görünümü</string>
+    <string name="mui_sports_card_design_hint">Spor sayfasındaki maç kartlarının görünümü</string>
     <string name="mui_sports_card_gradient">Degrade</string>
     <string name="mui_sports_card_split">Bölünmüş</string>
+    <string name="mui_sports_card_stacked">Üst üste</string>
+    <string name="mui_sports_card_tiles">Kutular</string>
+    <string name="mui_style_pick_title">Maç kartı stilini seç</string>
+    <string name="mui_style_pick_hint">Bunu istediğin zaman Spor ayarlarından değiştirebilirsin.</string>
     <string name="mui_sports_card_ghost">Bölünmüş hayalet</string>
     <string name="mui_sports_card_studio">Stüdyo</string>
     <string name="mui_sports_logo_source">Logo kaynağı</string>

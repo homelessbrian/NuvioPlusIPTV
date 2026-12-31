@@ -33,6 +33,8 @@ object YouTubeAccountScopes {
     internal fun current() = checkNotNull(currentOrNull())
     internal fun active(scope: AccountScope) = scope.session === activeSession && owner != null
     private var saved: String? = null
+    /** The slot the open sign-in was read from: the profile's own, or the shared one. */
+    private var slot = 0
     private var musicSession: Any? = null
     private var musicProfile: Int? = null
     private var isMusic = false
@@ -79,13 +81,16 @@ object YouTubeAccountScopes {
         val service = requireNotNull(signIn())
         activeSession = null
         owner = null
-        val blob = store(context).read(profile)
+        val store = store(context)
+        val from = signIns(store).slotFor(profile)
+        val blob = store.read(from)
         if (musicProfile != profile) YouTubeMpdServer.clear()
         YouTubeProgress.clearSession()
         service.importAccounts(blob)
         selectFirstIfNoneLocked(service)
         YouTubeServiceManager.instance().invalidateCache()
         saved = blob
+        slot = from
         activeSession = session
         owner = profile
     }
@@ -186,7 +191,35 @@ object YouTubeAccountScopes {
         val profile = owner ?: return
         val exported = signIn()?.exportAccounts()?.ifBlank { null }
         if ((exported == null && !allowEmpty) || exported == saved) return
-        store(context).write(profile, exported)
+        store(context).write(slot, exported)
         saved = exported
+        // Signed out of the shared one: the next sign-in here is this profile's own again.
+        if (exported == null) slot = profile
+    }
+
+    private fun signIns(store: ProtectedProfilePreferences) = SharedSignIn(store::read, store::write)
+
+    /** [scope]'s sign-in is the one that applies to all profiles. */
+    fun isShared(scope: AccountScope): Boolean = synchronized(lock) {
+        active(scope) && slot == SharedSignIn.SHARED
+    }
+
+    /** Whether [scope] can offer "Applies to"; see [SharedSignIn.canShare]. */
+    fun canShare(context: Context, scope: AccountScope): Boolean = synchronized(lock) {
+        active(scope) && signIns(store(context)).canShare(owner ?: 0)
+    }
+
+    /** Makes [scope]'s sign-in apply to all profiles, or to this profile only. */
+    fun setShared(context: Context, scope: AccountScope, shared: Boolean) {
+        synchronized(lock) {
+            ensure(context, scope)
+            saveLocked(context, scope)
+            val profile = owner?.takeIf { it > 0 } ?: return
+            val signedIn = saved ?: return
+            val signIns = signIns(store(context))
+            if (shared && !signIns.canShare(profile)) return
+            if (shared) signIns.share(profile, signedIn) else signIns.keep(profile, signedIn)
+            slot = if (shared) SharedSignIn.SHARED else profile
+        }
     }
 }

@@ -25,17 +25,30 @@ class MainSettingsSearchTest {
     }
 
     @Test
-    fun `guide clock result retains its live tab and section`() {
+    fun `clock result retains its live tab and section`() {
         val catalogue = settingsSearchCatalogue(mapOf(SettingsCategory.LIVE_TV to "Live TV"), false) { id ->
             when (id) {
                 R.string.iptv_settings_24_hour_clock -> "24-hour clock"
-                R.string.iptv_settings_guide -> "Guide"
+                R.string.extras_home -> "Home & menu"
+                R.string.extras_clock -> "Clock"
                 else -> "resource $id"
             }
         }
         val result = findSettings(catalogue, "24-hour clock").single()
-        assertEquals("Live TV › Guide", result.breadcrumb)
-        assertEquals(SettingsSearchDestination(SettingsCategory.LIVE_TV, "layout", LiveTvPage.GUIDE), result.destination)
+        assertEquals("Home & menu › Clock", result.breadcrumb)
+        assertEquals(SettingsSearchDestination(SettingsCategory.LIVE_TV, "clock", LiveTvPage.PLAYBACK), result.destination)
         assertTrue(catalogue.all { it.category == SettingsCategory.LIVE_TV })
+    }
+
+    @Test
+    fun `a renamed row is still found by its old name`() {
+        val catalogue = settingsSearchCatalogue(mapOf(SettingsCategory.LIVE_TV to "Live TV"), false) { id ->
+            when (id) {
+                R.string.choice_name_overlay -> "Channel list over the picture"
+                R.string.iptv_settings_overlay_mode -> "Overlay Mode"
+                else -> "resource $id"
+            }
+        }
+        assertEquals("Channel list over the picture", findSettings(catalogue, "overlay mode").single().title)
     }
 }

@@ -38,6 +38,7 @@ import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.mediaextras.livePlayback
 import com.nuvio.tv.ui.screens.player.PlayerPlaybackNetworking
 import com.nuvio.tv.youtube.HttpStreamRecovery
+import com.nuvio.tv.youtube.STREAM_REFRESH_TRIES
 import com.nuvio.tv.youtube.mediaHttpStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +111,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var audioSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var resolutionJob: Job? = null
     private var radioJob: Job? = null
-    private var recovery = HttpStreamRecovery("Music")
+    private var recovery = HttpStreamRecovery("Music", tries = STREAM_REFRESH_TRIES)
     private var onlineTrack: ResolvedMusicStream? = null
     private var prefetchJob: Job? = null
     private var videoJob: Job? = null
@@ -156,6 +157,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         appContext = app
         MusicLibrary.init(app)
         MusicListeningStore.init(app)
+        MusicPodcasts.init(app, library.profile)
         MusicStreamResolver.init(app)
         MusicSettings.init(app)
         MusicDownloads.init(app)
@@ -765,7 +767,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         radioJob?.cancel()
         recovery.cancel()
         onlineTrack = null
-        recovery = HttpStreamRecovery("Music")
+        recovery = HttpStreamRecovery("Music", tries = STREAM_REFRESH_TRIES)
         val song = _state.value.queue.getOrNull(_state.value.index) ?: return
         val p = player ?: return
         val paused = startPaused
@@ -778,6 +780,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         if (resumeVideoId != null && resumeVideoId != song.videoId) {
             resumeVideoId = null
             resumePositionMs = 0L
+        }
+        // A podcast carries on where you stopped, however it's started.
+        if (resumePositionMs <= 0L) MusicPodcasts.resumeMs(song).takeIf { it > 0L }?.let {
+            resumeVideoId = song.videoId
+            resumePositionMs = it
         }
         resolutionJob?.cancel()
         prefetchJob?.cancel()
@@ -1035,7 +1042,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 }
                 // A media button can prepare the player while the next song is looked up. With nothing
                 // in it, it "ends" at once, which must not skip that song.
-                Player.STATE_ENDED -> if ((player?.mediaItemCount ?: 0) > 0) next(auto = true)
+                Player.STATE_ENDED -> if ((player?.mediaItemCount ?: 0) > 0) {
+                    _state.value.song?.let(MusicPodcasts::finished)
+                    next(auto = true)
+                }
             }
         }
 
@@ -1235,6 +1245,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             lastListenTickMs = 0L
             return
         }
+        MusicPodcasts.track(song, p.currentPosition, p.duration.takeIf { it > 0L } ?: song.durationMillis())
         val now = SystemClock.elapsedRealtime()
         if (listenVideoId != song.videoId) {
             listenVideoId = song.videoId

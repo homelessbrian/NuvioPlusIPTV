@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Të largohesh nga TV në pauzë?</string>
+    <string name="leave_paused_text">Do të humbasësh vendin ku ishe në këtë kanal.</string>
+    <string name="leave_paused_keep">Vazhdo shikimin</string>
+    <string name="leave_paused_change">Ndrysho kanalin</string>
+    <string name="stalker_box_type">Lloji i pajisjes</string>
+</resources>

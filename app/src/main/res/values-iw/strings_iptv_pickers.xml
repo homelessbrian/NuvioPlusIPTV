@@ -25,7 +25,8 @@
         <item quantity="one">"ערוץ אחד"</item>
         <item quantity="two">"%1$d ערוצים"</item>
         <item quantity="other">"%1$d ערוצים"</item>
-    </plurals>
+            <item quantity="many">"%1$d ערוצים"</item>
+</plurals>
     <string name="iptv_vod_sort_provider_order">"הסדר של הספק"</string>
     <string name="iptv_vod_sort_name_az">"A–Z"</string>
     <string name="iptv_vod_sort_name_za">"Z–A"</string>

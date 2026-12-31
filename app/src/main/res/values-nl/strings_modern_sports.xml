@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Stand %1$s</string>
     <string name="msp_your_teams_live_today">Live en vandaag</string>
     <string name="msp_upcoming">Binnenkort</string>
+    <string name="msp_spread">Handicap</string>
+    <string name="msp_spread_opened">Openingshandicap</string>
+    <string name="msp_spread_result">Tegen de handicap</string>
+    <string name="msp_spread_covering" formatted="true">%1$s wordt gehaald</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s wordt niet gehaald</string>
+    <string name="msp_spread_covered" formatted="true">%1$s gehaald</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s niet gehaald</string>
+    <string name="msp_spread_push" formatted="true">%1$s gelijk</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s zit %2$s boven de handicap</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s zat %2$s boven de handicap</string>
+    <string name="msp_spread_push_now">Precies op de handicap</string>
+    <string name="msp_spread_push_final">Gelijk met de handicap</string>
 </resources>

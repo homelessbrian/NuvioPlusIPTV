@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
@@ -376,9 +376,12 @@ internal fun MuiLiveTvScreen(
     // Leaving full screen lands in Live TV on the channel that is playing (its category selected, its row selected).
     // Anything opened from Sports (a game, a league channel, a highlight or replay) goes back to Sports instead, as in
     // the classic look; a video (highlight, replay) is stopped on the way, since it has no channel to keep playing.
+    val exit = remember { MuiFullScreenExit() }
     fun exitFull(viaBack: Boolean, stop: Boolean = false) {
         val isVideo = pb.channelKey?.startsWith("video:") == true
-        if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
+        val to = exit.leave(com.nuvio.tv.livetv.sports.SportsLaunch::takeReturnToSports)
+        if (to == MuiFullScreenExit.To.ALREADY_LEFT) return
+        if (to == MuiFullScreenExit.To.SPORTS) {
             if (isVideo || stop) vm.playback.stop()
             // Navigate while still full screen, and do not clear the full flag: the navigation pops Live TV,
             // so the screen is gone before the list could show. Clearing it first flashed the Live TV
@@ -406,15 +409,10 @@ internal fun MuiLiveTvScreen(
     BackHandler(enabled = full) { exitFull(true) }
 
     // A replay or highlight that played to its end goes back where it was opened (Sports), not Live TV.
-    // finishClip already stopped the player, so the channel key is gone and exitFull's video check
-    // cannot tell it was a video; takeReturnToSports is the signal that it was opened from Sports.
+    // finishClip already stopped the player, so there is nothing left for exitFull to stop.
     LaunchedEffect(Unit) {
         vm.playback.videoFinished.collect {
-            if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
-                onReturnToSports()
-            } else {
-                exitFull(true)
-            }
+            exitFull(true)
         }
     }
 
@@ -436,7 +434,7 @@ internal fun MuiLiveTvScreen(
             com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
                 vm.sportsChannelByKey(c.channelKey)?.let { ch ->
                     openArchiveFullScreen()
-                    vm.playCatchup(ch, c.program)
+                    vm.playCatchup(ch, c.program, ask = false)
                 }
             }
             listWasShown = false // straight into full screen: no earlier list position to keep
@@ -447,20 +445,21 @@ internal fun MuiLiveTvScreen(
             val ch = vm.sportsChannelByKey(c.channelKey)
             if (ch != null) {
                 openArchiveFullScreen()
-                if (vm.playCatchup(ch, c.program)) return@LaunchedEffect
+                if (vm.playCatchup(ch, c.program, ask = false)) return@LaunchedEffect
                 full = false
             }
         }
         if (vm.playbackState.value.channelKey == null) {
             val auto = vm.autoPlayCandidate()
-            if (auto != null) { vm.preview(auto); full = true; return@LaunchedEffect }
-            vm.resumeCandidate()?.let { vm.preview(it) }
+            if (auto != null) { vm.preview(auto, ask = false); full = true; return@LaunchedEffect }
+            vm.resumeCandidate()?.let { vm.preview(it, ask = false) }
         }
     }
     val requests by LiveTvFullscreen.requests.collectAsStateWithLifecycle()
     LaunchedEffect(requests) {
         if (requests > 0 && LiveTvFullscreen.pending) {
             LiveTvFullscreen.pending = false
+            exit.openedAgain()
             full = true
         }
     }
@@ -492,7 +491,7 @@ internal fun MuiLiveTvScreen(
                 LiveTvNotice.show(appCtx.getString(R.string.iptv_guide_stream_unavailable))
                 return@LaunchedEffect
             }
-            vm.preview(channel)
+            vm.preview(channel, ask = false)
             listWasShown = false // the list may have shown while the hand-off waited: open it on the channel's own category
             full = true
             com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(h, source.currentProfile.value)
@@ -542,6 +541,39 @@ internal fun MuiLiveTvScreen(
         }
     }
     LaunchedEffect(full, windowFocused) { lastKeyAt = System.currentTimeMillis() }
+    val remoteUnavailable = stringResource(R.string.remote_action_unavailable)
+    val favoriteAdded = stringResource(R.string.remote_favorite_added)
+    val favoriteRemoved = stringResource(R.string.remote_favorite_removed)
+    MuiGuideRemoteActions(
+        enabled = !full && !overlayOpen,
+        onChannelMenu = {
+            val ch = lastChannel?.let { vm.channelByKey(it) }
+            if (ch == null) LiveTvNotice.show(remoteUnavailable)
+            else { channelMenuShow = null; channelMenu = ch }
+        },
+        onFullscreen = { if (pb.channelKey != null) goFull() else LiveTvNotice.show(remoteUnavailable) },
+        onSearch = {
+            com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
+            onFindInNuvio("")
+        },
+        onLastChannel = {
+            vm.previousChannel()?.let { ch ->
+                if (!vm.settings.value.showPreview || vm.settings.value.openFullscreenOnSelect) goFull(ch) else vm.preview(ch)
+            } ?: LiveTvNotice.show(noPrevious)
+        },
+        onFavorite = {
+            val ch = lastChannel?.let { vm.channelByKey(it) }
+                ?.takeIf { it.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID }
+            if (ch == null) LiveTvNotice.show(remoteUnavailable)
+            else {
+                val was = ch.key in vm.userState.value.favorites
+                vm.toggleFavorite(ch)
+                // The strings' one blank is the channel's name.
+                LiveTvNotice.show((if (was) favoriteRemoved else favoriteAdded).format(ch.name))
+            }
+        },
+        onStop = { if (pb.channelKey != null) vm.playback.stop() else LiveTvNotice.show(remoteUnavailable) },
+    )
     Box(
         Modifier.fillMaxSize().muiKeySound().then(backdrop).onGloballyPositioned { rootPos = it.positionInWindow() }
             .onPreviewKeyEvent { e ->
@@ -774,7 +806,8 @@ internal fun MuiLiveTvScreen(
                 title = stringResource(R.string.mui_search_channels), initial = ui.searchQuery,
                 onDone = { q ->
                     searchOpen = false
-                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH else sentSearch = q }
+                    // An empty box only leaves search results: sent from any other group, it used to switch groups.
+                    if (q.isBlank()) { if (ui.selectedGroupId == ChannelGroup.SEARCH) vm.leaveSearch() } else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH else sentSearch = q }
                 },
                 onClose = { searchOpen = false },
             )
@@ -787,7 +820,9 @@ internal fun MuiLiveTvScreen(
                 onFindSearch = { q -> pastShowsFor = null; onFindInNuvio(q) },
             )
         }
-        guideShowMenu?.let { (ch, p) ->
+        guideShowMenu?.let { (ch, opened) ->
+            // A guide update can replace the show while its menu is open: Record and Remind me are for the new one.
+            val p = opened?.let { guideMenuShow(programs[ch.key].orEmpty(), it, now) }
             MuiGuideShowMenu(
                 vm, ch, p, now, settings.use24HourClock,
                 onWatch = { c -> goFull(c) },
@@ -808,6 +843,16 @@ internal fun MuiLiveTvScreen(
         if (displayOpen) MuiGuideDisplayPanel(
             vm, onClose = { displayOpen = false; restoreFocus(toolsFocus) }, onSettings = onOpenSettings,
             startTab = if (tab == 0) MuiDisplayTab.GROUPS else MuiDisplayTab.GUIDE,
+        )
+        // Another channel picked while live TV is paused or behind live: changing loses that place.
+        val leavePaused by vm.leavePaused.collectAsStateWithLifecycle()
+        DisposableEffect(vm) {
+            vm.canAskToLeave = true
+            onDispose { vm.canAskToLeave = false; vm.answerLeavePaused(false) }
+        }
+        if (leavePaused != null) MuiLeavePausedDialog(
+            onKeep = { vm.answerLeavePaused(false) },
+            onLeave = { vm.answerLeavePaused(true) },
         )
         // A channel number being typed on the remote.
         if (numberBuffer.isNotEmpty()) {
@@ -1177,7 +1222,7 @@ private fun MuiBrowse(
     }
     if (tab == 0) PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
     val clock = remember(now / 60_000L, use24h) {
-        SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))
+        SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(now)) + " · " + formatClock(now, use24h)
     }
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -1191,20 +1236,25 @@ private fun MuiBrowse(
     val guide = tab == 1
     val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
     val previewWidth = if (guide && settings.showPreview) {
-        (panelHeight + MuiTopBarRowHeight + 44.dp) * (16f / 9f)
+        (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current, settings.smallHeader)) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
-    // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
-    // nothing touches or passes the screen edge; the pills sit 27 from the top.
+    // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up; the pills sit 27
+    // from the top. Only the guide's shows run on to the right and bottom edges of the screen, like the rows in Sports:
+    // stopping short of them, the empty strip after the fade made the fade look more than twice as wide. (The guide runs
+    // left to right in every language, so these are the real left and right.) A chosen number of rows fills the space
+    // exactly and has no fade, so it keeps its small gap at the bottom.
+    val guideToEdge = guide && com.nuvio.tv.livetv.model.GuideRowCounts.normalize(settings.guideRows) == com.nuvio.tv.livetv.model.GuideRowCounts.AUTO
     Column(
-        Modifier.fillMaxSize().muiTopBarInset(reserveNavPill, 27.dp, 50.dp).padding(start = MuiMargin, end = MuiMargin, bottom = if (tab == 1) 4.dp else MuiMargin)
+        Modifier.fillMaxSize().muiTopBarInset(reserveNavPill, 27.dp, 50.dp)
+            .absolutePadding(left = MuiMargin, right = if (guide) 0.dp else MuiMargin, bottom = if (guideToEdge) 0.dp else if (guide) 4.dp else MuiMargin)
             .onFocusChanged { browseHasFocus = it.hasFocus }
             .muiHoldLeftStopsAtEdge(),
     ) {
         // ---- top bar: coming up from the lists always lands on the tab you are on
         Row(
             // The floating navigation pill sits in the top-left corner: the tabs start after its measured edge.
-            Modifier.fillMaxWidth().height(MuiTopBarRowHeight).padding(end = endInset).muiNavPillInset(reserveNavPill, MuiMargin)
+            Modifier.fillMaxWidth().absolutePadding(right = if (guide) MuiMargin else 0.dp).height(MuiTopBarRowHeight).padding(end = endInset).muiNavPillInset(reserveNavPill, MuiMargin)
                 .focusProperties { enter = { if (tab == 1) tabReq1 else tabReq0 } }
                 .focusGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1333,7 +1383,7 @@ private fun MuiBrowse(
                     }
                 }
                 }
-                ListFade(Modifier.align(Alignment.BottomCenter))
+                ListFade(groupState, Modifier.align(Alignment.BottomCenter))
             }
 
             // ---- channels
@@ -1445,7 +1495,7 @@ private fun MuiBrowse(
                     }
                 }
                 }
-                ListFade(Modifier.align(Alignment.BottomCenter))
+                ListFade(channelState, Modifier.align(Alignment.BottomCenter))
             }
 
             // ---- preview + info
@@ -1477,12 +1527,22 @@ internal fun qualityLabel(height: Int): String? = when {
     else -> null
 }
 
-/** The soft fade where the lists run off the bottom of their card. */
+/**
+ * The soft fade where the lists run off the bottom of their card, the same strip as the guide's. Only the row cut off
+ * there fades, never a whole one (it can be the row you are on), so there is none at the end of a list.
+ */
 @Composable
-private fun ListFade(modifier: Modifier = Modifier) {
+private fun ListFade(state: LazyListState, modifier: Modifier = Modifier) {
+    val strip = muiFadePx()
+    val card = Mui.Card
     Box(
-        modifier.fillMaxWidth().height(70.dp)
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Mui.Card))),
+        modifier.fillMaxWidth().height(muiFade()).drawBehind {
+            val h = strip.coerceAtMost(state.cutOffRowPx().toFloat())
+            if (h > 0f) drawRect(
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(card.copy(alpha = 0f), card), startY = size.height - h, endY = size.height),
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
+            )
+        },
     )
 }
 
@@ -1516,13 +1576,13 @@ private fun CategoryRow(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+        modifier.fillMaxWidth(), shape = MuiListTileShape, scale = 1f, ring = false,
         requester = requester, onClick = onOk, onLong = onLong, fill = Mui.Focus,
     ) { focused ->
         val lit = selected || focused
         val accent = Mui.accent
         Row(
-            Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(48.dp).clip(MuiListTileShape)
                 // The category you are in stays tinted in the accent colour with a bar at its edge,
                 // whichever list the cursor is in.
                 .background(if (selected) accent.copy(alpha = 0.16f) else Color.Transparent)
@@ -1584,13 +1644,13 @@ private fun ChannelRow(
 ) {
     val cur = list?.firstOrNull { now >= it.startMs && now < it.stopMs }
     MuiFocusBox(
-        modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+        modifier.fillMaxWidth(), shape = MuiListTileShape, scale = 1f, ring = false,
         requester = requester, onClick = onOk, onLong = onLong, fill = Mui.Focus,
         onFocusChange = { if (it) onFocus() },
     ) { focused ->
         val accent = Mui.accent
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(52.dp).clip(MuiListTileShape)
                 .background(if (playing) accent.copy(alpha = 0.16f) else Color.Transparent)
                 .drawBehind {
                     // The cursor: a bold accent bar at the row's edge while you browse channels.
@@ -1612,7 +1672,8 @@ private fun ChannelRow(
             Column(Modifier.weight(1f)) {
                 // Names off: the show on now takes the first line (numbers and logos say which channel it is).
                 if (settings.showChannelNames) Row(verticalAlignment = Alignment.CenterVertically) {
-                    MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, maxLines = if (settings.twoLineChannelNames && cur == null) 2 else 1, modifier = Modifier.weight(1f, fill = false))
+                    if (settings.twoLineChannelNames && cur == null) MuiTwoLineName(ch.name, 0.dp, size = 17, modifier = Modifier.weight(1f, fill = false))
+                    else MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, keepEnd = true, modifier = Modifier.weight(1f, fill = false))
                     // Catch-up channels: a small replay mark after the name (board 42).
                     if (ch.catchup != null) Icon(Icons.Filled.History, null, tint = Mui.Dim, modifier = Modifier.padding(start = 6.dp).size(15.dp))
                 }
@@ -1749,15 +1810,15 @@ private fun PreviewInfo(
         }
         // Past shows (board 42): channels with catch-up list what can still be replayed.
         val pastDays = playing.catchup?.days?.coerceIn(1, 14)
-        val options = @Composable {
-            MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = 42.dp, off = Mui.Raised, onClick = onOptions)
+        val options = @Composable { height: androidx.compose.ui.unit.Dp ->
+            MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = height, off = Mui.Raised, onClick = onOptions)
         }
         if (pastDays == null) {
             Spacer(Modifier.weight(1f))
             Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(12.dp))
-                options()
+                options(42.dp)
             }
         } else PreviewButtons(
             past = stringResource(R.string.mui_past_pill, pastDays), onPastShows = onPastShows, options = options,
@@ -1768,40 +1829,76 @@ private fun PreviewInfo(
 
 /**
  * The buttons under the preview of a channel with catch-up, in the room left at the bottom: beside each other where both
- * names fit, else one above the other. The hint has no room beside them, so it goes above, where there is height for it.
+ * names fit, else one above the other. The hint goes above them where there is height for it, else beside Options.
  */
 @Composable
-private fun PreviewButtons(past: String, onPastShows: () -> Unit, options: @Composable () -> Unit, modifier: Modifier) {
+private fun PreviewButtons(past: String, onPastShows: () -> Unit, options: @Composable (height: androidx.compose.ui.unit.Dp) -> Unit, modifier: Modifier) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 17.sp)
     val optionsName = stringResource(R.string.mui_options)
     val hint = stringResource(R.string.mui_hold_ok_for_channel_options)
     val density = LocalDensity.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.BottomEnd) {
-        val names = remember(past, optionsName, style, density) {
-            with(density) { listOf(past, optionsName).sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+        val (pastW, optionsW) = remember(past, optionsName, style, density) {
+            with(density) { listOf(past, optionsName).map { measurer.measure(it, style, maxLines = 1).size.width.toDp() } }
         }
+        val plan = previewButtonsPlan(pastW, optionsW, maxWidth, maxHeight)
         val pastButton = @Composable { m: Modifier ->
-            MuiPill(past, selected = false, modifier = m, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
+            MuiPill(past, selected = false, modifier = m, vector = Icons.Filled.History, height = plan.pill, off = Mui.Raised, size = plan.pastSize, onClick = onPastShows)
         }
-        // Around each name: 15 dp at both ends, a 17 dp icon and 10 dp after it. 12 dp between the buttons, 2 dp to spare.
-        val stacked = names + 128.dp > maxWidth && maxHeight >= 92.dp
-        val showHint = maxHeight >= (if (stacked) 92.dp else 42.dp) + 28.dp
         Column(horizontalAlignment = Alignment.End) {
-            if (showHint) {
+            if (plan.hint == PreviewHint.ABOVE) {
                 MuiText(hint, size = 14, color = Mui.Dim, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
             }
-            if (stacked) {
+            if (plan.stacked) {
                 pastButton(Modifier)
-                Spacer(Modifier.height(8.dp))
-                options()
+                Spacer(Modifier.height(plan.gap))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (plan.hint == PreviewHint.BESIDE) {
+                        MuiText(hint, size = 13, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    options(plan.pill)
+                }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
                 pastButton(Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(12.dp))
-                options()
+                options(plan.pill)
             }
         }
     }
+}
+
+/** Where "Hold OK for channel options" goes: on its own line, beside Options, or nowhere. */
+internal enum class PreviewHint { ABOVE, BESIDE, NONE }
+
+internal data class PreviewButtonsPlan(
+    val stacked: Boolean,
+    val pill: androidx.compose.ui.unit.Dp,
+    val gap: androidx.compose.ui.unit.Dp,
+    /** The past shows name's text size: smaller where the name is too long for a line of its own. */
+    val pastSize: Int,
+    val hint: PreviewHint,
+)
+
+/** Fits [PreviewButtons] into [width] x [height]. [past] and [options]: how wide the names are at the normal text size (17). */
+internal fun previewButtonsPlan(
+    past: androidx.compose.ui.unit.Dp,
+    options: androidx.compose.ui.unit.Dp,
+    width: androidx.compose.ui.unit.Dp,
+    height: androidx.compose.ui.unit.Dp,
+): PreviewButtonsPlan {
+    // Around each name: 15 dp at both ends, a 17 dp icon and 10 dp after it. 12 dp between the buttons, 2 dp to spare.
+    val stacked = past + options + 128.dp > width && height >= 82.dp
+    val tight = stacked && height < 92.dp
+    val room = width - 59.dp
+    val pastSize = if (stacked && past > room) (17 * (room / past)).toInt().coerceIn(12, 17) else 17
+    val hint = when {
+        height >= (if (stacked) 92.dp else 42.dp) + 28.dp -> PreviewHint.ABOVE
+        stacked -> PreviewHint.BESIDE
+        else -> PreviewHint.NONE
+    }
+    return PreviewButtonsPlan(stacked, pill = if (tight) 38.dp else 42.dp, gap = if (tight) 6.dp else 8.dp, pastSize = pastSize, hint = hint)
 }
 
 /** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */
@@ -1898,7 +1995,7 @@ private fun MuiPlaylistHeading(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                if (folded) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
+                if (folded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
                 tint = if (focused) Mui.Text else Mui.accent, modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(10.dp))

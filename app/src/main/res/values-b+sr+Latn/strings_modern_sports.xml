@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabela: %1$s</string>
     <string name="msp_your_teams_live_today">Uživo i danas</string>
     <string name="msp_upcoming">Predstojeće</string>
+    <string name="msp_spread">Hendikep</string>
+    <string name="msp_spread_opened">Početni hendikep</string>
+    <string name="msp_spread_result">U odnosu na hendikep</string>
+    <string name="msp_spread_covering" formatted="true">%1$s se pokriva</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s se ne pokriva</string>
+    <string name="msp_spread_covered" formatted="true">%1$s pokriveno</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s nije pokriveno</string>
+    <string name="msp_spread_push" formatted="true">%1$s izjednačeno</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s pokriva za %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s – pokriveno za %2$s</string>
+    <string name="msp_spread_push_now">Tačno na hendikepu</string>
+    <string name="msp_spread_push_final">Izjednačeno sa hendikepom</string>
 </resources>

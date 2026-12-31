@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">থামানো টিভি ছেড়ে যাবেন?</string>
+    <string name="leave_paused_text">এই চ্যানেলে আপনি যেখানে ছিলেন সেই জায়গা হারিয়ে যাবে।</string>
+    <string name="leave_paused_keep">দেখতে থাকুন</string>
+    <string name="leave_paused_change">চ্যানেল বদলান</string>
+    <string name="stalker_box_type">বক্সের ধরন</string>
+</resources>

@@ -34,6 +34,10 @@ sealed interface TraktTokenPollResult {
     data class Failed(val reason: String) : TraktTokenPollResult
 }
 
+/** Only "invalid_grant" means the sign-in itself is over. Any other refusal (a blocked address, a refused app) can pass. */
+internal fun traktSignInEnded(code: Int, errorBody: String?): Boolean =
+    code in setOf(400, 401, 403) && errorBody.orEmpty().contains("invalid_grant", ignoreCase = true)
+
 @Singleton
 class TraktAuthService @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -288,11 +292,14 @@ class TraktAuthService @Inject constructor(
             val tokenBody = response.body()
             if (!response.isSuccessful || tokenBody == null) {
                 val code = response.code()
-                if (code == 400 || code == 401 || code == 403) {
+                val errorBody = runCatching { response.errorBody()?.string() }.getOrNull()
+                if (traktSignInEnded(code, errorBody)) {
                     Log.w("TraktAuthService", "Token refresh rejected with HTTP $code; clearing credentials")
                     invalidateCredentials(code)
                 } else {
                     Log.w("TraktAuthService", "Token refresh failed with HTTP $code; keeping credentials")
+                    // The same request would be refused again right away, so wait before the next try.
+                    if (code == 400 || code == 401 || code == 403) tripCircuit("Token refresh returned $code")
                 }
                 return@withLock false
             }
@@ -338,6 +345,11 @@ class TraktAuthService @Inject constructor(
     }
 
     suspend fun <T> executeAuthorizedRequest(
+        call: suspend (authorizationHeader: String) -> Response<T>
+    ): Response<T>? = executeAuthorizedRequest(retryRateLimit = true, call = call)
+
+    internal suspend fun <T> executeAuthorizedRequest(
+        retryRateLimit: Boolean,
         call: suspend (authorizationHeader: String) -> Response<T>
     ): Response<T>? {
         if (isCircuitOpen()) {
@@ -401,7 +413,7 @@ class TraktAuthService @Inject constructor(
                 return response
             }
 
-            if (code == 429 && !retriedRateLimit) {
+            if (retryRateLimit && code == 429 && !retriedRateLimit) {
                 val waitSeconds = delayForRetryAfter(response = response, fallbackSeconds = 2L, maxSeconds = 60L)
                 trace("authorized request: 429 for ${responseTarget(response)}, retrying in ${waitSeconds}s")
                 retriedRateLimit = true

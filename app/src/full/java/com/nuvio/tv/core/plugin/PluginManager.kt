@@ -64,7 +64,7 @@ private const val MAX_RESPONSE_SIZE = 5 * 1024 * 1024L
 // cancelling the runner's coroutine before it can return accumulated links.
 private const val SCRAPER_TIMEOUT_MS = 120_000L
 private const val MANIFEST_SUFFIX = "/manifest.json"
-private val pluginUserAgent = "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }} NuvioTV/1.0"
+private val pluginUserAgent = "NuvioTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
 
 @Singleton
 class PluginManager @Inject constructor(
@@ -596,6 +596,27 @@ class PluginManager @Inject constructor(
         dataStore.saveScrapers(currentScrapers.filter { it.repositoryId in validRepoIds })
     }
 
+    private suspend fun pruneScrapersRemovedFromManifest(
+        existingScrapers: MutableList<ScraperInfo>,
+        repoId: String,
+        manifestScraperIds: Set<String>
+    ) {
+        val removed = existingScrapers.filter {
+            it.repositoryId == repoId && it.id !in manifestScraperIds
+        }
+        if (removed.isEmpty()) return
+
+        Log.w(
+            TAG,
+            "Pruning ${removed.size} scraper(s) removed from repository $repoId manifest"
+        )
+        removed.forEach { deleteScraperArtifact(it) }
+        val removedIds = removed.mapTo(HashSet()) { it.id }
+        existingScrapers.removeAll {
+            it.repositoryId == repoId && it.id in removedIds
+        }
+    }
+
     /** Convenience overload for plain URL lists (no type hints) */
     @JvmName("reconcileWithRemoteRepoUrlStrings")
     suspend fun reconcileWithRemoteRepoUrls(
@@ -612,32 +633,35 @@ class PluginManager @Inject constructor(
      * Refresh a repository - re-download manifest and scrapers
      */
     suspend fun refreshRepository(repoId: String): Result<Unit> =
-        reconcileMutex.withLock { refreshRepositoryLocked(repoId) }
+        withContext(PluginSyncProfile(dataStore.effectiveProfileId())) {
+            reconcileMutex.withLock { refreshRepositoryLocked(repoId) }
+        }
 
     /**
      * Refresh every installed repository once per process, like addon manifests are
      * refreshed on startup. Runs sequentially because scraper writes replace the
      * whole list and concurrent repository downloads would drop each other's rows.
      */
-    suspend fun refreshAllRepositories() {
-        reconcileMutex.withLock { pruneOrphanedScrapersLocked() }
-        val now = System.currentTimeMillis()
-        val activeScrapers = scrapers.first()
-        val repos = dataStore.repositories.first()
-            .filter { repo ->
-                val due = now - repo.lastUpdated !in 0 until STARTUP_REFRESH_MIN_AGE_MS
-                // lastUpdated is written even when some code downloads fail, so retry
-                // recent repositories that are missing scraper rows.
-                val missingScrapers =
-                    activeScrapers.count { scraper -> scraper.repositoryId == repo.id } < repo.scraperCount
-                due || missingScrapers
+    suspend fun refreshAllRepositories() =
+        withContext(PluginSyncProfile(dataStore.effectiveProfileId())) {
+            reconcileMutex.withLock { pruneOrphanedScrapersLocked() }
+            val now = System.currentTimeMillis()
+            val activeScrapers = scrapers.first()
+            val repos = dataStore.repositories.first()
+                .filter { repo ->
+                    val due = now - repo.lastUpdated !in 0 until STARTUP_REFRESH_MIN_AGE_MS
+                    // lastUpdated is written even when some code downloads fail, so retry
+                    // recent repositories that are missing scraper rows.
+                    val missingScrapers =
+                        activeScrapers.count { scraper -> scraper.repositoryId == repo.id } < repo.scraperCount
+                    due || missingScrapers
+                }
+            Log.d(TAG, "Startup plugin refresh: ${repos.size} repositories")
+            repos.forEach { repo ->
+                // Lock per repository so a long sweep does not block add/remove/toggle for minutes.
+                reconcileMutex.withLock { refreshRepositoryLocked(repo.id) }
             }
-        Log.d(TAG, "Startup plugin refresh: ${repos.size} repositories")
-        repos.forEach { repo ->
-            // Lock per repository so a long sweep does not block add/remove/toggle for minutes.
-            reconcileMutex.withLock { refreshRepositoryLocked(repo.id) }
         }
-    }
 
     private suspend fun refreshRepositoryLocked(repoId: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
@@ -1129,11 +1153,14 @@ class PluginManager @Inject constructor(
         scraperInfos: List<ScraperManifestInfo>
     ) = withContext(Dispatchers.IO) {
         val baseUrl = manifestUrl.substringBeforeLast("/")
+        val manifestScraperIds = scraperInfos.mapTo(HashSet()) { "$repoId:${it.id}" }
         val existingScrapers = dataStore.scrapers.first().toMutableList()
         val existingRepoScrapers = existingScrapers.filter { it.repositoryId == repoId }
-        val repoDisabled = existingRepoScrapers.any {
+        val retainedRepoScrapers = existingRepoScrapers.filter { it.id in manifestScraperIds }
+        val repoStateScrapers = retainedRepoScrapers.ifEmpty { existingRepoScrapers }
+        val repoDisabled = repoStateScrapers.any {
             it.manifestEnabled && !PluginSafety.isVideoEasyScraper(it.id, it.name, it.filename)
-        } && existingRepoScrapers.none { it.enabled }
+        } && repoStateScrapers.none { it.enabled }
         
         scraperInfos.forEach { info ->
             try {
@@ -1224,7 +1251,8 @@ class PluginManager @Inject constructor(
                 Log.e(TAG, "Error downloading scraper ${info.name}: ${e.message}", e)
             }
         }
-        
+
+        pruneScrapersRemovedFromManifest(existingScrapers, repoId, manifestScraperIds)
         dataStore.saveScrapers(existingScrapers)
     }
 

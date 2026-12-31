@@ -527,7 +527,7 @@
     <string name="trakt_description">अपनी वॉचलिस्ट, वॉच प्रोग्रेस, कंटिन्यू वॉचिंग, स्क्रॉबल्स और व्यक्तिगत लिस्ट्स को Trakt के साथ सिंक करें।</string>
     <string name="trakt_connected_as">%1$s के रूप में कनेक्टेड</string>
     <string name="trakt_account_login">अकाउंट लॉगिन</string>
-    <string name="trakt_awaiting_instruction">trakt.tv/activate पर जाएँ और यह कोड दर्ज करें:</string>
+    <string name="trakt_awaiting_instruction">auth.trakt.tv/activate पर जाएँ और यह कोड दर्ज करें:</string>
     <string name="trakt_waiting_approval">स्वीकृति की प्रतीक्षा हो रही है…</string>
     <string name="qr_login_approved">लॉगिन स्वीकृत। साइन इन पूरा किया जा रहा है…</string>
     <string name="qr_login_pending">आपके फोन पर स्वीकृति की प्रतीक्षा हो रही है…</string>
@@ -989,4 +989,5 @@
     <string name="playback_player_auto_desc">ExoPlayer मूवीज़ और टीवी शोज़ के लिए · MPV एनीमे के लिए</string>
     <string name="settings_home_screen_rows">होम स्क्रीन की पंक्तियाँ</string>
     <string name="settings_home_screen_rows_subtitle">अपनी होम स्क्रीन पर पंक्तियों का क्रम चुनें</string>
+    <string name="settings_content_discovery_addons_subtitle">एड-ऑन, कैटलॉग क्रम और कलेक्शन प्रबंधित करें</string>
 </resources>

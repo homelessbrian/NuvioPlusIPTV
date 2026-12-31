@@ -1623,7 +1623,7 @@
     <string name="trakt_description">Sinhronizujte vašu listu gledanja, napredak gledanja, nastavak gledanja, skrobove i lične liste sa Trakt-om.</string>
     <string name="trakt_connected_as">Povezan kao %1$s</string>
     <string name="trakt_account_login">Prijava na nalog</string>
-    <string name="trakt_awaiting_instruction">Idite na trakt.tv/activate i unesite ovaj kod:</string>
+    <string name="trakt_awaiting_instruction">Idite na auth.trakt.tv/activate i unesite ovaj kod:</string>
     <string name="trakt_waiting_approval">Čeka se odobrenje…</string>
     <string name="qr_login_approved">Prijava odobrena. Završavanje prijave…</string>
     <string name="qr_login_pending">Čeka se odobrenje na vašem telefonu…</string>
@@ -2686,7 +2686,7 @@
     <string name="trakt_error_public_request_failed">Trakt zahtev nije uspeo</string>
     <string name="trakt_error_list_not_found_or_private">Trakt lista nije pronađena ili nije javna</string>
     <string name="trakt_error_rate_limit_reached">Dostignuto je Trakt ograničenje zahteva</string>
-    <string name="trakt_status_enter_activation_code">Unesite kod na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Unesite kod na auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sinhronizacija...</string>
     <string name="trakt_status_sync_completed">Sinhronizacija je završena</string>
     <string name="trakt_status_disconnected">Prekinuta veza sa Trakt-om</string>
@@ -3274,7 +3274,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Prevodilac</string>
-    <string name="contributor_role_maintainer">Održavalac</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Prazno telo odgovora</string>
@@ -3632,4 +3631,5 @@
 
     <string name="settings_home_screen_rows">Redovi početnog ekrana</string>
     <string name="settings_home_screen_rows_subtitle">Izaberite redosled redova na početnom ekranu</string>
+    <string name="settings_content_discovery_addons_subtitle">Upravljajte dodacima, redosledom kataloga i kolekcijama</string>
 </resources>

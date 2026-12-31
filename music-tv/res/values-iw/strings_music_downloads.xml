@@ -10,5 +10,7 @@
     <plurals name="music_dl_songs">
         <item quantity="one">%d שיר</item>
         <item quantity="other">%d שירים</item>
-    </plurals>
+            <item quantity="two">%d שירים</item>
+        <item quantity="many">%d שירים</item>
+</plurals>
 </resources>

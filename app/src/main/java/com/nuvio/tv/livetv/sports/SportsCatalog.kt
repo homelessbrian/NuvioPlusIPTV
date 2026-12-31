@@ -3,6 +3,9 @@ package com.nuvio.tv.livetv.sports
 import java.text.Normalizer
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * Every league and sport the Sports page knows. ESPN's free feed covers most of them (scores,
  * logos, team colors, US networks); sports it doesn't cover are found in your own TV guide.
@@ -487,8 +490,16 @@ object SportsCatalog {
         else -> leagueId
     }
 
+    /**
+     * The TV's own country. The app's language choice replaces the default locale and often names no
+     * country (Arabic, German); the TV's setting says where it is then.
+     */
+    private fun deviceCountry(): String = Locale.getDefault().country.ifEmpty {
+        runCatching { android.content.res.Resources.getSystem().configuration.locales[0].country }.getOrNull().orEmpty()
+    }
+
     /** The TV's country, as a Sports region. */
-    fun deviceRegion(): String = when (Locale.getDefault().country.uppercase()) {
+    fun deviceRegion(): String = when (deviceCountry().uppercase()) {
         "US", "PR" -> "US"
         "GB", "UK" -> "UK"
         "IE" -> "IE"
@@ -525,11 +536,13 @@ object SportsCatalog {
      * In All Events: the region's leagues, with your own choices from the Leagues dialog applied
      * on top (anything you follow is added separately, see SportsRepository.activeLeagues).
      * [SportsSettings.hiddenLeagues] holds a plain league id for one taken off that's normally
-     * shown in your region, and "+id" for one added from outside it.
+     * shown in your region, "+id" for one added from outside it, and "-id" for one taken off
+     * that something you follow puts on (see [isOn]).
      */
     fun shown(league: League, s: SportsSettings): Boolean {
         val inRegion = regionOf(s) in league.regions
         return when {
+            "-${league.id}" in s.hiddenLeagues -> false
             inRegion && league.id in s.hiddenLeagues -> false
             !inRegion && "+${league.id}" in s.hiddenLeagues -> true
             else -> inRegion
@@ -537,31 +550,56 @@ object SportsCatalog {
     }
 
     /**
-     * Turns a league on or off for All Events: in-region ones are taken off by id; ones from
-     * elsewhere are added with "+id" (see [shown]).
+     * Whether [league] is on in Edit League List (so in All Events): shown for your region or added, or
+     * one of [mine] (leagues you follow, or that a team you follow plays in), unless you turned it off.
      */
-    fun toggleShown(l: League, s: SportsSettings): SportsSettings {
-        val inRegion = regionOf(s) in l.regions
-        val set = s.hiddenLeagues.toMutableSet()
-        if (shown(l, s)) {
-            set.remove("+${l.id}")
-            if (inRegion) set.add(l.id)
-        } else {
-            set.remove(l.id)
-            if (!inRegion) set.add("+${l.id}")
-        }
-        return s.copy(hiddenLeagues = set)
-    }
+    fun isOn(league: League, s: SportsSettings, mine: Set<String>): Boolean =
+        "-${league.id}" !in s.hiddenLeagues && (shown(league, s) || league.id in mine)
 
     /**
-     * Turns every one of [leagues] on or off for All Events in one go. Leagues you follow are left
-     * as they are (they always show, see [shown]).
+     * Whether [leagueId] was taken off in Edit League List, either way it can be stored (see [shown]):
+     * for the places that only have the settings (Home's sports row, the watch list, channel checks).
      */
-    fun setShown(leagues: Collection<League>, on: Boolean, followed: Set<String>, s: SportsSettings): SportsSettings {
-        var out = s
-        for (l in leagues) if (l.id !in followed && shown(l, out) != on) out = toggleShown(l, out)
-        return out
+    fun takenOff(leagueId: String, s: SportsSettings): Boolean =
+        leagueId in s.hiddenLeagues || "-$leagueId" in s.hiddenLeagues
+
+    /** [s] with [league] turned [on] or off (see [shown] for how the choice is stored). */
+    fun withOn(league: League, on: Boolean, mine: Set<String>, s: SportsSettings): SportsSettings {
+        if (isOn(league, s, mine) == on) return s
+        val inRegion = regionOf(s) in league.regions
+        val h = s.hiddenLeagues.toMutableSet()
+        h -= "-${league.id}"
+        if (on) {
+            // One of [mine] is on by itself again; any other goes back in by its region or with "+id".
+            if (league.id !in mine) {
+                h -= league.id
+                if (!inRegion) h += "+${league.id}"
+            }
+        } else {
+            // One of [mine] needs its own mark: it would come back on otherwise.
+            if (league.id in mine) h += "-${league.id}"
+            else {
+                h -= "+${league.id}"
+                if (inRegion) h += league.id
+            }
+        }
+        return s.copy(hiddenLeagues = h)
     }
+
+    /** Turns every one of [leagues] on or off for All Events in one go, those of [mine] too (see [isOn]). */
+    fun setShown(leagues: Collection<League>, on: Boolean, mine: Set<String>, s: SportsSettings): SportsSettings =
+        leagues.fold(s) { out, l -> withOn(l, on, mine, out) }
+
+    /** The teams of yours that put [leagueId] on: followed in it, or in a league whose clubs play in it too. */
+    fun teamsBehind(leagueId: String, f: SportsFollows): List<FollowedTeam> =
+        f.teams.filter { it.leagueId == leagueId || leagueId in relatedLeagues(it.leagueId) }.distinctBy { it.name }
+
+    /** [s] with [ids] not turned off any more: following a whole league brings it back. */
+    fun withoutOff(ids: Collection<String>, s: SportsSettings): SportsSettings =
+        s.copy(hiddenLeagues = s.hiddenLeagues - ids.map { "-$it" }.toSet())
+
+    /** [s] with [league] turned on or off, follows aside. */
+    fun toggleShown(league: League, s: SportsSettings): SportsSettings = withOn(league, !shown(league, s), emptySet(), s)
 
     /** Leagues in the order the region cares about them. */
     fun ordered(s: SportsSettings): List<League> {
@@ -626,7 +664,7 @@ object SportsCatalog {
     fun withoutSmallMarks(s: String): String =
         if (s.none { it in SMALL }) s
         else s.replace(SMALL_RUN) { m -> if (plainOf(m.value).split(' ').filter { it.isNotBlank() }.all { it in SMALL_MARKS }) " " else m.value }
-            .replace(Regex("\\s+"), " ").trim()
+            .replace(WHITE_SPACE_RUN, " ").trim()
 
     fun norm(raw: String): String {
         val s = joinInitials(raw)
@@ -638,9 +676,28 @@ object SportsCatalog {
     }
 
     private fun fullNorm(s: String): String {
-        val plain = Normalizer.normalize(plainSmall(s), Normalizer.Form.NFD).replace(MARKS, "")
-        return " " + plain.lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+        val small = plainSmall(s)
+        val words = if (small.none(SportsScripts::isForeign)) latinWords(small) else {
+            // Other alphabets keep their letters; the Latin stretches between them are cleaned up as ever.
+            val out = StringBuilder(small.length + 8)
+            var from = 0
+            for (i in small.indices) {
+                val c = small[i]
+                if (!SportsScripts.isForeign(c)) continue
+                if (i > from) out.append(latinWords(small.substring(from, i)))
+                val to = SportsScripts.fold(c)
+                if (to != 0.toChar()) {
+                    if (to != ' ' && SportsScripts.isAlone(c)) out.append(' ').append(to).append(' ') else out.append(to)
+                }
+                from = i + 1
+            }
+            out.append(latinWords(small.substring(from))).toString()
+        }
+        return " " + words.trim().replace(SPACES, " ") + " "
     }
+
+    private fun latinWords(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "")
+        .lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ")
 
     /**
      * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
@@ -681,12 +738,12 @@ object SportsCatalog {
 
     /**
      * What [norm] makes of each character, for the native guide-text scan (sports_text.c), so it cleans up
-     * accented and foreign text exactly like [norm] without its slow steps. The low byte is the letter or digit
+     * accented and foreign text exactly like [norm] without its slow steps. The low 16 bits are the letter or digit
      * it becomes, a space for anything that only separates words, '&', or 0 for an accent that just goes away.
      * Above it: what kind of character it is. [FOLD_ASK] is one that only [norm] itself can judge.
      */
     @get:JvmName("folds")
-    internal val folds: CharArray by lazy {
+    internal val folds: IntArray by lazy {
         // Every character on a line of its own, taken apart in one go.
         val all = StringBuilder(2 * 65_536)
         for (code in 0..0xFFFF) {
@@ -694,7 +751,7 @@ object SportsCatalog {
             all.append(if (c == '\n' || c.isSurrogate() || c in SMALL) ' ' else c).append('\n')
         }
         val lines = Normalizer.normalize(all, Normalizer.Form.NFD)
-        val out = CharArray(65_536)
+        val out = IntArray(65_536)
         var at = 0
         for (code in 0..0xFFFF) {
             val c = code.toChar()
@@ -712,20 +769,24 @@ object SportsCatalog {
             at++
             val small = SMALL.indexOf(c)
             if (small >= 0) to = PLAIN[small].takeIf { it != '+' } ?: ' '
-            var value = if (several || c.isSurrogate()) FOLD_ASK else to.code
+            val foreign = small < 0 && SportsScripts.isForeign(c)
+            if (foreign) to = SportsScripts.fold(c)
+            var value = if (!foreign && (several || c.isSurrogate())) FOLD_ASK else to.code
+            if (foreign && to != 0.toChar() && to != ' ' && SportsScripts.isAlone(c)) value = value or FOLD_ALONE
             if (c.isLetter()) value = value or FOLD_LETTER
             if (c.isLetterOrDigit()) value = value or FOLD_WORD
             if (small >= 0) value = value or FOLD_SMALL
-            out[code] = value.toChar()
+            out[code] = value
         }
         out.also { foldsReady = it }
     }
     /** [folds] once something in the background has made them: too much work for the screen to wait on. */
-    @Volatile private var foldsReady: CharArray? = null
-    private const val FOLD_LETTER = 0x100
-    private const val FOLD_WORD = 0x200
-    private const val FOLD_SMALL = 0x400
-    private const val FOLD_ASK = 0x800
+    @Volatile private var foldsReady: IntArray? = null
+    private const val FOLD_LETTER = 0x10000
+    private const val FOLD_WORD = 0x20000
+    private const val FOLD_SMALL = 0x40000
+    private const val FOLD_ASK = 0x80000
+    private const val FOLD_ALONE = 0x100000
 
     /** [norm] for accented and foreign text, a character at a time from [folds]; null when they aren't made yet or can't tell. */
     private fun foldNorm(s: String): String? {
@@ -734,14 +795,19 @@ object SportsCatalog {
         var space = true
         var small = false
         for (c in s) {
-            val fold = folds[c.code].code
+            val fold = folds[c.code]
             if (fold and FOLD_ASK != 0) return null
             // Small raised letters are a word of their own.
             if ((fold and FOLD_SMALL != 0) != small) {
                 small = !small
                 if (!space) { sb.append(' '); space = true }
             }
-            when (val to = (fold and 0xFF).toChar()) {
+            val to = (fold and 0xFFFF).toChar()
+            if (fold and FOLD_ALONE != 0) {
+                if (!space) sb.append(' ')
+                sb.append(to).append(' ')
+                space = true
+            } else when (to) {
                 0.toChar() -> Unit
                 ' ' -> if (!space) { sb.append(' '); space = true }
                 '&' -> { if (!space) sb.append(' '); sb.append("and "); space = true }
@@ -794,17 +860,23 @@ object SportsCatalog {
     /** [term] (already normalized, no padding) as whole words in [normText] (from [norm]). */
     fun hasWord(normText: String, term: String): Boolean {
         if (term.isBlank()) return false
+        val prefixable = SportsScripts.takesPrefix(term[0])
         // Check the same literal space boundaries without allocating a padded term on every lookup.
         var at = normText.indexOf(term)
         while (at >= 0) {
             val end = at + term.length
-            if (at > 0 && end < normText.length && normText[at - 1] == ' ' && normText[end] == ' ') return true
+            if (at > 0 && end < normText.length && normText[end] == ' ' &&
+                (normText[at - 1] == ' ' || prefixable && SportsScripts.afterPrefix(normText, at))) return true
+            if (prefixable) {
+                at = normText.indexOf(term, at + 1)
+                continue
+            }
             // A later whole-word match must begin after an ASCII space.
             val boundary = normText.indexOf(' ', at)
             if (boundary < 0) return false
             at = normText.indexOf(term, boundary + 1)
         }
-        return false
+        return prefixable && SportsScripts.hasContracted(normText, term)
     }
 
     private val MARKS = Regex("\\p{M}+")
@@ -844,7 +916,27 @@ object SportsCatalog {
             (WRESTLING_SHOWS + PREMIUM_EVENTS).any { hasWord(normTitle, norm(it).trim()) }
 
     /** Words that make a show a replay or a highlights show rather than the game itself. */
-    val NOT_LIVE_WORDS = listOf(
+    val NOT_LIVE_WORDS: List<String> by lazy { ENGLISH_NOT_LIVE_WORDS + clean(FOREIGN_NOT_LIVE_WORDS) }
+
+    /** "Live" in other alphabets. */
+    val FOREIGN_LIVE_WORDS: List<String> by lazy {
+        clean(listOf("שידור חי", "שידור ישיר", "בשידור חי", "مباشر", "بث مباشر", "پخش زنده", "прямая трансляция",
+            "прямой эфир", "пряма трансляція", "наживо", "на живо", "директно", "уживо", "директан пренос", "ζωντανα",
+            "απευθειασ", "直播", "生中継", "생중계", "ถ่ายทอดสด", "პირდაპირი", "ուղիղ", "लाइव", "सीधा प्रसारण"))
+    }
+
+    private fun clean(words: List<String>) = words.map { norm(it).trim() }.filter { it.isNotEmpty() }.distinct()
+
+    private val FOREIGN_NOT_LIVE_WORDS = listOf(
+        "תקציר", "תקצירים", "שידור חוזר", "היילייטס",
+        "ملخص", "ملخصات", "إعادة", "خلاصه", "تکرار", "بازپخش",
+        "повтор", "обзор", "лучшие моменты", "хайлайты", "огляд", "повторение", "реприза", "преглед",
+        "επαναληψη", "στιγμιοτυπα",
+        "重播", "集锦", "集錦", "回放", "精华", "再放送", "ハイライト", "録画", "재방송", "하이라이트",
+        "ไฮไลท์", "ย้อนหลัง", "გამეორება", "მიმოხილვა", "կրկնություն", "हाइलाइट्स", "पुनः प्रसारण",
+    )
+
+    private val ENGLISH_NOT_LIVE_WORDS = listOf(
         "highlights", "replay", "classic", "classics", "rewind", "recap", "review", "reaction",
         "condensed", "mini match", "extended", "best of", "in 60", "in 90", "encore", "re air", "reair",
         "magazine", "preview show", "goals", "match of the day", "motd", "uncut", "repeat",
@@ -887,7 +979,10 @@ object SportsCatalog {
         "la galaxy" to listOf("galaxy"),
         "los angeles fc" to listOf("lafc"),
         "new york red bulls" to listOf("red bulls", "ny red bulls"),
-        "new york city fc" to listOf("nycfc", "nyc fc")
+        "new york city fc" to listOf("nycfc", "nyc fc"),
+        // World Juniors teams: guides write these countries both ways.
+        "usa" to listOf("united states"),
+        "czechia" to listOf("czech republic")
     )
 
     /** "FC", "AFC" and similar on the end or start of names: guides often leave them off. */

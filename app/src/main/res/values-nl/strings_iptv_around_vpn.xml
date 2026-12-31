@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">App-informatie buiten de VPN om</string>
+    <string name="iptv_vpn_around_fails">Als het mislukt</string>
+    <string name="iptv_vpn_around_off">Uit</string>
+    <string name="iptv_vpn_around_detail">In de modus voor de hele app worden uitslagen, schema\'s, afbeeldingen, beoordelingen en trailers via je gewone verbinding geladen als dat via de VPN niet lukt. Die sites zien dan je thuisadres en wat er wordt opgezocht. Zenders, films, afspeellijsten, gidsen en add-ons blijven in de VPN.</string>
+</resources>

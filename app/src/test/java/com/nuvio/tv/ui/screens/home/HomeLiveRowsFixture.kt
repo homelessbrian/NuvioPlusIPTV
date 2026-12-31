@@ -19,4 +19,5 @@ internal fun emptyHomeLiveRows(): HomeLiveRows = mockk(relaxUnitFun = true) {
     every { names } returns MutableStateFlow(emptyMap())
     every { emptyRowIds } returns MutableStateFlow(emptySet())
     every { vodRows } returns MutableStateFlow(emptyMap())
+    every { tileRows } returns MutableStateFlow(emptyMap())
 }

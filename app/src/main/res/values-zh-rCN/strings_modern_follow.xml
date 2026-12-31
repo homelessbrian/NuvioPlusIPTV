@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">全部开启</string>
     <string name="mfo_turn_all_off">全部关闭</string>
     <string name="mfo_from_your_guide">来自你的节目单</string>
+    <string name="mfo_on_because" formatted="true">已开启，因为你关注了 %1$s</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Clasament %1$s</string>
     <string name="msp_your_teams_live_today">În direct și azi</string>
     <string name="msp_upcoming">Următoarele</string>
+    <string name="msp_spread">Handicap</string>
+    <string name="msp_spread_opened">Handicap inițial</string>
+    <string name="msp_spread_result">Față de handicap</string>
+    <string name="msp_spread_covering" formatted="true">%1$s se acoperă</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s nu se acoperă</string>
+    <string name="msp_spread_covered" formatted="true">%1$s acoperit</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s neacoperit</string>
+    <string name="msp_spread_push" formatted="true">%1$s egalitate</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s acoperă cu %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s a acoperit cu %2$s</string>
+    <string name="msp_spread_push_now">Exact la handicap</string>
+    <string name="msp_spread_push_final">Egalitate cu handicapul</string>
 </resources>

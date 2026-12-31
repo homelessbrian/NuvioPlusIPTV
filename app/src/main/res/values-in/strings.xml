@@ -1041,7 +1041,7 @@
     <string name="trakt_description">Sinkronkan daftar tonton, progres menonton, lanjutkan menonton, scrobble, dan daftar pribadi dengan Trakt.</string>
     <string name="trakt_connected_as">Terhubung sebagai %1$s</string>
     <string name="trakt_account_login">Login Akun</string>
-    <string name="trakt_awaiting_instruction">Buka trakt.tv/activate dan masukkan kode ini:</string>
+    <string name="trakt_awaiting_instruction">Buka auth.trakt.tv/activate dan masukkan kode ini:</string>
     <string name="trakt_waiting_approval">Menunggu persetujuan…</string>
     <string name="qr_login_approved">Login disetujui. Menyelesaikan masuk…</string>
     <string name="qr_login_pending">Menunggu persetujuan di ponsel Anda…</string>
@@ -1859,7 +1859,7 @@
     <string name="trakt_error_public_request_failed">Permintaan Trakt gagal</string>
     <string name="trakt_error_list_not_found_or_private">Daftar Trakt tidak ditemukan atau tidak publik</string>
     <string name="trakt_error_rate_limit_reached">Batas rate Trakt tercapai</string>
-    <string name="trakt_status_enter_activation_code">Masukkan kode di trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Masukkan kode di auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Menyinkronkan...</string>
     <string name="trakt_status_sync_completed">Sinkronisasi selesai</string>
     <string name="trakt_status_disconnected">Terputus dari Trakt</string>
@@ -2383,7 +2383,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Penerjemah</string>
-    <string name="contributor_role_maintainer">Pemelihara</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Isi respons kosong</string>
@@ -3469,4 +3468,5 @@
 
     <string name="settings_home_screen_rows">Baris Layar Beranda</string>
     <string name="settings_home_screen_rows_subtitle">Pilih urutan baris di layar beranda Anda</string>
+    <string name="settings_content_discovery_addons_subtitle">Kelola add-on, urutan katalog, dan koleksi</string>
 </resources>

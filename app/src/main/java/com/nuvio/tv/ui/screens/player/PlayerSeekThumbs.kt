@@ -7,7 +7,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.livetv.thumbs.SeekThumbSettings
+import com.nuvio.tv.livetv.home.SavedHomeIds
+import com.nuvio.tv.livetv.ondemand.VodHomeIds
 import com.nuvio.tv.livetv.thumbs.SeekThumbs
+import com.nuvio.tv.livetv.thumbs.SeekrSettings
+import com.nuvio.tv.livetv.thumbs.SeekrThumbs
+import com.nuvio.tv.livetv.thumbs.seekrContent
 import kotlinx.coroutines.delay
 
 /**
@@ -21,23 +26,37 @@ internal fun PlayerSeekThumbsHook(viewModel: PlayerViewModel) {
     val settings by SeekThumbSettings.values.collectAsState()
     LaunchedEffect(settings) {
         SeekThumbSettings.load(context)
+        SeekrSettings.load(context)
         while (true) {
             update(context, viewModel)
             delay(2_000)
         }
     }
-    DisposableEffect(Unit) { onDispose { SeekThumbs.close(SeekThumbs.Owner.MAIN) } }
+    DisposableEffect(Unit) {
+        onDispose {
+            SeekThumbs.close(SeekThumbs.Owner.MAIN)
+            SeekrThumbs.close()
+        }
+    }
 }
 
 private fun update(context: android.content.Context, viewModel: PlayerViewModel) {
     val owner = SeekThumbs.Owner.MAIN
-    if (!SeekThumbSettings.values.value.enabled) { SeekThumbs.close(owner); return }
+    // Seekr has its own switch: it works with this TV's own thumbnails off.
+    val make = SeekThumbSettings.values.value.enabled
+    if (!make) {
+        SeekThumbs.close(owner)
+        if (!SeekrSettings.values.value.ready) { SeekrThumbs.close(); return }
+    }
     val c = viewModel.controller
-    c._exoPlayer?.videoFormat.let { f -> SeekThumbs.playingFormat(owner, f?.sampleMimeType, f?.width ?: 0, f?.height ?: 0) }
+    c._exoPlayer?.videoFormat.let { f -> SeekThumbs.playingFormat(owner, f?.sampleMimeType, f?.width ?: 0, f?.height ?: 0, f?.colorInfo?.colorTransfer) }
     val timeline = viewModel.playbackTimeline.value
     val state = viewModel.uiState.value
     val url = viewModel.getCurrentStreamUrl()
-    if (timeline.isLive) { SeekThumbs.close(owner); return }
+    if (timeline.isLive) { SeekThumbs.close(owner); SeekrThumbs.close(); return }
+    // Before the returns below: Seekr also covers videos no pictures can be made from here.
+    SeekrThumbs.open(seekrTitle(c), timeline.duration)
+    if (!make) return
     if (c.isTorrentStream) { SeekThumbs.unsupported(owner, SeekThumbs.MSG_TORRENT); return }
     if (url.isBlank() || timeline.duration <= 0L) return
     val file = url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
@@ -73,6 +92,17 @@ private fun update(context: android.content.Context, viewModel: PlayerViewModel)
             },
         ),
     )
+}
+
+/** What's playing, as Seekr knows titles. On Demand, Downloaded and Recordings cards stand for a real title. */
+private fun seekrTitle(c: PlayerRuntimeController): tv.seekr.previews.core.SeekrContent? {
+    fun real(id: String?): String? = when {
+        id == null -> null
+        id.startsWith("nuviovod:") -> VodHomeIds.tmdbLookupId(id)
+        SavedHomeIds.isSaved(id) -> SavedHomeIds.lookupId(id)
+        else -> id
+    }
+    return seekrContent(real(c.contentId), real(c.currentVideoId), c.currentSeason, c.currentEpisode)
 }
 
 private val HLS_TYPES = setOf(

@@ -119,8 +119,8 @@ data class PlaylistSource(
      * have no guide ids of their own). Switched off when the matches are wrong.
      */
     val guideNameMatch: Boolean = true,
-    /** Ordered alternate addresses for this same Xtream login. */
-    val xtreamBackupHosts: List<String> = emptyList(),
+    /** Ordered alternate addresses for this same Xtream login. Null = never set here (older apps leave it out), empty = cleared. */
+    val xtreamBackupHosts: List<String>? = null,
     /** Import live channels and listings for Sports Hub, but omit them from normal Live TV. */
     val sportsOnly: Boolean = false
 ) {
@@ -524,6 +524,14 @@ internal object GuideTimeSlots {
     fun normalize(value: Int): Int = if (value in choices) value else AUTO
 }
 
+/** How many channel rows fill the Modern Guide. */
+internal object GuideRowCounts {
+    const val AUTO = 0
+    val choices = listOf(AUTO, 4, 5, 6, 7, 8, 9)
+
+    fun normalize(value: Int): Int = if (value in choices) value else AUTO
+}
+
 data class LiveTvSettings(
     val showInSidebar: Boolean = true,
     val showChannelNames: Boolean = true,
@@ -547,6 +555,8 @@ data class LiveTvSettings(
     val showProgramTimes: Boolean = false,
     /** Number of half-hour columns in the Modern Guide. Zero keeps automatic sizing. */
     val guideTimeSlots: Int = GuideTimeSlots.AUTO,
+    /** Number of channel rows that fill the Modern Guide. Zero keeps the standard row height. */
+    val guideRows: Int = GuideRowCounts.AUTO,
     val twoLineProgramTitles: Boolean = false,
     /** Episode numbers ("S2 E5") in the guide, show info and the player's banner. */
     val showEpisodeNumbers: Boolean = true,
@@ -1247,7 +1257,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-25 01:15"
+    const val KIT_STAMP = "2026-12-31 19:45"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String
@@ -1255,6 +1265,17 @@ object LiveTvLoadReport {
 
     private val startedAt = System.currentTimeMillis()
     val lines = kotlinx.coroutines.flow.MutableStateFlow<List<String>>(emptyList())
+
+    /** One summary line for each of the last few videos with seek thumbnails; never pushed out by [lines]. */
+    val thumbnails = kotlinx.coroutines.flow.MutableStateFlow<Map<Int, String>>(emptyMap())
+
+    fun keepThumbnailLine(video: Int, text: String) {
+        val line = redactReportText("Seek thumbnails: $text")
+        thumbnails.update { old -> (old + (video to line)).entries.sortedBy { it.key }.takeLast(3).associate { it.key to it.value } }
+    }
+
+    fun thumbnailLines(): List<String> = thumbnails.value.values.toList()
+
     fun add(text: String) {
         val t = (System.currentTimeMillis() - startedAt) / 100 / 10.0
         val safe = redactReportText(text)
@@ -1283,13 +1304,13 @@ object LiveTvLoadReport {
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
         header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
-            settingsLines() + listOfNotNull(lastOpening)).joinToString("\n"),
+            settingsLines() + listOfNotNull(lastOpening) + thumbnailLines()).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
 
     /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
-    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + lines.value).joinToString("\n")
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + thumbnailLines() + lines.value).joinToString("\n")
 
     /**
      * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by

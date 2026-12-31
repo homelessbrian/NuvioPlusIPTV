@@ -39,7 +39,7 @@ private val PreviewBack = Color(0xF20E1218)
 /**
  * The seek thumbnail above the seek bar: the picture (or why there's none) and the time.
  * Put it in a Box over the bar with [fraction] = where on the bar the seek is; it takes no room,
- * so nothing on screen moves. Shows nothing while seek thumbnails are off.
+ * so nothing on screen moves. With seek thumbnails off, shows only Seekr's pictures, in the main player.
  */
 @Composable
 fun SeekThumbAbove(
@@ -51,12 +51,27 @@ fun SeekThumbAbove(
     modifier: Modifier = Modifier,
 ) {
     val settings by SeekThumbSettings.values.collectAsState()
-    if (!settings.enabled || !visible) return
+    val seekr by SeekrSettings.values.collectAsState()
+    val useSeekr = owner == SeekThumbs.Owner.MAIN && seekr.ready
+    if ((!settings.enabled && !useSeekr) || !visible) return
     val version by SeekThumbs.version.collectAsState()
     val messages by SeekThumbs.messages.collectAsState()
     LaunchedEffect(owner, positionMs) { SeekThumbs.want(owner, positionMs) }
-    val bitmap = remember(owner, positionMs, version) { SeekThumbs.frame(owner, positionMs) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val seekrVersion by SeekrThumbs.version.collectAsState()
+    if (useSeekr) {
+        // Seekr is only asked about a spot this TV has no picture of.
+        val missing = remember(owner, positionMs, version) { !SeekThumbs.made(owner, positionMs) }
+        LaunchedEffect(positionMs, missing) {
+            if (missing) SeekrThumbs.want(context, positionMs) else SeekrThumbs.notNeeded()
+        }
+    }
+    // This TV's own picture of the spot wins, then Seekr's, then a neighbouring one of its own.
+    val bitmap = remember(owner, positionMs, version, useSeekr, seekrVersion) {
+        if (!useSeekr) SeekThumbs.frame(owner, positionMs)
+        else SeekThumbs.frame(owner, positionMs, reach = 0) ?: SeekrThumbs.frame(positionMs)
+            ?: SeekThumbs.frame(owner, positionMs)
+    }
     val message = messages[owner]?.let { seekThumbMessageText(context, it) }
     // Nothing to say and no picture: the player has no session (e.g. live) and gave no reason.
     if (bitmap == null && message == null) return
@@ -69,7 +84,8 @@ fun SeekThumbAbove(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Box(
+                // Just the time when there is no picture and nothing to say about it.
+                if (bitmap != null || !message.isNullOrEmpty()) Box(
                     Modifier.size(width = 192.dp, height = 108.dp).clip(RoundedCornerShape(7.dp))
                         .background(Color.Black.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
@@ -97,7 +113,7 @@ fun SeekThumbAbove(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().height(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(18.dp).padding(horizontal = 8.dp)
                 )
             }
         },
@@ -126,6 +142,7 @@ fun seekThumbTime(ms: Long): String {
 internal fun seekThumbMessageText(context: android.content.Context, message: String): String {
     val res = when (message) {
         SeekThumbs.MSG_MAKING -> R.string.iptv_thumbs_msg_making
+        SeekThumbs.MSG_SLOW -> R.string.iptv_thumbs_msg_slow
         SeekThumbs.MSG_LOW_MEMORY -> R.string.iptv_thumbs_msg_low_memory
         SeekThumbs.MSG_LIVE -> R.string.iptv_thumbs_msg_live
         SeekThumbs.MSG_STREAMED -> R.string.iptv_thumbs_msg_dash

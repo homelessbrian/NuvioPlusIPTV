@@ -200,7 +200,15 @@ internal fun MusicSettingsBody(
             )
         }
 
-        // Download quality moved to Settings › Downloads.
+        // The same setting as Settings › Downloads › song quality, within reach while you're in Music.
+        val downloadQuality by settings.downloadQuality.collectAsState()
+        group(stringResource(R.string.dls_title)) {
+            choice(
+                stringResource(R.string.music_settings_download_quality), stringResource(downloadQuality.detail),
+                MusicAudioQuality.entries.map { stringResource(it.label) }, MusicAudioQuality.entries.indexOf(downloadQuality),
+                { settings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
+            )
+        }
 
         // The sleep timer belongs to a live player and is never saved.
         val playback = runtime?.musicPlayer?.state?.collectAsState()?.value ?: return@Column

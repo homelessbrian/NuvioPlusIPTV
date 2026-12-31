@@ -215,6 +215,7 @@ class SportsKnownChannelsTest {
         val preferences = mockk<LiveTvPreferences>()
         // Game history starts collecting in the constructor, before start() is called.
         every { preferences.currentProfile } returns 1
+        every { preferences.activeProfileId } returns MutableStateFlow(1)
         every { preferences.settings } returns MutableStateFlow(LiveTvSettings())
         every { preferences.userState } returns MutableStateFlow(LiveUserState())
         every { preferences.sportsSettingsJson } returns MutableStateFlow(settings.toJson())

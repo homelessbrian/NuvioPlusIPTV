@@ -113,9 +113,12 @@ internal fun LiveText(
     lineHeight: TextUnit = TextUnit.Unspecified,
     /** The start of the line in a style of its own (the show's title on the play bar), before [text]. */
     lead: String = "",
-    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle()
+    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle(),
+    /** A single line too long for its room is cut in the middle, so "… 1" and "… 2" stay apart. */
+    keepEnd: Boolean = false
 ) {
     val scroll = marquee && maxLines == 1
+    val middle = keepEnd && maxLines == 1 && !scroll
     val repeat = scroll && LocalRepeatLiveTextMarquee.current
     // A different title starts a fresh pass even if it measures to the same width.
     key(if (scroll && !repeat) lead + text else null) {
@@ -140,8 +143,8 @@ internal fun LiveText(
             fontSize = size,
             fontWeight = weight,
             maxLines = maxLines,
-            softWrap = !scroll,
-            overflow = if (scroll) TextOverflow.Clip else TextOverflow.Ellipsis,
+            softWrap = !scroll && !middle,
+            overflow = if (scroll) TextOverflow.Clip else if (middle) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
             textAlign = align,
             lineHeight = lineHeight
         )
@@ -917,9 +920,18 @@ internal fun formatClock(ms: Long, use24h: Boolean): String {
     // Seconds never show, so one text per minute (and per language and time zone).
     val minute = Math.floorDiv(ms, 60_000L)
     return clockMemo.get("$minute|$pattern|$locale|${zone.id}") {
-        clockFormatter(pattern, locale, zone).format(Date(minute * 60_000L))
+        keptTogether(clockFormatter(pattern, locale, zone).format(Date(minute * 60_000L)), locale)
     }
 }
+
+private val rightToLeftLanguages = setOf("ar", "fa", "he", "iw", "ur")
+
+/**
+ * [text] marked to be read left to right as one piece, when the app's language is written right to left and the text has
+ * Latin letters in it. Hebrew writes "5:00 PM", and without the marks its two halves swap places inside a Hebrew line.
+ */
+internal fun keptTogether(text: String, locale: Locale = Locale.getDefault()): String =
+    if (locale.language in rightToLeftLanguages && text.any { it in 'a'..'z' || it in 'A'..'Z' }) "\u2066$text\u2069" else text
 
 internal fun formatRange(startMs: Long, stopMs: Long, use24h: Boolean): String =
     "${formatClock(startMs, use24h)} – ${formatClock(stopMs, use24h)}"
@@ -1262,4 +1274,25 @@ internal fun LiveInterfaceSize(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * k, d.fontScale)
     ) { content() }
+}
+
+/**
+ * A value with the arrows that change it. Each arrow is its own text, so they mirror with the row in
+ * Arabic and Hebrew; inside the value's text they kept their order and pointed inward.
+ */
+@Composable
+internal fun LiveSteppedValue(
+    value: String,
+    arrows: Boolean,
+    color: Color,
+    size: TextUnit,
+    weight: FontWeight,
+    modifier: Modifier = Modifier
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (arrows) LiveText(if (rtl) "▶" else "◀", color = color, size = size, weight = weight, modifier = Modifier.padding(end = 9.dp))
+        LiveText(value, color = color, size = size, weight = weight, modifier = Modifier.weight(1f, fill = false))
+        if (arrows) LiveText(if (rtl) "◀" else "▶", color = color, size = size, weight = weight, modifier = Modifier.padding(start = 9.dp))
+    }
 }

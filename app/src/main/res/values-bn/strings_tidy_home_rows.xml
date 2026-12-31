@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">ট্রেন্ডিং, জনপ্রিয় বা সর্বোচ্চ রেটিংপ্রাপ্ত</string>
+    <string name="home_rows_tidy_lists_hint">আপনার নিজের শিরোনাম, TMDB-এর ক্রমে</string>
+    <string name="home_rows_tidy_one_genre">একটি জনরা</string>
+    <string name="home_rows_tidy_one_director">একজন পরিচালক</string>
+    <string name="home_rows_tidy_tiles_hint">টাইলের একটি সারি, প্রতিটির জন্য একটি</string>
+    <string name="home_rows_tidy_none">এখনও বেছে নেওয়ার কিছু নেই। নতুন প্লেলিস্ট সাজাতে কয়েক মিনিট লাগে।</string>
+</resources>

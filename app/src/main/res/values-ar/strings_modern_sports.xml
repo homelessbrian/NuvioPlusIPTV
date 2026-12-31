@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">ترتيب %1$s</string>
     <string name="msp_your_teams_live_today">مباشر واليوم</string>
     <string name="msp_upcoming">القادمة</string>
+    <string name="msp_spread">الفارق</string>
+    <string name="msp_spread_opened">الفارق الافتتاحي</string>
+    <string name="msp_spread_result">مقارنة بالفارق</string>
+    <string name="msp_spread_covering" formatted="true">%1$s يُغطّى حاليًا</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s لا يُغطّى حاليًا</string>
+    <string name="msp_spread_covered" formatted="true">%1$s تمت تغطيته</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s لم تتم تغطيته</string>
+    <string name="msp_spread_push" formatted="true">%1$s تعادل</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s يغطي الفارق بـ %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s غطى الفارق بـ %2$s</string>
+    <string name="msp_spread_push_now">مساوٍ للفارق تمامًا</string>
+    <string name="msp_spread_push_final">تعادل مع الفارق</string>
 </resources>

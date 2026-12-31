@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabla de %1$s</string>
     <string name="msp_your_teams_live_today">En directo y hoy</string>
     <string name="msp_upcoming">Próximos</string>
+    <string name="msp_spread">Hándicap</string>
+    <string name="msp_spread_opened">Hándicap inicial</string>
+    <string name="msp_spread_result">Frente al hándicap</string>
+    <string name="msp_spread_covering" formatted="true">%1$s cubriendo</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s sin cubrir</string>
+    <string name="msp_spread_covered" formatted="true">%1$s cubierto</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s no cubierto</string>
+    <string name="msp_spread_push" formatted="true">%1$s empate</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s cubre por %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s cubrió por %2$s</string>
+    <string name="msp_spread_push_now">Igualado con el hándicap</string>
+    <string name="msp_spread_push_final">Empate con el hándicap</string>
 </resources>

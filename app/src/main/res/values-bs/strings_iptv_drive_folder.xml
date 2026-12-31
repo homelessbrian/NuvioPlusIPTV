@@ -10,7 +10,7 @@
     <string name="iptv_drive_folder_here">Folder: %1$s</string>
     <string name="iptv_drive_folder_save_here">✓  Spremi snimke ovdje</string>
     <string name="iptv_drive_folder_make">＋  Novi folder \"%1$s\"</string>
-    <string name="iptv_drive_folder_default_name">Nuvio Recordings</string>
+    <string name="iptv_drive_folder_default_name">Nuvio snimci</string>
     <string name="iptv_drive_folder_up">‹  Nazad</string>
     <string name="iptv_drive_folder_cant_write">Ovaj uređaj ne dozvoljava aplikaciji spremanje u ovaj folder. Pokušajte drugi folder ili drugi disk. Disk u NTFS formatu možda treba formatirati kao exFAT.</string>
     <string name="iptv_drive_folder_access_title">Dozvoli pristup diskovima</string>

@@ -1630,7 +1630,7 @@
     <string name="trakt_description">Sincronize sua Biblioteca, progresso, histórico de assistidos e listas pessoais com o Trakt.</string>
     <string name="trakt_connected_as">Conectado como %1$s</string>
     <string name="trakt_account_login">Login da Conta</string>
-    <string name="trakt_awaiting_instruction">Acesse trakt.tv/activate e insira este código:</string>
+    <string name="trakt_awaiting_instruction">Acesse auth.trakt.tv/activate e insira este código:</string>
     <string name="trakt_waiting_approval">Aguardando aprovação…</string>
     <string name="qr_login_approved">Login aprovado. Finalizando acesso…</string>
     <string name="qr_login_pending">Aguardando aprovação no seu celular…</string>
@@ -2693,7 +2693,7 @@
     <string name="trakt_error_public_request_failed">Falha na requisição ao Trakt</string>
     <string name="trakt_error_list_not_found_or_private">Lista do Trakt não encontrada ou não é pública</string>
     <string name="trakt_error_rate_limit_reached">Limite de taxa do Trakt atingido</string>
-    <string name="trakt_status_enter_activation_code">Insira o código em trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Insira o código em auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sincronizando...</string>
     <string name="trakt_status_sync_completed">Sincronização concluída</string>
     <string name="trakt_status_disconnected">Desconectado do Trakt</string>
@@ -3281,7 +3281,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Tradutor</string>
-    <string name="contributor_role_maintainer">Mantenedor</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Corpo de resposta vazio</string>
@@ -3661,4 +3660,9 @@
     <string name="stream_resume_from_percent">Continuar a partir de %1$d%%</string>
     <string name="settings_home_screen_rows">Linhas da tela inicial</string>
     <string name="settings_home_screen_rows_subtitle">Escolha a ordem das linhas na sua tela inicial</string>
+    <string name="settings_content_discovery_addons_subtitle">Gere extensões, ordem dos catálogos e coleções</string>
+    <string name="playback_recognize_openings">Reconhecer aberturas pelo som</string>
+    <string name="playback_recognize_openings_sub">Encontra a abertura pela música no arquivo que você reproduz, comparando os episódios da temporada entre si e com o banco de dados aberto nuvio-openings no GitHub. O som nunca sai deste dispositivo.</string>
+    <string name="playback_share_openings">Compartilhar aberturas encontradas</string>
+    <string name="playback_share_openings_sub">Envia os tempos e a impressão digital da abertura para esse banco de dados público, com o episódio e o tamanho, a duração e o nome em hash do arquivo. Nada sobre você ou seus complementos.</string>
 </resources>

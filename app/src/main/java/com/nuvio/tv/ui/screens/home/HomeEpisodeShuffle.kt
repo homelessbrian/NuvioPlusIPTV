@@ -7,6 +7,7 @@ import com.nuvio.tv.domain.model.EpisodeShuffle
 import com.nuvio.tv.domain.model.ShuffleSurface
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.livetv.calendar.CalendarHomeFeed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -79,6 +80,19 @@ internal fun HomeViewModel.createShuffleHomeState(): StateFlow<HomeUiState> {
         val premiereOverlay = LibraryPremiereOverlay()
         combine(shuffled, libraryPremiereCardsFlow()) { state, premieres ->
             premiereOverlay.apply(state, premieres, continueWatchingSortMode)
+        }
+    }.let { shown ->
+        // Live TV fork: the Calendar can know that an episode isn't out yet when its add-on says it is.
+        combine(
+            shown,
+            layoutPreferenceDataStore.showUnairedNextUp.distinctUntilChanged(),
+            CalendarHomeFeed.upcomingRowOn
+        ) { state, showUnaired, rowOn ->
+            if (showUnaired) return@combine state
+            val main = CalendarHomeFeed.withoutUnaired(state.continueWatchingItems, rowOn)
+            val upcoming = CalendarHomeFeed.withoutUnaired(state.upcomingItems, rowOn)
+            if (main === state.continueWatchingItems && upcoming === state.upcomingItems) state
+            else state.copy(continueWatchingItems = main, upcomingItems = upcoming)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
 }

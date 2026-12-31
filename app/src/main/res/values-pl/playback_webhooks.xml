@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Użyj HTTPS lub lokalnego adresu HTTP, np. http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmy</string>
     <string name="webhook_episodes">Odcinki seriali</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Zawiera nazwę kanału. Podglądy przewodnika i Multiview są wyłączone.</string>
+    <string name="webhook_live">TV na żywo</string>
+    <string name="webhook_live_detail">Zawiera nazwę kanału. Podglądy przewodnika i Wielowidok są wyłączone.</string>
     <string name="webhook_chapters">Zmiany rozdziałów</string>
     <string name="webhook_credits">Początek napisów końcowych</string>
     <string name="webhook_credits_detail">Wymaga rozpoznanego znacznika napisów końcowych. Sam czas odtwarzania nigdy nie jest używany.</string>

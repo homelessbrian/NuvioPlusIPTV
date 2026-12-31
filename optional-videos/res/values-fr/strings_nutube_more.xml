@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">À suivre et suggestions</string>
+    <string name="nutube_live_start">Début du direct</string>
+    <string name="nutube_not_interested_done">Cette vidéo ne s’affichera plus ici.</string>
+    <string name="nutube_description">Description</string>
+    <string name="nutube_description_hint">OK ouvre le texte complet, ▲ / ▼ pour le lire</string>
+</resources>

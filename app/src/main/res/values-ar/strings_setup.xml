@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">ماذا تريد أن تُعِدّ؟</string>
+    <string name="setup_subtitle">اختر ما تستخدمه. ما تتخطاه يمكن إضافته لاحقًا من الإعدادات.</string>
+    <string name="setup_skip">تخطٍّ الآن</string>
+    <string name="setup_checking">جارٍ التحقق من حسابك…</string>
+    <string name="setup_welcome_back">مرحبًا بعودتك</string>
+    <string name="setup_bringing_back">جارٍ استعادة إعداداتك…</string>
+    <string name="setup_iptv_text">بث مباشر من M3U أو Xtream أو Stalker أو إضافة</string>
+    <string name="setup_addons_text">أفلام ومسلسلات من إضافاتك</string>
+    <string name="setup_server">خادم وسائط</string>
+    <string name="setup_nutube_text">فيديوهات YouTube داخل التطبيق</string>
+    <string name="setup_music_text">أغانٍ وألبومات وقوائم تشغيل</string>
+    <string name="setup_usenet_text">المزوّد والمفهرس لديك</string>
+    <string name="setup_tag_loading">جارٍ تحميل القنوات…</string>
+    <string name="setup_tag_check">تحقق من بيانات الدخول</string>
+    <string name="setup_scan_phone">امسح بهاتفك</string>
+    <string name="setup_type_remote">أو اكتبه بجهاز التحكم</string>
+    <string name="setup_iptv_title">أضف قنواتك</string>
+    <string name="setup_iptv_subtitle">تُحمَّل قنواتك بينما تُنهي الإعداد.</string>
+    <string name="setup_iptv_try_again">إزالتها والمحاولة مجددًا</string>
+    <string name="setup_addons_title">أضف إضافاتك</string>
+    <string name="setup_addon_link">رابط الإضافة</string>
+    <string name="setup_debrid_title">اربط خدمة debrid</string>
+    <string name="setup_debrid_real">تستخدم Real-Debrid؟ أعِدّه داخل إضافتك.</string>
+    <string name="setup_server_title">اربط خادم الوسائط</string>
+    <string name="setup_with_code">الاتصال برمز</string>
+    <string name="setup_with_login">عنوان الخادم وبيانات الدخول</string>
+    <string name="setup_code_scan">امسح بهاتفك وسجّل الدخول. إذا طُلب رمز، فأدخل هذا:</string>
+    <string name="setup_code_moves_on">تنتقل هذه الصفحة تلقائيًا بعد الاتصال.</string>
+    <string name="setup_turn_on">تشغيل %1$s</string>
+    <string name="setup_adds_to_menu">يضيف %1$s إلى القائمة</string>
+    <string name="setup_nutube_signin">تسجيل الدخول يجلب اشتراكاتك وقوائمك وسجلّك.</string>
+    <string name="setup_music_signin">تسجيل الدخول يجلب أغانيك المفضلة وقوائمك.</string>
+    <string name="setup_google_title">تسجيل الدخول عبر Google (اختياري)</string>
+    <string name="setup_google_skip">تخطَّ هذا لاستخدامه دون حساب.</string>
+    <string name="setup_tracking_title">تتبّع ما تشاهده</string>
+    <string name="setup_tracking_subtitle">يجلب سجل المشاهدة وقوائمك.</string>
+    <string name="setup_usenet_title">أضف خدمات Usenet</string>
+    <string name="setup_usenet_subtitle">تحتاج إلى الاثنين: المزوّد ينزّل الملفات والمفهرس يعثر عليها.</string>
+    <string name="setup_usenet_save">تحقّق واحفظ</string>
+    <string name="setup_debrid_text">Torbox أو Premiumize</string>
+    <string name="setup_server_text">Plex أو Jellyfin أو Emby أو Silo</string>
+    <string name="setup_tracking_text">Trakt أو Simkl أو MDBList</string>
+</resources>

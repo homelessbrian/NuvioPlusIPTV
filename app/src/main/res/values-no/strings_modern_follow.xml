@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Slå alle på</string>
     <string name="mfo_turn_all_off">Slå alle av</string>
     <string name="mfo_from_your_guide">Fra guiden din</string>
+    <string name="mfo_on_because" formatted="true">På fordi du følger %1$s</string>
 </resources>

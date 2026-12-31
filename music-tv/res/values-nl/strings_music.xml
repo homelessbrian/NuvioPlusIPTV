@@ -70,7 +70,7 @@
     <string name="music_p2_cancel">Annuleren</string>
     <string name="music_p2_cancel_download">Download annuleren</string>
     <string name="music_p2_canvas_lyrics">Canvas-teksten</string>
-    <string name="music_p2_catalogue_track">Catalogusnummer</string>
+    <string name="music_p2_catalogue_track">Catalogustrack</string>
     <string name="music_p2_choose_download_on_an_album">Kies Downloaden op een album, afspeellijst of nummer om het offline te houden.</string>
     <string name="music_p2_close">Sluiten</string>
     <string name="music_p2_collection">VERZAMELING</string>
@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Naadloos gebruikt de vooraf geladen volgende stream; een fade verzacht de overgang."</string>
     <string name="music_settings_downloads_wait">"Downloads wachten op een netwerk zonder limiet."</string>
     <string name="music_account_waiting_approval">"Wachten op goedkeuring van de aanmelding"</string>
-    <string name="music_settings_detail_keep_playing">"Muziek blijft spelen terwijl je films, Live TV en je bibliotheken bekijkt. Het pauzeert wanneer een video start."</string>
+    <string name="music_settings_detail_keep_playing">"Muziek blijft spelen terwijl je films, Live-tv en je bibliotheken bekijkt. Het pauzeert wanneer een video start."</string>
     <string name="music_settings_downloads_mobile">"Downloads kunnen mobiele data gebruiken."</string>
     <string name="music_settings_detail_lyrics_speed">"Songtekst en voortgang volgen de snelheid."</string>
     <string name="music_settings_pauses_after">"Pauzeert de weergave na de gekozen tijd."</string>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasty</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Zostało %1$d min</string>
+    <string name="pod_resume">Wznów</string>
+    <string name="pod_played">Odtworzono</string>
+    <string name="pod_mark_podcast">Oznacz jako podcast</string>
+    <string name="pod_mark_podcast_sub">Trafia do Podcastów, poza odtwarzaniem losowym</string>
+    <string name="pod_mark_music">Oznacz jako muzykę</string>
+    <string name="pod_mark_played">Oznacz jako odtworzone</string>
+    <string name="pod_mark_unplayed">Oznacz jako nieodtworzone</string>
+    <string name="pod_play_from_start">Odtwórz od początku</string>
+    <string name="pod_mark_all_title">Oznaczyć wszystko z %1$s?</string>
+    <string name="pod_mark_all_count">Pobrane teraz: %d, a także nowe z tego programu.</string>
+    <string name="pod_mark_all_new">Także nowe z tego programu.</string>
+    <string name="pod_only_this">Tylko ten</string>
+    <string name="pod_whole_show">Cały program</string>
+    <string name="pod_shuffle_all">Wszystko losowo</string>
+    <string name="pod_to_play">Do odtworzenia: %d</string>
+    <string name="pod_ok_resumes">OK wznawia</string>
+    <string name="pod_hint">Przytrzymaj OK na odcinku: Odtwórz od początku · Oznacz jako odtworzone · Oznacz jako muzykę · Usuń pobrany plik</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d odcinek</item>
+        <item quantity="few">%d odcinki</item>
+        <item quantity="many">%d odcinków</item>
+        <item quantity="other">%d odcinka</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d program</item>
+        <item quantity="few">%d programy</item>
+        <item quantity="many">%d programów</item>
+        <item quantity="other">%d programu</item>
+    </plurals>
+</resources>

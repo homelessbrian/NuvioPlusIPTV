@@ -109,7 +109,8 @@ internal fun ProviderDetailDialog(
     val download = rememberPlaylistDownloadAction()
     // Asked and answered, so a provider that gave nothing doesn't read "Loading details…" for good.
     var asked by remember(item.uid) { mutableStateOf(false) }
-    val info by produceState<VodInfo?>(initialValue = null, item.uid) { value = viewModel.info(item); asked = true }
+    var attempt by remember(item.uid) { mutableStateOf(0) }
+    val info by produceState<VodInfo?>(initialValue = null, item.uid, attempt) { asked = false; value = viewModel.info(item); asked = true }
     val poster by produceState<String?>(initialValue = item.icon, item.uid) { viewModel.posterFor(item)?.let { value = it } }
     var season by remember { mutableStateOf<Int?>(null) }
     val first = remember { FocusRequester() }
@@ -192,6 +193,11 @@ internal fun ProviderDetailDialog(
                                 }
                             }
                         }
+                    } else if (info == null && (asked || attempt > 0)) {
+                        // The provider couldn't be asked, which isn't the same as having no episodes.
+                        LiveText(stringResource(if (asked) R.string.iptv_od_episodes_failed else R.string.iptv_od_loading_details), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                        Spacer(Modifier.height(8.dp))
+                        DialogPill(stringResource(R.string.action_retry), selected = false, focusRequester = first, onClick = { if (asked) attempt++ })
                     } else if (asked) {
                         LiveText(stringResource(R.string.iptv_od_no_episodes), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                     }
@@ -199,7 +205,7 @@ internal fun ProviderDetailDialog(
             }
         }
     }
-    LaunchedEffect(info) { delay(80); runCatching { first.requestFocus() } }
+    LaunchedEffect(info, asked) { delay(80); runCatching { first.requestFocus() } }
 }
 
 @Composable

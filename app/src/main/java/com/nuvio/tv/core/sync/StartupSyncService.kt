@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import javax.inject.Inject
@@ -115,6 +116,8 @@ class StartupSyncService @Inject constructor(
     private var activityPullFreshness = SurfacePullFreshness()
     private var foregroundPanelPullJob: Job? = null
     private var foregroundPanelPullFreshness = SurfacePullFreshness()
+    /** The account and profile whose settings, logins and add-ons have been put on this TV. */
+    private val accountPulled = MutableStateFlow<String?>(null)
     @Volatile
     private var forceSyncRequested: Boolean = false
     @Volatile
@@ -198,6 +201,32 @@ class StartupSyncService @Inject constructor(
                 if (started) forceSyncRequested = false
             }
             else -> Unit
+        }
+    }
+
+    /**
+     * Waits until the signed-in account's settings, logins and add-ons have come in for the profile in use.
+     * Nothing to wait for when signed out. Callers set their own time limit: without internet this never returns.
+     */
+    suspend fun awaitAccountPulled() {
+        val state = authManager.authState.value as? AuthState.FullAccount ?: return
+        accountPulled.first { it != null && it == pullKey(state.userId) }
+    }
+
+    /**
+     * Pulls [profileId]'s watch progress after Nuvio Sync became its progress source. [requestSyncNow]
+     * does not fit here: it applies the cloud profile settings first, and those still name the previous
+     * source until the new one is pushed. It is also skipped shortly after another full pull, and the
+     * progress cleared for the previous source would stay missing until the next one.
+     */
+    fun requestWatchProgressPull(profileId: Int) {
+        if (authManager.authState.value !is AuthState.FullAccount) return
+        scope.launch {
+            syncWatchProgressSnapshot(
+                profileId = profileId,
+                pushUnsynced = true,
+                failureMessage = "Failed to pull watch progress after a source change"
+            )
         }
     }
 
@@ -664,15 +693,18 @@ class StartupSyncService @Inject constructor(
     ) {
         profileSyncService.pullFromRemote().getOrElse { throw it }
         Log.d(TAG, "Pulled profiles from remote")
+        val pulledKey = (authManager.authState.value as? AuthState.FullAccount)?.let { "${it.userId}_p$profileId" }
+        var settingsPulled = false
 
         if (includeProfileSettings) {
-            profileSettingsSyncService.pullCurrentProfileFromRemote()
+            settingsPulled = profileSettingsSyncService.pullCurrentProfileFromRemote()
                 .onSuccess { applied ->
                     Log.d(TAG, "Profile settings blob pull completed for profile $profileId (applied=$applied)")
                 }
                 .onFailure { e ->
                     Log.e(TAG, "Failed to pull profile settings blob, keeping local settings", e)
                 }
+                .isSuccess
         }
 
         providerCredentialSyncService.syncFromRemote(profileId)
@@ -716,6 +748,7 @@ class StartupSyncService @Inject constructor(
                         removeMissingLocal = true
                     )
                     Log.d(TAG, "Pulled ${remoteAddonUrls.size} addons from remote for profile $profileId")
+                    if (settingsPulled) accountPulled.value = pulledKey
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to pull addons from remote, keeping local cache", e)
                 } finally {

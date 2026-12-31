@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">מידע של האפליקציה מחוץ ל-VPN</string>
+    <string name="iptv_vpn_around_fails">כשזה נכשל</string>
+    <string name="iptv_vpn_around_off">כבוי</string>
+    <string name="iptv_vpn_around_detail">במצב האפליקציה כולה, אם תוצאות, לוחות זמנים, תמונות, דירוגים או טריילרים לא נטענים דרך ה-VPN, הם נטענים דרך החיבור הרגיל שלך. האתרים האלה רואים אז את כתובת הבית שלך ומה מחפשים. ערוצים, סרטים, רשימות השמעה, מדריכים ותוספים נשארים ב-VPN.</string>
+</resources>

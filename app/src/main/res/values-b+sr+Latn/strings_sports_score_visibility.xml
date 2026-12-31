@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">Sakrijte rezultate</string>
     <string name="sports_hub_show_scores">Prikažite rezultate</string>
-    <string name="sports_hub_show_scores_hint">Izaberite Prikažite rezultate u Sports Hub-u.</string>
+    <string name="sports_hub_show_scores_hint">Izaberite Prikažite rezultate u Sport Hub-u.</string>
 </resources>

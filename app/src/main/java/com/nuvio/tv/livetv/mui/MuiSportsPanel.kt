@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -29,22 +33,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.ScoringPlay
+import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsFollows
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.cornerStatus
 import com.nuvio.tv.livetv.sports.displayStatus
+import com.nuvio.tv.livetv.sports.guideLine
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.ui.formatClock
@@ -139,9 +151,10 @@ private fun ColumnScope.PanelHighlight(
         PanelScoreBand(ev, now, use24h, hideScores)
         val mine = remember(matches, ev.id) { matches[ev.id].orEmpty().sortedByDescending { it.score } }
         if (mine.isNotEmpty() && ev.state != GameState.POST) {
-            MuiText(stringResource(
-                if (ev.state != GameState.LIVE || vm.settings.collectAsState().value.gameAutoplay == com.nuvio.tv.livetv.sports.SportsAutoplayMode.OFF) R.string.msp_on_n_channels_hold
-                else R.string.msp_on_n_channels_ok_plays, mine.size), size = 14, color = Color(0xFFCFD5DF))
+            val settings = vm.settings.collectAsState().value
+            MuiText(stringResource(holdOkChannelsHint(ev.state == GameState.LIVE,
+                settings.gameAutoplay != com.nuvio.tv.livetv.sports.SportsAutoplayMode.OFF, settings.videoWindow), mine.size),
+                size = 14, color = Color(0xFFCFD5DF))
         } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF))
         val league = SportsCatalog.league(ev.leagueId)
         val st = rememberSpotlightTable(vm, league, hideScores)
@@ -191,7 +204,11 @@ private fun PanelPlays(ev: SportsEvent, plays: List<ScoringPlay>) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 MuiText(listOfNotNull(p.clock.takeIf { it.isNotBlank() }, p.teamAbbr, p.text.takeIf { it.isNotBlank() }).joinToString(" · "), size = 13, modifier = Modifier.weight(1f))
                 if (p.awayScore != null && p.homeScore != null) {
-                    MuiText(if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}", size = 13, strong = true)
+                    MuiPlayScore(
+                        if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}",
+                        size = 13,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             }
         }
@@ -253,53 +270,138 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
-    val two = sides.size == 2 && sport != Sport.TENNIS
-    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
-    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
+    val two = sides.size == 2
+    val (c1, c2) = rememberEndColors(sides, league, sport)
+    val style = CardStyles.current
+    if (!slim && (style == CardStyle.STACKED || style == CardStyle.TILES)) { PanelPlates(ev, league, sport, sides, c1, c2, style, now, use24h, hideScores); return }
+    val end = if (slim) 66.dp else 104.dp
+    // The one-line form has no room for bands or tiles: Stacked and Tiles fade there.
+    val back = if (slim && style != CardStyle.SPLIT) CardStyle.GRADIENT else style
     Row(
-        Modifier.fillMaxWidth().height(if (slim) 47.dp else 104.dp).clip(RoundedCornerShape(16.dp)).sportsGradient(c1, c2).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().height(if (slim) 47.dp else 104.dp).clip(RoundedCornerShape(16.dp)).matchEnds(back, c1, c2, Mui.Card, end),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (two) MuiTeamLogo(sides[0].team, if (slim) 34.dp else 56.dp)
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val status = when (ev.state) {
-                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
-                GameState.PRE -> listOfNotNull(
-                    startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
-                    com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },
-                ).joinToString(" · ").uppercase(Locale.getDefault())
-                else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
-            }
+        val markSize = if (slim) 34.dp else 56.dp
+        Box(Modifier.width(end - 6.dp), contentAlignment = Alignment.Center) { EndMark(0, sides, league, sport, markSize) }
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val status = panelStatus(ctx, ev, now, use24h, hideScores)
             val statusColor = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF)
             if (slim) {
-                Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    when {
-                        !two -> MuiText(ev.title, size = 15, strong = true, modifier = Modifier.weight(1f, fill = false))
-                        ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 20, weight = FontWeight.Black)
-                        ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 18, weight = FontWeight.Black)
-                        else -> MuiText("vs", size = 18, weight = FontWeight.Black)
+                BoxWithConstraints(Modifier.padding(horizontal = 10.dp)) {
+                    val scoreRoom = if (status.isBlank()) maxWidth else maxWidth - 12.dp - SLIM_STATUS_ROOM
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        when {
+                            !two -> MuiText(ev.title, size = 15, strong = true, modifier = Modifier.weight(1f, fill = false))
+                            ev.hasScore && !hideScores -> PanelScore(sides, SLIM_SCORE_SIZES, Modifier.widthIn(max = scoreRoom))
+                            ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 18, weight = FontWeight.Black)
+                            else -> MuiText("vs", size = 18, weight = FontWeight.Black)
+                        }
+                        if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor, modifier = if (two) Modifier.weight(1f, fill = false) else Modifier)
                     }
-                    if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor, modifier = if (two) Modifier.weight(1f, fill = false) else Modifier)
                 }
                 return@Column
             }
             if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor)
             when {
                 !two -> MuiText(ev.title, size = 18, strong = true, maxLines = 2)
-                ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 32, weight = FontWeight.Black)
+                ev.hasScore && !hideScores -> PanelScore(sides, SCORE_SIZES, Modifier.padding(horizontal = 6.dp))
                 ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 28, weight = FontWeight.Black)
                 else -> MuiText("vs", size = 24, weight = FontWeight.Black)
             }
-            league?.let { SpotlightChip(it.name) }
+            val leader = if (two) null else remember(ev, hideScores) { faceFacts(ctx, ev, league, sides, hideScores).event?.rows?.firstOrNull() }
+            if (leader != null) MuiText(listOfNotNull(leader.pos, leader.name, leader.detail).joinToString(" "), size = 13, color = Color(0xFFCFD5DF))
+            else if (two) league?.let { MuiText(listOfNotNull(rememberSpread(ev, hideScores)?.short, it.name).joinToString(" · "), size = 13, color = Color(0xFFCFD5DF)) }
         }
-        if (two) MuiTeamLogo(sides[1].team, if (slim) 34.dp else 56.dp)
+        Box(Modifier.width(end - 6.dp), contentAlignment = Alignment.Center) { EndMark(1, sides, league, sport, markSize) }
     }
 }
+
+@Composable
+private fun panelStatus(ctx: android.content.Context, ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
+    GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
+    GameState.PRE -> listOfNotNull(
+        startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
+        com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },
+    ).joinToString(" · ").uppercase(Locale.getDefault())
+    else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
+}
+
+/** The game in short for Stacked and Tiles: the status and the league on a line, the bands or tiles under it. */
+@Composable
+private fun PanelPlates(
+    ev: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, sport: Sport, sides: List<Side>, c1: Color, c2: Color, style: CardStyle,
+    now: Long, use24h: Boolean, hideScores: Boolean,
+) {
+    val ctx = LocalContext.current
+    val facts = remember(ev, hideScores, ctx) { faceFacts(ctx, ev, league, sides, hideScores) }
+    val icon = if (sides.size == 2) null else androidx.compose.ui.graphics.vector.rememberVectorPainter(sportVector(sport))
+    // Bands and tiles have no place for the start time: it goes in front of how long until then.
+    val time = if (ev.state == GameState.PRE && ev.hasTime && sameDay(ev.startMs, now)) formatClock(ev.startMs, use24h) else null
+    val status = listOfNotNull(time, panelStatus(ctx, ev, now, use24h, hideScores).takeIf { it.isNotBlank() }).joinToString(" · ")
+    Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(Mui.Card).padding(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            MuiText(status, size = 12, weight = FontWeight.Bold, color = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF), modifier = Modifier.weight(1f))
+            val name = if (facts.event?.rows.isNullOrEmpty()) league?.name else ev.title
+            MuiText(listOfNotNull(rememberSpread(ev, hideScores)?.short, name).joinToString(" · "), size = 12, color = Color(0xFFCFD5DF), modifier = Modifier.widthIn(max = 170.dp))
+        }
+        FacePlates(style, facts, c1, c2, 0.94f, icon, Modifier.fillMaxWidth().weight(1f)) { i, size -> EndMark(i, sides, league, sport, size) }
+    }
+}
+
+/**
+ * Both scores in the largest of [sizes] that fits the room there is. When even the smallest is too wide (a Test match:
+ * "245 & 180/3 – 312 & 113/6"), each team gets its own line.
+ */
+@Composable
+private fun PanelScore(sides: List<Side>, sizes: List<Int>, modifier: Modifier = Modifier) {
+    val first = sides[0].score.orEmpty()
+    val second = sides[1].score.orEmpty()
+    val line = shortScore(first, second)
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val room = constraints.maxWidth
+        // The same letters as MuiText draws.
+        fun width(size: Int) = measurer.measure(
+            line, style.merge(TextStyle(fontSize = size.sp, fontWeight = FontWeight.Normal)), softWrap = false, maxLines = 1,
+        ).size.width
+        val size = remember(line, room, sizes, style, LocalDensity.current) { largestThatFits(sizes, room, ::width) }
+        if (size != null) MuiText(line, size = size, weight = FontWeight.Black)
+        else Text(
+            text = shortScore(first, second, between = " –\n"),
+            color = Mui.Text,
+            fontSize = sizes.last().sp,
+            lineHeight = (sizes.last() * 1.2f).sp,
+            fontWeight = FontWeight.Normal,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+    }
+}
+
+/** The first of [sizes] (largest first) whose [width] is at most [room], or null when none is. */
+internal fun largestThatFits(sizes: List<Int>, room: Int, width: (Int) -> Int): Int? = sizes.firstOrNull { width(it) <= room }
+
+/** Letter sizes for the score in the panel, and in its one-line form. */
+private val SCORE_SIZES = listOf(32, 28, 24, 21, 18)
+private val SLIM_SCORE_SIZES = listOf(20, 18, 16, 14)
+
+/** What a long score leaves for the status beside it in the one-line form. */
+private val SLIM_STATUS_ROOM = 52.dp
 
 private fun sameDay(a: Long, b: Long): Boolean {
     val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }
     val cb = java.util.Calendar.getInstance().apply { timeInMillis = b }
     return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) && ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
+}
+
+/**
+ * What a channel shows while the game is on, in the game page's words. Empty until the guide is [read], and for a
+ * sports add-on's own stream, which has no guide.
+ */
+internal fun liveChannelText(context: android.content.Context, ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, read: Boolean, now: Long, use24h: Boolean): String {
+    if (m.channel.sourceId == SportsAddonSource.SOURCE_ID || (!read && m.program == null)) return ""
+    return guideLine(context, ev, m, onNow, now, use24h).text
 }
 
 /**
@@ -310,20 +412,27 @@ private fun sameDay(a: Long, b: Long): Boolean {
 private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, noTable: Boolean, modifier: Modifier) {
     if (mine.isEmpty()) return
     val shown = mine.distinctBy { it.channel.key }.take(5)
-    val onNow by produceState<Map<String, EpgProgram?>>(emptyMap(), ev.id, now / 300_000L) {
-        value = runCatching { vm.repo.nowAndNext(shown.map { it.channel.key }.toSet()).mapValues { it.value.first } }.getOrDefault(emptyMap())
+    // Read again when the channels shown change; until then a new one hasn't been looked up.
+    val keys = shown.map { it.channel.key }.toSet()
+    val guide by produceState<Pair<Set<String>, Map<String, EpgProgram?>>?>(null, ev.id, keys, now / 300_000L) {
+        value = keys to runCatching { vm.repo.nowAndNext(keys).mapValues { it.value.first } }.getOrDefault(emptyMap())
     }
+    val ctx = LocalContext.current
     Column(modifier.clip(RoundedCornerShape(16.dp)).background(Mui.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelHeading(stringResource(R.string.msp_on_your_channels))
         shown.forEach { m ->
-            val p = onNow[m.channel.key]
+            val p = guide?.second?.get(m.channel.key)
+            val read = guide?.first?.contains(m.channel.key) == true
             val showsIt = m.program != null || p == null || p.startMs >= ev.startMs - 30 * 60_000L
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     MuiText(m.channel.name, size = 15, weight = FontWeight.SemiBold)
                     MuiText(
-                        if (showsIt || ev.state == GameState.LIVE) stringResource(R.string.msp_shows_it_at, formatClock(ev.startMs, use24h))
-                        else stringResource(R.string.msp_something_else_now, p?.title ?: ""),
+                        when {
+                            ev.state == GameState.LIVE -> liveChannelText(ctx, ev, m, p, read, now, use24h)
+                            showsIt -> stringResource(R.string.msp_shows_it_at, formatClock(ev.startMs, use24h))
+                            else -> stringResource(R.string.msp_something_else_now, p?.title ?: "")
+                        },
                         size = 12, color = Mui.Dim,
                     )
                 }

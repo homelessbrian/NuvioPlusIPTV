@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s követésének leállítása</string>
     <string name="mui_pin_league">%1$s rögzítése</string>
     <string name="mui_league_off_hint">Kiveszi a Saját sportok és a Tabellák közül</string>
-    <string name="mui_league_on_hint">Megjeleníti a Saját sportok és a Tabellák között</string>
+    <string name="mui_league_on_hint">Megjeleníti a Saját sportok és a Tabellák között. A követett ligákról is érkeznek eredményértesítések.</string>
     <string name="mui_league_from_team">%1$s egy követett csapat miatt van itt</string>
     <string name="mui_unfollow_team_hint">Az eltávolításhoz ne kövesse a csapatot</string>
     <string name="mui_no_league_matches">Nincs mérkőzés: %1$s</string>

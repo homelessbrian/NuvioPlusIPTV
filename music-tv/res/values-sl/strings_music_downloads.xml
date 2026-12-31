@@ -10,5 +10,7 @@
     <plurals name="music_dl_songs">
         <item quantity="one">%d pesem</item>
         <item quantity="other">%d pesmi</item>
-    </plurals>
+            <item quantity="two">%d pesmi</item>
+        <item quantity="few">%d pesmi</item>
+</plurals>
 </resources>

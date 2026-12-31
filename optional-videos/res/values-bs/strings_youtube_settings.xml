@@ -33,8 +33,8 @@
     <string name="nutube_set_reason_memory">"malo memorije"</string>
     <string name="nutube_set_on">"Uključeno"</string>
     <string name="nutube_set_off">"Isključeno"</string>
-    <string name="nutube_set_auto">"Auto"</string>
-    <string name="nutube_set_auto_height">"Auto (%1$dp)"</string>
+    <string name="nutube_set_auto">"Automatski"</string>
+    <string name="nutube_set_auto_height">"Automatski (%1$dp)"</string>
     <string name="nutube_set_format">"Format videa"</string>
     <string name="nutube_set_format_compat_sub">"Auto koristi H.264 na ovom uređaju za glatkiju reprodukciju. Odaberite H.264 ako video zapinje."</string>
     <string name="nutube_set_format_sub">"Auto daje prednost VP9, pa H.264, a AV1 ostavlja za kraj. Odaberite H.264 ako video zapinje."</string>

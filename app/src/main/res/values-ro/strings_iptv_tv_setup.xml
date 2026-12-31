@@ -37,12 +37,12 @@
     <string name="tv_setup_afr_on_reason">Acest ecran poate schimba rata de reîmprospătare (%1$s Hz), așa că filmele se redau la frecvența lor, fără sacadări.</string>
     <string name="tv_setup_afr_already">Deja activat. Acest ecran poate schimba rata de reîmprospătare (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Acest ecran oferă doar %1$s Hz, așa că schimbarea nu face nimic, dar poate întrerupe imaginea.</string>
-    <string name="tv_setup_live_afr_title">Potrivire frecvență cadre (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Potrivire frecvență cadre (TV live)</string>
     <string name="tv_setup_live_afr_on_reason">Acest ecran poate schimba rata de reîmprospătare, așa că canalele de 50 Hz și 60 Hz se redau fluid.</string>
     <string name="tv_setup_res_title">Potrivire rezoluție</string>
     <string name="tv_setup_res_choice">Stabilește dacă TV-ul sau acest dispozitiv mărește rezoluțiile mai mici. Care arată mai bine depinde de TV-ul tău, așa că alegerea îți aparține.</string>
     <string name="tv_setup_res_inert">Acest ecran are o singură rezoluție, așa că asta nu face nimic.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision Profil 7</string>
     <string name="tv_setup_dv7_dv_screen">Acest ecran afișează Dolby Vision: Auto convertește Profile 7 ca să se redea ca Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Acest ecran afișează HDR, dar nu Dolby Vision: Auto redă Profile 7 ca HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Acest ecran nu are HDR: Auto redă Profile 7 ca HDR10 simplu, pentru ca dispozitivul să îl convertească.</string>

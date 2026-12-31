@@ -122,10 +122,37 @@ internal object SharingTransfer {
         if(sourceProfile!=null && (!field.canCopy || rules.isExplicit(field,profile) || rules.isExplicit(field,sourceProfile))) return false
         if(field.ownerManaged) return sourceProfile==null
         if(!respectDeviceSync) return true
+        // "Applies to" must not take a setting away from Nuvio's account; only "Only this TV" does.
+        if(rules.handledByNuvio(field,profile)) return rules.canSync(field,profile)
         return !rules.isManaged(field,profile) && rules.canSync(field,profile)
     }
     fun coreAllowed(feature:String,key:String,profile:Int,sourceProfile:Int?=null,respectDeviceSync:Boolean=true):Boolean =
         SharingCatalog.fields.filter {it.coreFeature==feature && it.key==key}.all {allowed(it,profile,sourceProfile,respectDeviceSync)}
+    /**
+     * The keys a pull must not overwrite: held back until now (see [SharingRules.heldBefore]), or just shared
+     * from this TV. One this TV never changed counts too, so its usual value isn't replaced by an old one.
+     */
+    fun keepOnce(feature:String,localKeys:Collection<String>,profile:Int):Set<String> {
+        val rules=SharingPolicy.current
+        return SharingCatalog.fields.filter { it.coreFeature==feature &&
+            (rules.mustSend(it,profile) || (it.key in localKeys && rules.heldBefore(it,profile))) }.mapTo(HashSet()) { it.key }
+    }
+    /** Shared by another TV and not fetched yet: a push from here leaves the account's value alone. */
+    private fun awaited(feature:String,key:String,profile:Int):Boolean {
+        val rules=SharingPolicy.current
+        return SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && rules.mustFetch(it,profile) }
+    }
+    /** After an ordinary push: what was shared from here went up with it. */
+    fun sent(ids:Set<String>) {
+        if(!SharingPolicy.initialized || ids.isEmpty()) return
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.settled(ids),rules.revision) }
+    }
+    /** After a pull (and the push it may need) went through. [exchanged] is what was waiting when it began. */
+    fun handedBack(profile:Int,exchanged:Set<String>) {
+        if(!SharingPolicy.initialized) return
+        // A choice made at the same moment wins; the next pull tries again.
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.handBack(profile).settled(exchanged),rules.revision) }
+    }
     /** Keep blocked fields and unknown future fields in the server blob during replacement pushes. */
     fun core(view: JsonObject,from: JsonObject,profile: Int,preserveUnknown: Boolean=false,sourceProfile:Int?=null,respectDeviceSync:Boolean=true): JsonObject {
         val out=if(preserveUnknown) from.toMutableMap() else view.toMutableMap()
@@ -137,7 +164,7 @@ internal object SharingTransfer {
                 val incoming=(v as? JsonObject).orEmpty(); val previous=(f as? JsonObject).orEmpty()
                 val merged=if(preserveUnknown) previous.toMutableMap() else incoming.toMutableMap()
                 for(key in incoming.keys+previous.keys) {
-                    if(coreAllowed(feature,key,profile,sourceProfile,respectDeviceSync)) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
+                    if(coreAllowed(feature,key,profile,sourceProfile,respectDeviceSync) && !(preserveUnknown && awaited(feature,key,profile))) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
                     else { if(key in previous) merged[key]=previous.getValue(key) else merged.remove(key) }
                 }
                 out[feature]=JsonObject(merged)
@@ -164,6 +191,8 @@ internal object SharingTransfer {
         val obj=Json.parseToJsonElement(text).jsonObject
         require(obj["version"]?.jsonPrimitive?.intOrNull==1)
         val scope=SharingScope.valueOf(obj.getValue("scope").jsonPrimitive.content)
+        // An older version on another TV may still send what Nuvio's account now carries. Backups still restore it.
+        if(!force && !isShared(key) && SharingPolicy.current.handledByNuvio(field,profile)) return null
         val value=obj["value"].takeUnless { it==JsonNull }
         require(value==null || SharingSnapshot.valid(value))
         if(value!=null && field.valueType!=null && field.path.isEmpty()) require(value.jsonObject["t"]?.jsonPrimitive?.content==field.valueType) { "Invalid settings value type." }

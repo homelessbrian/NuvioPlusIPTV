@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"هذا الفيديو ليس لديه قناة للاشتراك فيها."</string>
     <string name="nutube_no_channel_hide">"هذا الفيديو ليس لديه قناة للاختباء."</string>
     <string name="nutube_this_channel">"هذه القناة"</string>
-    <string name="nutube_hidden">"مخفي: %1$s. قم بإعادته مرة أخرى إلى الإعدادات، ثم NuTube."</string>
+    <string name="nutube_hidden">"مخفي: %1$s. أعده من الإعدادات ثم البث المباشر + ثم الموسيقى وNuTube."</string>
     <string name="nutube_comments_newest_off">"الأحدث أولاً غير متاح لهذا الفيديو."</string>
     <string name="nutube_comments_off">"التعليقات مغلقة لهذا الفيديو."</string>
     <string name="nutube_comment_like_failed">"لا يمكن الإعجاب بهذا التعليق من هنا."</string>
@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"تغيير الترتيب"</string>
     <string name="nutube_set_order_sub">"اختر علامة تبويب، ثم حرّكها لأعلى أو لأسفل"</string>
     <string name="nutube_set_drawer_sub">"الحساب والتشغيل وما تراه"</string>
+    <string name="nutube_playback_stopped">"توقف التشغيل (%1$s). اضغط موافق لإعادة المحاولة أو رجوع للعودة."</string>
 </resources>

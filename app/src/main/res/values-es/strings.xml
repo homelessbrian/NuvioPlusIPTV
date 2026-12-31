@@ -1637,7 +1637,7 @@
     <string name="trakt_description">Sincroniza tu lista de deseos, progreso de visualización, continuar viendo, scrobbles y listas personales con Trakt.</string>
     <string name="trakt_connected_as">Conectado como %1$s</string>
     <string name="trakt_account_login">Inicio de sesión de cuenta</string>
-    <string name="trakt_awaiting_instruction">Ve a trakt.tv/activate e introduce este código:</string>
+    <string name="trakt_awaiting_instruction">Ve a auth.trakt.tv/activate e introduce este código:</string>
     <string name="trakt_waiting_approval">Esperando aprobación…</string>
     <string name="qr_login_approved">Inicio de sesión aprobado. Finalizando acceso…</string>
     <string name="qr_login_pending">Esperando aprobación en tu teléfono…</string>
@@ -2709,7 +2709,7 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="trakt_error_public_request_failed">Error en la solicitud a Trakt</string>
     <string name="trakt_error_list_not_found_or_private">Lista de Trakt no encontrada o no pública</string>
     <string name="trakt_error_rate_limit_reached">Límite de solicitudes de Trakt alcanzado</string>
-    <string name="trakt_status_enter_activation_code">Introduce el código en trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Introduce el código en auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sincronizando...</string>
     <string name="trakt_status_sync_completed">Sincronización completada</string>
     <string name="trakt_status_disconnected">Desconectado de Trakt</string>
@@ -3297,7 +3297,6 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Traductor</string>
-    <string name="contributor_role_maintainer">Mantenedor</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Cuerpo de respuesta vacío</string>
@@ -3680,4 +3679,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
 
     <string name="settings_home_screen_rows">Filas de la pantalla de inicio</string>
     <string name="settings_home_screen_rows_subtitle">Elige el orden de las filas en tu pantalla de inicio</string>
+    <string name="settings_content_discovery_addons_subtitle">Administra complementos, el orden de los catálogos y las colecciones</string>
 </resources>

@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">Skjul resultater</string>
     <string name="sports_hub_show_scores">Vis resultater</string>
-    <string name="sports_hub_show_scores_hint">Vælg Vis resultater i Sports Hub.</string>
+    <string name="sports_hub_show_scores_hint">Vælg Vis resultater i Sport Hub.</string>
 </resources>

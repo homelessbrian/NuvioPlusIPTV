@@ -19,6 +19,8 @@ import kotlin.random.Random
  */
 internal object AccountSwitches {
     const val KEY = "setup_sync_switches_v1"
+    /** In front of a setting's key: 1 is only this profile, 0 is all profiles. */
+    private const val SCOPE = "scope/"
     private const val VPN = "live/vpn_profiles_v1"
     private val token = Regex("[01][0-9a-f]{16}")
     private val localToken = Regex("[LRA][01][0-9a-f]{16}")
@@ -27,8 +29,21 @@ internal object AccountSwitches {
 
     fun choose(rules: SharingRules, field: SharingField, profile: Int, on: Boolean): SharingRules {
         val key = if (rules.scope(field, profile) == SharingScope.ALL_PROFILES) field.id else field.id + "@" + profile
-        return edit(rules.withSync(field, profile, on).manage(field, profile), key, on)
+        return edit(rules.withSync(field, profile, on).manage(field, profile).sendingFrom(field, profile), key, on)
     }
+
+    /**
+     * All profiles or only this one, for a setting the Nuvio account carries: its value travels there, so the
+     * choice itself has to travel here. Every other setting's choice goes along with its value.
+     * [joining]: a profile that isn't the main one takes up what is already for all profiles.
+     */
+    fun chooseScope(rules: SharingRules, field: SharingField, profile: Int, scope: SharingScope, joining: Boolean = false): SharingRules {
+        val next = if (joining) rules.join(field, profile).settled(setOf("${field.id}@$profile")) else rules.withScope(field, profile, scope).manage(field, profile)
+        return if (scopeTravels(field) && next.canSync(field, profile)) edit(next, "$SCOPE${field.id}@$profile", scope == SharingScope.THIS_PROFILE)
+        else next
+    }
+
+    private fun scopeTravels(field: SharingField) = field.canCopy && field.deviceOnly == null && field.nuvioSynced
 
     fun choosePart(rules: SharingRules, name: String, on: Boolean): SharingRules {
         if (name == "VPN") return choose(rules, SharingCatalog.byId.getValue(VPN), 1, on)
@@ -75,23 +90,34 @@ internal object AccountSwitches {
     fun read(raw: String?): Map<String, String> = if (raw.isNullOrEmpty()) emptyMap()
         else decode(Json.parseToJsonElement(raw)).mapKeys { localKey(it.key) }
 
+    /** A setting shared from here is announced once its value is in the Nuvio account, so others don't fetch too early. */
     fun encode(rules: SharingRules): String =
-        JsonObject(rules.switches.mapKeys { wireKey(it.key) }.mapValues { JsonPrimitive(it.value.drop(1)) }).toString()
+        JsonObject(rules.switches.filterKeys { it.removePrefix(SCOPE) !in rules.toSend }.mapKeys { wireKey(it.key) }.mapValues { JsonPrimitive(it.value.drop(1)) }).toString()
 
     /** A pending local flip wins until its upload succeeds. Unrelated switches merge independently. */
     fun receive(rules: SharingRules, remote: Map<String, String>): SharingRules {
         var next = rules
         val changes = rules.switches.toMutableMap()
-        for ((key, value) in remote) {
+        // Who a setting is for comes last: whether it is shared at all decides if it matters here.
+        for ((key, value) in remote.entries.sortedBy { it.key.startsWith(SCOPE) }) {
             val saved = rules.switches[key]
             if (saved?.startsWith("L") == true || saved?.drop(1) == value) continue
-            if (!key.startsWith("part/")) {
+            if (key.startsWith(SCOPE)) {
+                val own = key.removePrefix(SCOPE)
+                val field = SharingCatalog.byId[own.substringBeforeLast('@')]
+                val profile = own.substringAfterLast('@').toIntOrNull() ?: 0
+                // A TV that keeps the setting to itself also keeps its own choice of who it is for.
+                if (field != null && scopeTravels(field) && profile in 1..20 && (next.canSync(field, profile) || next.sync[own] == true)) {
+                    val scope = if (value[0] == '1') SharingScope.THIS_PROFILE else SharingScope.ALL_PROFILES
+                    next = next.withScope(field, profile, scope).manage(field, profile).fetchingFor(field, profile)
+                }
+            } else if (!key.startsWith("part/")) {
                 val field = SharingCatalog.byId[key.substringBeforeLast('@')]
                 if (field != null) {
                     if (field.ownerManaged || field.deviceOnly != null) continue
                     val profile = if ('@' in key) key.substringAfterLast('@').toIntOrNull() ?: continue else 1
                     if (profile !in 1..20 || (!field.profiled && key != field.id)) continue
-                    next = next.copy(sync = next.sync + (key to (value[0] == '1'))).manage(field, profile)
+                    next = next.copy(sync = next.sync + (key to (value[0] == '1'))).manage(field, profile).fetchingFor(field, profile)
                 }
             }
             // Preserve switches from the other platform without applying unknown fields.

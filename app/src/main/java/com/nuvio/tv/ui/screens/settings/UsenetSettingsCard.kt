@@ -33,65 +33,81 @@ internal fun UsenetSettingsCard(
         SettingsToggleRow(title = stringResource(R.string.usenet_self_hosted),
             subtitle = stringResource(R.string.usenet_self_hosted_description),
             checked = configuration.allowPrivateNetwork,
-            onToggle = { update(configuration.copy(allowPrivateNetwork = !configuration.allowPrivateNetwork)) })
+            onToggle = { update(configuration.copy(allowPrivateNetwork = !configuration.allowPrivateNetwork)) },
+            choice = "shared:usenet_performance/allowPrivateNetwork")
         SettingsActionRow(title = stringResource(R.string.usenet_search_user_agent),
             subtitle = stringResource(R.string.usenet_search_user_agent_description),
             value = if (configuration.searchUserAgent.isBlank()) stringResource(R.string.usenet_user_agent_default, configuration.searchAgent)
                 else configuration.searchAgent,
-            onClick = { picker = "searchUserAgent" })
+            onClick = { picker = "searchUserAgent" },
+            choice = "shared:usenet_performance/searchUserAgent")
         SettingsActionRow(title = stringResource(R.string.usenet_download_user_agent),
             subtitle = stringResource(R.string.usenet_download_user_agent_description),
             value = if (configuration.downloadUserAgent.isBlank()) stringResource(R.string.usenet_user_agent_default, configuration.downloadAgent)
                 else configuration.downloadAgent,
-            onClick = { picker = "downloadUserAgent" })
+            onClick = { picker = "downloadUserAgent" },
+            choice = "shared:usenet_performance/downloadUserAgent")
         SettingsToggleRow(title = stringResource(R.string.usenet_fallback),
             subtitle = stringResource(R.string.usenet_fallback_description),
             checked = configuration.fallbackEnabled,
-            onToggle = { update(configuration.copy(fallbackEnabled = !configuration.fallbackEnabled)) })
+            onToggle = { update(configuration.copy(fallbackEnabled = !configuration.fallbackEnabled)) },
+            choice = "shared:usenet_performance/fallbackEnabled")
         SettingsActionRow(title = stringResource(R.string.usenet_fallback_max_attempts),
             subtitle = stringResource(R.string.usenet_fallback_max_attempts_description),
-            value = configuration.fallbackMaxAttempts.toString(), onClick = { picker = "fallbackAttempts" })
+            value = configuration.fallbackMaxAttempts.toString(), onClick = { picker = "fallbackAttempts" },
+            choice = "shared:usenet_performance/fallbackMaxAttempts")
         SettingsToggleRow(title = stringResource(R.string.usenet_hole_filling),
             subtitle = stringResource(R.string.usenet_hole_filling_description),
             checked = configuration.holeFilling,
-            onToggle = { update(configuration.copy(holeFilling = !configuration.holeFilling)) })
+            onToggle = { update(configuration.copy(holeFilling = !configuration.holeFilling)) },
+            choice = "shared:usenet_performance/holeFilling")
         if (configuration.holeFilling) {
             SettingsActionRow(title = stringResource(R.string.usenet_max_missing_articles),
                 subtitle = stringResource(R.string.usenet_max_missing_articles_description),
-                value = configuration.maxMissingArticles.toString(), onClick = { picker = "missingArticles" })
+                value = configuration.maxMissingArticles.toString(), onClick = { picker = "missingArticles" },
+                choice = "shared:usenet_performance/maxMissingArticles")
             SettingsActionRow(title = stringResource(R.string.usenet_max_consecutive_missing),
                 subtitle = stringResource(R.string.usenet_max_consecutive_missing_description),
-                value = configuration.maxConsecutiveMissing.toString(), onClick = { picker = "consecutiveMissing" })
+                value = configuration.maxConsecutiveMissing.toString(), onClick = { picker = "consecutiveMissing" },
+                choice = "shared:usenet_performance/maxConsecutiveMissing")
         }
         SettingsToggleRow(title = stringResource(R.string.usenet_prefetch_results),
             subtitle = stringResource(R.string.usenet_prefetch_results_description),
             checked = configuration.prefetchResults,
-            onToggle = { update(configuration.copy(prefetchResults = !configuration.prefetchResults)) })
+            onToggle = { update(configuration.copy(prefetchResults = !configuration.prefetchResults)) },
+            choice = "shared:usenet_performance/prefetchResults")
         SettingsToggleRow(title = stringResource(R.string.usenet_cache_nzb),
             subtitle = stringResource(R.string.usenet_cache_nzb_description),
             checked = configuration.cacheNzb,
-            onToggle = { update(configuration.copy(cacheNzb = !configuration.cacheNzb)) })
+            onToggle = { update(configuration.copy(cacheNzb = !configuration.cacheNzb)) },
+            choice = "shared:usenet_performance/cacheNzb")
         SettingsToggleRow(title = stringResource(R.string.usenet_fast_mkv),
             subtitle = stringResource(R.string.usenet_fast_mkv_description),
             checked = configuration.fastMkvStartup,
-            onToggle = { update(configuration.copy(fastMkvStartup = !configuration.fastMkvStartup)) })
+            onToggle = { update(configuration.copy(fastMkvStartup = !configuration.fastMkvStartup)) },
+            choice = "shared:usenet_performance/fastMkvStartup")
         SettingsToggleRow(title = stringResource(R.string.usenet_fast_nzb),
             subtitle = stringResource(R.string.usenet_fast_nzb_description),
             checked = configuration.fastNzbFetch,
-            onToggle = { update(configuration.copy(fastNzbFetch = !configuration.fastNzbFetch)) })
+            onToggle = { update(configuration.copy(fastNzbFetch = !configuration.fastNzbFetch)) },
+            choice = "shared:usenet_performance/fastNzbFetch")
         SettingsToggleRow(title = stringResource(R.string.usenet_prewarm),
             subtitle = stringResource(R.string.usenet_prewarm_description),
             checked = configuration.prewarmOnLaunch,
-            onToggle = { update(configuration.copy(prewarmOnLaunch = !configuration.prewarmOnLaunch)) })
+            onToggle = { update(configuration.copy(prewarmOnLaunch = !configuration.prewarmOnLaunch)) },
+            choice = "shared:usenet_performance/prewarmOnLaunch")
         SettingsActionRow(title = stringResource(R.string.usenet_profile),
             subtitle = stringResource(R.string.usenet_profile_description),
-            value = profiles.first { it.value == configuration.profile }.title, onClick = { picker = "profile" })
+            value = profiles.first { it.value == configuration.profile }.title, onClick = { picker = "profile" },
+            choice = "shared:usenet_performance/profile")
         SettingsActionRow(title = stringResource(R.string.usenet_read_ahead),
             subtitle = stringResource(R.string.usenet_read_ahead_description),
-            value = configuration.readAhead.takeIf { it > 0 }?.toString() ?: automatic, onClick = { picker = "ahead" })
+            value = configuration.readAhead.takeIf { it > 0 }?.toString() ?: automatic, onClick = { picker = "ahead" },
+            choice = "shared:usenet_performance/readAhead")
         SettingsActionRow(title = stringResource(R.string.usenet_connections),
             subtitle = stringResource(R.string.usenet_connections_description),
-            value = configuration.maxConnections.takeIf { it > 0 }?.toString() ?: automatic, onClick = { picker = "connections" })
+            value = configuration.maxConnections.takeIf { it > 0 }?.toString() ?: automatic, onClick = { picker = "connections" },
+            choice = "shared:usenet_performance/maxConnections")
     }
     when (picker) {
         "missingArticles" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_max_missing_articles),

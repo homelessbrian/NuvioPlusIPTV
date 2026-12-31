@@ -1569,7 +1569,7 @@
     <string name="trakt_description">Sincroniza a tua lista de interesses, progresso de visualização, continuar a ver, scrobbles e listas pessoais com o Trakt.</string>
     <string name="trakt_connected_as">Ligado como %1$s</string>
     <string name="trakt_account_login">Iniciar sessão na conta</string>
-    <string name="trakt_awaiting_instruction">Vai a trakt.tv/activate e introduz este código:</string>
+    <string name="trakt_awaiting_instruction">Vai a auth.trakt.tv/activate e introduz este código:</string>
     <string name="trakt_waiting_approval">A aguardar aprovação…</string>
     <string name="qr_login_approved">Início de sessão aprovado. A concluir…</string>
     <string name="qr_login_pending">A aguardar aprovação no teu telemóvel…</string>
@@ -2604,7 +2604,7 @@
     <string name="trakt_error_public_request_failed">O pedido ao Trakt falhou</string>
     <string name="trakt_error_list_not_found_or_private">Lista do Trakt não encontrada ou não pública</string>
     <string name="trakt_error_rate_limit_reached">Limite de pedidos do Trakt atingido</string>
-    <string name="trakt_status_enter_activation_code">Introduz o código em trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Introduz o código em auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">A sincronizar...</string>
     <string name="trakt_status_sync_completed">Sincronização concluída</string>
     <string name="trakt_status_disconnected">Desligado do Trakt</string>
@@ -3192,7 +3192,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Tradutor</string>
-    <string name="contributor_role_maintainer">Responsável de manutenção</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Corpo da resposta vazio</string>
@@ -3542,4 +3541,5 @@
     <string name="autosync_status_failed">Falhou</string>
     <string name="stream_resume_from_time">Retomar a partir de %1$s</string>
     <string name="stream_resume_from_percent">Retomar a partir de %1$d%%</string>
+    <string name="settings_content_discovery_addons_subtitle">Gere extensões, ordem dos catálogos e coleções</string>
 </resources>

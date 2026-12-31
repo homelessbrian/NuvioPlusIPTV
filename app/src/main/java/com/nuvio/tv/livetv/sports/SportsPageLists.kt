@@ -100,7 +100,7 @@ internal object SportsPageLists {
                     val finished = if (ev.hasTime) ev.startMs else minOf(ev.endMs ?: ev.startMs, now)
                     finished in dayStart until dayEnd
                 }
-                ev.hasTime -> ev.startMs in dayStart until dayEnd
+                ev.hasTime -> SportsEventListings.dayMoment(ev, now) in dayStart until dayEnd
                 // A tournament or race weekend still to come: on the day it starts only.
                 ev.state == GameState.PRE -> ev.startMs in dayStart until dayEnd
                 // One under way: today and the days ahead it still runs (not the days before today).

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Quitter la TV en pause ?</string>
+    <string name="leave_paused_text">Vous perdrez l’endroit où vous en étiez sur cette chaîne.</string>
+    <string name="leave_paused_keep">Continuer à regarder</string>
+    <string name="leave_paused_change">Changer de chaîne</string>
+    <string name="stalker_box_type">Type de boîtier</string>
+</resources>

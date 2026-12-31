@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">繞過 VPN 的應用程式資訊</string>
+    <string name="iptv_vpn_around_fails">載入失敗時</string>
+    <string name="iptv_vpn_around_off">關閉</string>
+    <string name="iptv_vpn_around_detail">在整個應用程式模式下，如果比分、賽程、圖片、評分或預告片無法透過 VPN 載入，會改用您的一般連線載入。這些網站將看到您家中的位址以及您查詢的內容。頻道、影片、播放清單、節目表和附加元件仍走 VPN。</string>
+</resources>

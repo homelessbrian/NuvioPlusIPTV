@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">معلومات التطبيق خارج VPN</string>
+    <string name="iptv_vpn_around_fails">عند الفشل</string>
+    <string name="iptv_vpn_around_off">معطّل</string>
+    <string name="iptv_vpn_around_detail">في وضع التطبيق بالكامل، إذا لم تُحمَّل النتائج أو المواعيد أو الصور أو التقييمات أو المقاطع الدعائية عبر VPN، تُحمَّل عبر اتصالك العادي. عندها ترى تلك المواقع عنوان منزلك وما تبحث عنه. تبقى القنوات والأفلام وقوائم التشغيل وأدلة البرامج والإضافات داخل VPN.</string>
+</resources>

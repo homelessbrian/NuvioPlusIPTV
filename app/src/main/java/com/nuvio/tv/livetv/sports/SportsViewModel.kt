@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -159,7 +160,7 @@ class SportsViewModel @Inject constructor(
     }
 
     internal val profile = profiles.activeProfileId
-    private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
+    private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
 
     internal val pageData: StateFlow<SportsPageSet?> = kotlinx.coroutines.flow.combine(
         kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, knownGames, matches) { q, ev, kn, m ->
@@ -288,10 +289,10 @@ class SportsViewModel @Inject constructor(
         videoJob = viewModelScope.launch {
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
-            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_sports_opening_video))
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_sports_opening_video))
             val ch = runCatching { repo.playableVideo(m.channel) }.getOrNull()
             if (ch == null) {
-                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_sports_video_cant_play))
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_sports_video_cant_play))
                 return@launch
             }
             if (request != playbackRequest || !stillAllowed()) return@launch
@@ -318,6 +319,12 @@ class SportsViewModel @Inject constructor(
         .distinctUntilChanged()
         .onEach { key -> if (key != windowSelection.value?.key) windowSelection.value = null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The window's channel is really playing ([onAirKey]): only then do the PLAYING tags show. */
+    val onAir: StateFlow<Boolean> = playback.state
+        .map { onAirKey(it) != null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Resolve once across all games, even if the highlighted row only contains one of them. */
     internal val sportsWindow: StateFlow<SportsWindow?> = combine(
@@ -392,6 +399,17 @@ class SportsViewModel @Inject constructor(
         playback.stop()
     }
 
+    /**
+     * The window is on screen: offer its live channel to Modern Home, as the Guide's preview does
+     * ("Keep Live TV playing on Home").
+     */
+    internal fun offerWindowToHome(keep: Boolean) {
+        playback.guidePreview = sportsHomeOffer(
+            keep && profiles.activeProfileReady.value, profiles.activeProfileId.value,
+            playback.state.value.takeIf { it.catchupTitle == null }?.channelKey
+        )
+    }
+
     /** Plays the channel in the Sports page's window (no full screen), remembered as last watched. */
     fun playHere(m: ChannelMatch) {
         previewReturn.cancel()
@@ -440,6 +458,9 @@ class SportsViewModel @Inject constructor(
         val f = SportsFollows.fromJson(livePrefs.sportsMineJson.first())
         return !f.setUp && f.isEmpty
     }
+
+    /** The card designs haven't been shown to this profile yet. */
+    suspend fun asksCardStyle(): Boolean = !SportsFollows.fromJson(livePrefs.sportsMineJson.first()).cardStyleAsked
 
     /**
      * Records [ev] on [m]'s channel: from 5 minutes before the start (or Live TV's own "record

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.inAppLanguage
 import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import androidx.compose.foundation.background
@@ -86,6 +87,9 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 import com.nuvio.tv.livetv.mui.muiPageFrame
+
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
 
 /**
  * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
@@ -182,7 +186,7 @@ class RecordingsViewModel @Inject constructor(
                 livePrefs.settings.map { it.recordingStorage }.distinctUntilChanged()
             ) { _, _, wanted -> wanted }.collectLatest { wanted ->
                 runCatching {
-                    val context = recorder.appContext
+                    val context = recorder.appContext.inAppLanguage()
                     val all = RecordingStorage.choices(context)
                     val current = all.firstOrNull { it.id == wanted } ?: all.firstOrNull { it.isDevice }
                     val free = when {
@@ -235,8 +239,8 @@ class RecordingsViewModel @Inject constructor(
     /** "Saving from catch-up at 7:10 PM", "Not ready yet: trying again at 7:40 PM (2 of 3)". */
     fun catchupNote(s: RecordingSchedule): String {
         val at = scheduler.startsAt(s)
-        val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(at))
-        val context = recorder.appContext
+        val time = java.text.SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", java.util.Locale.getDefault()).format(java.util.Date(at))
+        val context = recorder.appContext.inAppLanguage()
         return when {
             s.attempts > 0 -> context.getString(R.string.iptv_rec_catchup_retry, time, s.attempts + 1, LiveTvRecordingScheduler.MAX_TRIES + 1)
             at <= System.currentTimeMillis() -> context.getString(R.string.iptv_rec_catchup_saving_now)
@@ -293,9 +297,65 @@ class RecordingsViewModel @Inject constructor(
         if (todo.isEmpty()) return
         viewModelScope.launch {
             for (r in todo) {
-                // Sports recordings: the channel's logo (game titles found random films).
+                if (showGame(r)) continue
+                // Another sports recording: the channel's logo (game titles found random films).
                 val poster = runCatching { posterOf(askOf(r)) }.getOrNull()
                 if (poster != null && currentTitle(r)) _posters.value = _posters.value + (r.id to poster)
+            }
+        }
+        watchGames()
+    }
+
+    // ---- Games: a card with both teams in the design picked in Sports settings, never the score.
+    private val sportsRepo by lazy {
+        runCatching {
+            dagger.hilt.android.EntryPointAccessors.fromApplication(
+                recorder.appContext, com.nuvio.tv.livetv.sports.SportsEntryPoint::class.java
+            ).sportsRepository()
+        }.getOrNull()
+    }
+    private var gamesJob: kotlinx.coroutines.Job? = null
+    private val _scheduledGames = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** Schedule id -> its game's card, for the Scheduled tab. */
+    val scheduledGames: StateFlow<Map<String, String>> = _scheduledGames.asStateFlow()
+    private var lastSchedules: List<RecordingSchedule> = emptyList()
+
+    /** Shows [r]'s game card in the poster's place; false when it isn't a game that's known. */
+    private suspend fun showGame(r: LiveTvRecording): Boolean {
+        val repo = sportsRepo ?: return false
+        val game = kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { RecordingGames.gameOf(recorder.appContext, repo, r) }.getOrNull() } ?: return false
+        val card = RecordingGames.card(recorder.appContext, repo, r.id, game) ?: return false
+        if (currentTitle(r)) _posters.value = _posters.value + (r.id to card)
+        return true
+    }
+
+    fun loadScheduledGames(list: List<RecordingSchedule>) {
+        lastSchedules = list
+        _scheduledGames.value = _scheduledGames.value.filterKeys { id -> list.any { it.id == id } }
+        watchGames()
+    }
+
+    /** The scores may load after this page, and the design can change while it's open. */
+    private fun watchGames() {
+        val repo = sportsRepo ?: return
+        if (gamesJob != null) gamesJob?.cancel()
+        gamesJob = viewModelScope.launch {
+            var design: String? = null
+            kotlinx.coroutines.flow.combine(repo.known, repo.matches, repo.settings) { _, _, s -> s.cardDesign }.collectLatest { picked ->
+                kotlinx.coroutines.delay(400)
+                val redraw = design != null && design != picked
+                val since = System.currentTimeMillis() - 8L * 24 * 3_600_000L
+                for (r in lastRecordings) {
+                    val shown = _posters.value[r.id]
+                    if (if (shown == null) r.startedAtMs > since else redraw && shown.startsWith("file:")) showGame(r)
+                }
+                for (s in lastSchedules) {
+                    if (!redraw && s.id in _scheduledGames.value) continue
+                    val listing = com.nuvio.tv.livetv.model.EpgProgram(s.startMs, s.stopMs, s.title, description = s.description, episode = s.episode)
+                    val game = kotlinx.coroutines.withContext(Dispatchers.Default) { RecordingGames.find(repo, s.channel.key, listing) } ?: continue
+                    RecordingGames.card(recorder.appContext, repo, "schedule:" + s.id, game)?.let { _scheduledGames.value = _scheduledGames.value + (s.id to it) }
+                }
+                design = picked
             }
         }
     }
@@ -606,6 +666,7 @@ class RecordingsViewModel @Inject constructor(
     fun stop(rec: LiveTvRecording) = recorder.stop(rec.id)
     fun delete(rec: LiveTvRecording) {
         recorder.delete(rec.id)
+        RecordingGames.forget(recorder.appContext, rec.id)
         runCatching { artPrefs.edit().remove(rec.id).apply() }
         runCatching { aboutPrefs.edit().remove(rec.id).apply() }
     }
@@ -768,6 +829,8 @@ fun RecordingsScreen(
     // Watch on the Recording now strip (Up from the list lands there).
     // Posters for the shows set to record (the recordings' own are looked up above).
     val titlePosters by viewModel.titlePosters.collectAsStateWithLifecycle()
+    val scheduledGames by viewModel.scheduledGames.collectAsStateWithLifecycle()
+    LaunchedEffect(schedules) { viewModel.loadScheduledGames(schedules) }
     LaunchedEffect(schedules, seriesRules, repeatRules) {
         viewModel.loadTitlePosters(
             schedules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, !it.episode.isNullOrBlank()) } +
@@ -851,7 +914,8 @@ fun RecordingsScreen(
                 )
             }
             Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
-            if (lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)) {
+            val hasLocked = lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)
+            if (hasLocked) {
                 Box(Modifier.muiStep(steps, 1)) {
                     PillButton(
                         androidx.compose.ui.res.stringResource(R.string.iptv_guide_locked) + " ($lockedCount) · " +
@@ -865,7 +929,8 @@ fun RecordingsScreen(
                 Spacer(Modifier.height(16.dp))
             }
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // Locked recordings are still recordings: the button above is all there is to say.
+                if (!hasLocked) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         LiveText(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_title), size = 20.sp, weight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
@@ -920,8 +985,9 @@ fun RecordingsScreen(
             Box(Modifier.fillMaxWidth().weight(1f).then(if (modern) Modifier.muiStep(steps, 4, free = true) else Modifier)) {
                 when (tab) {
                     TAB_RECORDED -> {
-                        if (done.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
-                        else if (modern) MuiRecordedTab(
+                        if (done.isEmpty()) {
+                            if (!hasLocked) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
+                        } else if (modern) MuiRecordedTab(
                             entries = entries,
                             posters = posters,
                             titlePosters = titlePosters,
@@ -998,7 +1064,7 @@ fun RecordingsScreen(
                         if (schedules.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_scheduled))
                         else ScheduledByDay(
                             schedules = schedules,
-                            posterOf = { titlePosters[posterKey(it.title)] },
+                            posterOf = { scheduledGames[it.id] ?: titlePosters[posterKey(it.title)] },
                             channelLine = { withPlaylist(it.channel.name, it.channel.sourceId) },
                             noteOf = {
                                 when {
@@ -1654,7 +1720,8 @@ private fun RecordingNowCard(
     var watchFocused by remember { mutableStateOf(false) }
     var stopFocused by remember { mutableStateOf(false) }
     val (bg, ring) = cardColors(watchFocused || stopFocused)
-    val time = SimpleDateFormat("h:mm a", Locale.getDefault())
+    val use24h = com.nuvio.tv.livetv.mui.Mui.use24h
+    val time = remember(use24h) { SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", Locale.getDefault()) }
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
     val fraction = recordingProgress(rec, nowMs)
@@ -1771,7 +1838,7 @@ internal const val TAB_SERIES = 2
 private const val POSTER_COLUMNS = 6
 
 /** The same title written a little differently ("The Chase", "the chase ") finds the same poster. */
-internal fun posterKey(title: String): String = title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+internal fun posterKey(title: String): String = title.trim().lowercase(Locale.ROOT).replace(WHITE_SPACE_RUN, " ")
 
 /** Recorded, Scheduled or Series: the one you're on filled in, the highlight its own ring. Highlighting it opens it. */
 @Composable
@@ -2198,7 +2265,7 @@ private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist:
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
     val day = SimpleDateFormat("EEE d MMM", Locale.getDefault())
-    val time = SimpleDateFormat("h:mm a", Locale.getDefault())
+    val time = SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault())
     val aired = if (rec.programStartMs > 0 && rec.programStopMs > rec.programStartMs)
         day.format(Date(rec.programStartMs)) + ", " + time.format(Date(rec.programStartMs)) + " – " + time.format(Date(rec.programStopMs))
     else day.format(Date(rec.startedAtMs)) + ", " + time.format(Date(rec.startedAtMs))
@@ -2254,17 +2321,23 @@ private fun savedOnLabel(context: android.content.Context, storage: RecordingsVi
 
 internal fun dateLabel(context: android.content.Context, ms: Long): String {
     val day = shortDayLabel(context, ms)
-    return context.getString(R.string.iptv_rec_date_time, day, SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(ms)))
+    return context.getString(R.string.iptv_rec_date_time, day, SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault()).format(Date(ms)))
 }
 
-/** Whole days from today to the day [ms] falls on (0 = today, 1 = tomorrow, -1 = yesterday). */
-private fun dayOffset(ms: Long): Long {
-    val cal = java.util.Calendar.getInstance()
-    fun dayIndex(t: Long): Long {
+/**
+ * Whole days from today to the day [ms] falls on (0 = today, 1 = tomorrow, -1 = yesterday).
+ * Counted between the two local midnights, so it also holds across New Year and clock changes.
+ */
+internal fun dayOffset(ms: Long, now: Long = System.currentTimeMillis(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+    val cal = java.util.Calendar.getInstance(zone)
+    fun dayStart(t: Long): Long {
         cal.timeInMillis = t
-        return cal.get(java.util.Calendar.YEAR) * 400L + cal.get(java.util.Calendar.DAY_OF_YEAR)
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
     }
-    return dayIndex(ms) - dayIndex(System.currentTimeMillis())
+    // A day is 23 or 25 hours long when the clocks change: round to the nearest whole day.
+    return Math.floorDiv(dayStart(ms) - dayStart(now) + 12 * 3_600_000L, 86_400_000L)
 }
 
 /** "Today", "Tomorrow", "Yesterday", the weekday within a week, else the date. */

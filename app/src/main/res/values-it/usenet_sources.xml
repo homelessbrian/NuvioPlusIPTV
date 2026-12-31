@@ -1,8 +1,8 @@
 <resources>
     <string name="usenet_sources_title">Sorgenti Usenet integrate</string>
     <string name="usenet_builtin_enabled">Cerca negli indexer integrati</string>
-    <string name="usenet_builtin_description">Trova gli NZB e riproducili direttamente con i tuoi provider. Le credenziali restano su questo dispositivo, in questo profilo.</string>
-    <string name="usenet_notice_body">Nuvio si collega ai tuoi indexer e provider Usenet direttamente da questo dispositivo, con i tuoi account. Nulla passa da server di Nuvio o condivisi.\n\n• I tuoi indexer e provider vedono l\'indirizzo IP di questo dispositivo, come qualsiasi altra app che usi in casa.\n• Chiavi API e credenziali restano su questo dispositivo, in questo profilo.\n• Ogni ricerca consuma richieste API su ogni indexer abilitato. Agli indexer con limiti bassi assegna una priorità più bassa e attiva Cerca nelle priorità inferiori solo come riserva.\n• Ogni indexer e provider applica comunque le proprie regole e i propri limiti.</string>
+    <string name="usenet_builtin_description">Trova gli NZB e riproducili direttamente con i tuoi provider. Chiavi API e credenziali sono salvate in questo profilo e si sincronizzano, crittografate, con le tue playlist.</string>
+    <string name="usenet_notice_body">Nuvio si collega ai tuoi indexer e provider Usenet direttamente da questo dispositivo, con i tuoi account. Nulla passa da server di Nuvio o condivisi.\n\n• I tuoi indexer e provider vedono l\'indirizzo IP di questo dispositivo, come qualsiasi altra app che usi in casa.\n• Chiavi API e credenziali sono salvate in questo profilo e si sincronizzano, crittografate, con le tue playlist.\n• Ogni ricerca consuma richieste API su ogni indexer abilitato. Agli indexer con limiti bassi assegna una priorità più bassa e attiva Cerca nelle priorità inferiori solo come riserva.\n• Ogni indexer e provider applica comunque le proprie regole e i propri limiti.</string>
     <string name="usenet_notice_turn_on">Attiva</string>
     <string name="usenet_add_provider">Aggiungi provider NNTP</string>
     <string name="usenet_add_indexer">Aggiungi indexer Newznab</string>

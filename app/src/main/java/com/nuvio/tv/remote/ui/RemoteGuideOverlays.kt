@@ -5,6 +5,7 @@ package com.nuvio.tv.remote.ui
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -229,6 +230,27 @@ internal fun RemoteGuideOverlays(
             }
         }
     }
+}
+
+/**
+ * Waiting for a press. A dialog only gets key events once something in it has the highlight, so
+ * Cancel takes it straight away; the pressed button is read before Cancel can act on it.
+ */
+@Composable
+internal fun RemoteListeningSheet(
+    title: String,
+    onCancel: () -> Unit,
+    onKey: (KeyEvent) -> Boolean,
+    cancelTag: String,
+    cancelLabel: String = stringResource(R.string.remote_guide_cancel),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val cancelFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(70); runCatching { cancelFocus.requestFocus() } }
+    GuideSheet(title, onCancel, onKey,
+        footer = { GuideRow(cancelLabel, onCancel,
+            Modifier.focusRequester(cancelFocus).testTag(cancelTag), style = GuideRowStyle.QUIET) },
+        content = content)
 }
 
 /** A discovered key stays temporary until the user explicitly adds it to the guide. */

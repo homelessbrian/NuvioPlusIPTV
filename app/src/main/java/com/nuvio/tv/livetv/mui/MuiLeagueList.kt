@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import com.nuvio.tv.livetv.sports.League
 import com.nuvio.tv.livetv.sports.Sport
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val CUP_WORDS = Regex("(?i)\\b(cup|copa|coupe|pokal|coppa|taca|taça|trophy|shield|supercopa|super cup|supercup|reina|charity)\\b")
+
 /*
  * The leagues page, restructured:
  *   1. Top leagues first, in priority order.
@@ -94,7 +97,7 @@ internal fun leagueOrigin(l: League): LeagueOrigin {
 }
 
 private fun isCup(l: League): Boolean =
-    Regex("(?i)\\b(cup|copa|coupe|pokal|coppa|taca|taça|trophy|shield|supercopa|super cup|supercup|reina|charity)\\b").containsMatchIn(l.name)
+    CUP_WORDS.containsMatchIn(l.name)
 
 /** A women's competition. The leagues that come with the data don't say so: CONCACAF's W Champions Cup is named here. */
 private fun isWomens(l: League): Boolean = l.women || l.id == "tsdb/5640"

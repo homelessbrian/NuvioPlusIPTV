@@ -180,6 +180,11 @@ sealed class Screen(val route: String) {
     data object SportsMultiview : Screen("sports_multiview")
     data object LiveTvSettings : Screen("live_tv_settings")
     data object OnDemand : Screen("on_demand")
+    /** Live TV fork: one of Tidy View's genres or directors, opened from Home (Back returns to Home). */
+    data object OnDemandFolder : Screen("on_demand_folder/{folderId}") {
+        fun createRoute(folderId: String): String =
+            "on_demand_folder/" + URLEncoder.encode(folderId, "UTF-8").replace("+", "%20")
+    }
     /** Live TV fork: recorded shows. */
     data object Recordings : Screen("recordings")
     /** Live TV fork: Recordings opened from a Home row card (Back returns to Home). */

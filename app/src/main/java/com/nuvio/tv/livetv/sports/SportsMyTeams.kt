@@ -602,6 +602,10 @@ private fun HeroCard(
         ev.week != null -> context.getString(R.string.iptv_sports_week, ev.week)
         else -> round
     }
+    // Arabic and Hebrew run the dots from right to left, so the keys swap.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val back = if (rtl) androidx.compose.ui.input.key.Key.DirectionRight else androidx.compose.ui.input.key.Key.DirectionLeft
+    val forward = if (rtl) androidx.compose.ui.input.key.Key.DirectionLeft else androidx.compose.ui.input.key.Key.DirectionRight
     Box(
         modifier
             .sportsFrame(focused, false, accent, radius = 16.dp)
@@ -609,8 +613,8 @@ private fun HeroCard(
             .onPreviewKeyEvent { e ->
                 if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    androidx.compose.ui.input.key.Key.DirectionLeft -> if (count > 1) { onStep(-1); true } else false
-                    androidx.compose.ui.input.key.Key.DirectionRight -> if (count > 1) { onStep(1); true } else false
+                    back -> if (count > 1) { onStep(-1); true } else false
+                    forward -> if (count > 1) { onStep(1); true } else false
                     else -> false
                 }
             }
@@ -684,7 +688,7 @@ private fun HeroCard(
                 )
                 if (count > 1) {
                     Spacer(Modifier.width(10.dp))
-                    if (focused) LiveText("◀ ▶  ", color = Color.White.copy(alpha = 0.7f), size = 10.sp, weight = FontWeight.Bold)
+                    if (focused) LiveText(if (rtl) "▶ ◀  " else "◀ ▶  ", color = Color.White.copy(alpha = 0.7f), size = 10.sp, weight = FontWeight.Bold)
                     repeat(count) { i ->
                         Box(
                             Modifier.padding(horizontal = 2.dp).size(if (i == index) 8.dp else 6.dp).clip(RoundedCornerShape(4.dp))

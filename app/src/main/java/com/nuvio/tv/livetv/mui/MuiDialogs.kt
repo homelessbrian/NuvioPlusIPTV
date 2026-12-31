@@ -39,6 +39,11 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -76,7 +81,7 @@ internal fun MuiDialogFrame(
                     .focusGroup()
             ) {
                 MuiText(title, size = 24, weight = FontWeight.Bold, maxLines = 2)
-                if (subtitle != null) MuiText(subtitle, size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp), maxLines = 3)
+                if (subtitle != null) MuiText(subtitle, size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp), maxLines = 7)
                 Spacer(Modifier.height(18.dp))
                 body()
             }
@@ -107,6 +112,31 @@ internal fun MuiConfirmDialog(
             if (danger) MuiPill(confirmLabel, selected = false, off = Color(0xFF7A1F25), onClick = onConfirm)
             else MuiPill(confirmLabel, selected = true, onClick = onConfirm)
             MuiPill(stringResource(R.string.action_cancel), selected = false, requester = cancel, onClick = onClose)
+        }
+    }
+}
+
+/**
+ * Asked before another channel ends paused (or behind live) TV. The highlight starts on Keep
+ * watching. OK only counts once it's pressed in here: the press that picked the channel, or a
+ * held button, must not answer the question.
+ */
+@Composable
+internal fun MuiLeavePausedDialog(onKeep: () -> Unit, onLeave: () -> Unit) {
+    val keep = remember { FocusRequester() }
+    val pressed = remember { booleanArrayOf(false) }
+    LaunchedEffect(Unit) { muiTakeFocus(keep) }
+    MuiDialogFrame(
+        title = stringResource(R.string.leave_paused_title), subtitle = stringResource(R.string.leave_paused_text), onClose = onKeep,
+        modifier = Modifier.onPreviewKeyEvent { e ->
+            if (e.key != Key.DirectionCenter && e.key != Key.Enter && e.key != Key.NumPadEnter) return@onPreviewKeyEvent false
+            if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) pressed[0] = true
+            !pressed[0]
+        },
+    ) {
+        MuiDialogButtons {
+            MuiPill(stringResource(R.string.leave_paused_keep), selected = false, requester = keep, onClick = onKeep)
+            MuiPill(stringResource(R.string.leave_paused_change), selected = false, onClick = onLeave)
         }
     }
 }

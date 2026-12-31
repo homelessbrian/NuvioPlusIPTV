@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Palikti pristabdytą TV?</string>
+    <string name="leave_paused_text">Prarasite vietą, kurioje sustojote šiame kanale.</string>
+    <string name="leave_paused_keep">Žiūrėti toliau</string>
+    <string name="leave_paused_change">Keisti kanalą</string>
+    <string name="stalker_box_type">Priedėlio tipas</string>
+</resources>

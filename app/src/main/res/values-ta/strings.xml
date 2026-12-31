@@ -895,7 +895,7 @@
     <string name="trakt_description">உங்கள் பார்க்கப்பட்டியல், பார்வை முன்னேற்றம், தொடர்ந்து பார்ப்பது, ஸ்க்ரோபிள்கள் மற்றும் தனிப்பட்ட பட்டியல்களை ட்ராக்ட் உடன் ஒத்திசைக்கவும்.</string>
     <string name="trakt_connected_as">%1$s ஆக இணைக்கப்பட்டுள்ளது</string>
     <string name="trakt_account_login">கணக்கு உள்நுழைவு</string>
-    <string name="trakt_awaiting_instruction">trakt.tv/activate க்கு சென்று இந்த குறியீட்டை உள்ளிடவும்:</string>
+    <string name="trakt_awaiting_instruction">auth.trakt.tv/activate க்கு சென்று இந்த குறியீட்டை உள்ளிடவும்:</string>
     <string name="trakt_waiting_approval">அனுமதிக்காக காத்திருக்கிறது…</string>
     <string name="qr_login_approved">உள்நுழைவு அனுமதிக்கப்பட்டது. உள்நுழைவு முடிக்கப்படுகிறது…</string>
     <string name="qr_login_pending">உங்கள் தொலைபேசியில் அனுமதிக்க காத்திருக்கிறது…</string>
@@ -1671,7 +1671,7 @@
     <string name="trakt_error_public_request_failed">டிராக்ட் கோரிக்கை தோல்வியடைந்தது</string>
     <string name="trakt_error_list_not_found_or_private">டிராக்ட் பட்டியல் கிடைக்கவில்லை அல்லது பொதுவானது அல்ல</string>
     <string name="trakt_error_rate_limit_reached">டிராக்ட் வரம்பு எட்டப்பட்டது</string>
-    <string name="trakt_status_enter_activation_code">trakt.tv/activate இல் குறியீட்டை உள்ளிடவும்</string>
+    <string name="trakt_status_enter_activation_code">auth.trakt.tv/activate இல் குறியீட்டை உள்ளிடவும்</string>
     <string name="trakt_status_syncing">ஒத்திசைக்கப்படுகிறது...</string>
     <string name="trakt_status_sync_completed">ஒத்திசைவு முடிந்தது</string>
     <string name="trakt_status_disconnected">டிராக்டிலிருந்து துண்டிக்கப்பட்டது</string>
@@ -2195,7 +2195,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">மொழிபெயர்ப்பாளர்</string>
-    <string name="contributor_role_maintainer">பராமரிப்பாளர்</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">காலியான பதில் உட்பொருள்</string>
@@ -2250,4 +2249,5 @@
 
     <string name="settings_home_screen_rows">முகப்புத் திரை வரிசைகள்</string>
     <string name="settings_home_screen_rows_subtitle">உங்கள் முகப்புத் திரையில் வரிசைகளின் வரிசையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="settings_content_discovery_addons_subtitle">ஆட்-ஆன்கள், பட்டியல் வரிசை மற்றும் தொகுப்புகளை நிர்வகிக்கவும்</string>
 </resources>

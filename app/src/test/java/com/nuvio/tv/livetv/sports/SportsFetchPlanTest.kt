@@ -17,6 +17,20 @@ class SportsFetchPlanTest {
     }
 
     @Test
+    fun aGameStillOnAfterMidnightKeepsItsOwnDayInTheRequest() {
+        // Started yesterday (US Eastern) and still on: yesterday is asked along with today.
+        assertEquals(
+            listOf("20261120", "20261121"),
+            SportsFetchPlan.daysToFetch(all, busy = true, haveData = true, lastFullAt = now - 60_000, now = now, busyDays = setOf("20261120"))
+        )
+        // A game on today adds nothing, and a day outside the window isn't asked.
+        assertEquals(
+            listOf("20261121"),
+            SportsFetchPlan.daysToFetch(all, busy = true, haveData = true, lastFullAt = now - 60_000, now = now, busyDays = setOf("20261121", "20261119"))
+        )
+    }
+
+    @Test
     fun otherwiseAllThreeDays() {
         assertEquals(all, SportsFetchPlan.daysToFetch(all, busy = false, haveData = true, lastFullAt = now - 60_000, now = now))
         assertEquals(all, SportsFetchPlan.daysToFetch(all, busy = true, haveData = false, lastFullAt = now - 60_000, now = now))

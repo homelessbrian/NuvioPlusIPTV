@@ -128,6 +128,11 @@ internal fun MuiProgramInfoDialog(
                 if (!series) MuiPill(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_record_new_episodes), selected = false, off = Mui.Raised, vector = Icons.Filled.Subscriptions, height = 46.dp,
                     onClick = { LiveTvNotice.show(vm.toggleSeries(channel, program, newOnly = true)); onCloseAll() })
             }
+            // Already aired: saved from catch-up, while the channel still keeps it.
+            if (past && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(channel, program, now)) {
+                MuiPill(androidx.compose.ui.res.stringResource(if (vm.scheduler.isScheduled(channel.key, program)) com.nuvio.tv.R.string.livetv_backups_cancel_recording else com.nuvio.tv.R.string.iptv_guide_save_to_recordings), selected = false, off = Mui.Raised, vector = Icons.Filled.FiberManualRecord, height = 46.dp,
+                    onClick = { vm.toggleScheduled(channel, program); onCloseAll() })
+            }
             MuiPill(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_find_stream), selected = false, off = Mui.Raised, vector = Icons.Filled.Search, height = 46.dp, onClick = { onCloseAll(); onFindInNuvio(program) })
             MuiPill(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_close), selected = false, requester = if (past && channel.catchup == null) first else null, off = Mui.Raised, vector = Icons.Filled.Check, height = 46.dp, onClick = onBack)
         }

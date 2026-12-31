@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface CalendarEntryPoint {
     fun liveCalendarRepository(): CalendarRepository
+    fun posterResolver(): com.nuvio.tv.livetv.data.LiveTvPosterResolver
     fun liveTvPreferences(): com.nuvio.tv.livetv.data.LiveTvPreferences
     fun sportsRepository(): com.nuvio.tv.livetv.sports.SportsRepository
     fun layoutPreferences(): com.nuvio.tv.data.local.LayoutPreferenceDataStore

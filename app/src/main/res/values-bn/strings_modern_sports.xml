@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s টেবিল</string>
     <string name="msp_your_teams_live_today">লাইভ ও আজ</string>
     <string name="msp_upcoming">আসন্ন</string>
+    <string name="msp_spread">স্প্রেড</string>
+    <string name="msp_spread_opened">শুরুর স্প্রেড</string>
+    <string name="msp_spread_result">স্প্রেডের তুলনায়</string>
+    <string name="msp_spread_covering" formatted="true">%1$s কভার হচ্ছে</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s কভার হচ্ছে না</string>
+    <string name="msp_spread_covered" formatted="true">%1$s কভার হয়েছে</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s কভার হয়নি</string>
+    <string name="msp_spread_push" formatted="true">%1$s সমান</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s %2$s পয়েন্টে কভার করছে</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s %2$s পয়েন্টে কভার করেছে</string>
+    <string name="msp_spread_push_now">স্প্রেডের সমান</string>
+    <string name="msp_spread_push_final">স্প্রেডের সঙ্গে সমান</string>
 </resources>

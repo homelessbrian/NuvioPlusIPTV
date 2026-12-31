@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Deze video heeft geen kanaal waarop je je kunt abonneren."</string>
     <string name="nutube_no_channel_hide">"Deze video heeft geen kanaal om te verbergen."</string>
     <string name="nutube_this_channel">"Dit kanaal"</string>
-    <string name="nutube_hidden">"Verborgen: %1$s. Breng het terug naar Instellingen en vervolgens naar NuTube."</string>
+    <string name="nutube_hidden">"Verborgen: %1$s. Haal het terug in Instellingen, Live-tv +, dan Muziek en NuTube."</string>
     <string name="nutube_comments_newest_off">"Nieuwste eerst is niet beschikbaar voor deze video."</string>
     <string name="nutube_comments_off">"Reacties zijn uitgeschakeld voor deze video."</string>
     <string name="nutube_comment_like_failed">"Deze reactie kan vanaf hier niet geliket worden."</string>
@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Volgorde wijzigen"</string>
     <string name="nutube_set_order_sub">"Kies een tabblad en verplaats het omhoog of omlaag"</string>
     <string name="nutube_set_drawer_sub">"Account, afspelen en wat je ziet"</string>
+    <string name="nutube_playback_stopped">"Afspelen gestopt (%1$s). Druk op OK om het opnieuw te proberen of op Terug om terug te gaan."</string>
 </resources>

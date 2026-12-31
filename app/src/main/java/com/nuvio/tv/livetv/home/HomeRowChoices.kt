@@ -26,6 +26,13 @@ import javax.inject.Singleton
 /** One On Demand group an On Demand row can show (with its playlist's name, when you have several). */
 data class VodRowChoice(val source: String, val name: String, val playlist: String?, val count: Int, val series: Boolean, val rawName: String = name)
 
+/** One thing from Tidy View an On Demand row can show: a list, a genre or a director ([kind]), with how many titles it has. */
+data class TidyRowChoice(val source: String, val name: String, val kind: Kind, val series: Boolean, val count: Int) {
+    enum class Kind { LIST, GENRE, DIRECTOR }
+    /** Saved with the row ([HomeLiveRow.label]): a director's name. The others are named in the app's language each time. */
+    val rowLabel: String get() = if (kind == Kind.DIRECTOR) name else ""
+}
+
 /** One sport or league a Sports row can show. */
 data class SportsRowChoice(val source: String, val name: String, val icon: String, val isLeague: Boolean)
 
@@ -41,7 +48,8 @@ class HomeRowChoices @Inject constructor(
     private val prefs: LiveTvPreferences,
     private val channelStore: LiveTvChannelStore,
     private val sports: SportsRepository,
-    private val onDemand: OnDemandRepository
+    private val onDemand: OnDemandRepository,
+    private val tidy: com.nuvio.tv.livetv.ondemand.TidyViewSource
 ) {
     /** Your own groups, then each playlist's groups (with the playlist's name and how many channels). */
     val groups: Flow<List<RowGroupOption>> = combine(prefs.userState, prefs.playlists, channelStore.displayChannels) { u, lists, channels ->
@@ -91,4 +99,37 @@ class HomeRowChoices @Inject constructor(
                     )
                 }
         }.flowOn(Dispatchers.Default)
+
+    /**
+     * On Demand, from Tidy View: its lists, then the genres and directors you have titles of (not
+     * the ones hidden there). Works whether Tidy View is on or off.
+     */
+    val tidyChoices: Flow<List<TidyRowChoice>> =
+        combine(onDemand.version, prefs.userState, prefs.settings, tidy.updates) { _, u, s, _ -> u to s }.mapLatest { (u, s) ->
+            val cats = onDemand.categories(VodKind.MOVIE) + onDemand.categories(VodKind.SERIES)
+            // Every playlist, with the same groups left out as on the On Demand page.
+            val (shown, left) = cats.partition { c ->
+                !u.hidesVodCategory(c.uid) && !ParentalControls.isLocked("vod:${c.uid}", c.name, s, u.lockedGroups)
+            }
+            val kinds = VodKind.entries.filter { k -> shown.any { it.kind == k } }
+            val exclude = left.mapTo(HashSet()) { it.uid }
+            tidy.genresReady(0L)
+            buildList {
+                for (which in com.nuvio.tv.livetv.ondemand.TidyList.entries) for (k in kinds) {
+                    val source = TidyHomeRows.list(which, k)
+                    add(TidyRowChoice(source, TidyHomeRows.title(context, source, ""), TidyRowChoice.Kind.LIST, k == VodKind.SERIES, 0))
+                }
+                val language = context.withAppLocale()
+                for (k in kinds) {
+                    val counts = tidy.genreCounts(k, exclude, null)
+                    com.nuvio.tv.livetv.ondemand.TidyGenres.ALL
+                        .filter { counts[it.bit] > 0 && com.nuvio.tv.livetv.ondemand.TidyIds.genreFolder(it) !in u.vodTidyHidden }
+                        .map { TidyRowChoice(TidyHomeRows.genre(it.key, k), com.nuvio.tv.ui.util.localizedGenreLabel(language, it.en), TidyRowChoice.Kind.GENRE, k == VodKind.SERIES, counts[it.bit]) }
+                        .sortedWith(compareBy(java.text.Collator.getInstance()) { it.name })
+                        .forEach { add(it) }
+                }
+                if (VodKind.MOVIE in kinds) tidy.directorsIn(exclude, null).filter { (d, _) -> "dir${d.id}" !in u.vodTidyHidden }
+                    .forEach { (d, films) -> add(TidyRowChoice(TidyHomeRows.director(d.id), d.name, TidyRowChoice.Kind.DIRECTOR, false, films)) }
+            }
+        }.flowOn(Dispatchers.IO)
 }

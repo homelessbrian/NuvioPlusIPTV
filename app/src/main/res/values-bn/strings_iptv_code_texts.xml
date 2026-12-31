@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 সেকেন্ড পেছনে</string>
+    <string name="iptv_code_forward_30_seconds">30 সেকেন্ড সামনে</string>
+    <string name="iptv_code_picture_quality">ছবির মান</string>
+    <string name="iptv_code_reload_video">ভিডিও আবার লোড করুন</string>
+    <string name="iptv_code_replay_video">আবার চালান</string>
+    <string name="iptv_code_channel_hidden">লুকানো হয়েছে। দৃশ্যমানতা পরিচালনা করুন থেকে ফিরিয়ে আনুন।</string>
+    <string name="iptv_code_series_premiere">সিরিজ প্রিমিয়ার</string>
+    <string name="iptv_code_season_premiere">সিজন প্রিমিয়ার</string>
+    <string name="iptv_code_season_finale">সিজন ফিনালে</string>
+    <string name="iptv_code_series_finale">সিরিজ ফিনালে</string>
+    <string name="iptv_code_in_theaters">সিনেমা হলে</string>
+    <string name="iptv_code_at_home">বাড়িতে দেখুন</string>
+    <string name="iptv_code_on_disc">ডিস্কে</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$dটি কপি</item>
+        <item quantity="other">%1$dটি কপি</item>
+    </plurals>
+</resources>

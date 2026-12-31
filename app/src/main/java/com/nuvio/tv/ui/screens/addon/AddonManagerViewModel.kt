@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.core.sync.CollectionSyncService
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.core.sync.StartupSyncService
@@ -74,6 +75,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -426,7 +428,7 @@ class AddonManagerViewModel @Inject constructor(
             return
         }
 
-        val url = "http://$ip:${activeServer.listeningPort}"
+        val url = activeServer.address(ip)
         val qrBitmap = QrCodeGenerator.generate(url, 512)
 
         _uiState.update {
@@ -573,6 +575,21 @@ class AddonManagerViewModel @Inject constructor(
         }
     }
 
+    /** Tidy View's lists, genres and directors for the phone page, with what each is where a group has its playlist's name. */
+    private fun tidyVodInfos(choices: List<com.nuvio.tv.livetv.home.TidyRowChoice>): List<LiveRowVodInfo> {
+        if (choices.isEmpty()) return emptyList()
+        val text = context.withAppLocale()
+        fun tiles(source: String) = LiveRowVodInfo(source, com.nuvio.tv.livetv.home.TidyHomeRows.title(context, source, ""), text.getString(R.string.home_rows_tidy_tiles_hint), 0, false, "")
+        return listOf(tiles(com.nuvio.tv.livetv.home.TidyHomeRows.GENRES), tiles(com.nuvio.tv.livetv.home.TidyHomeRows.DIRECTORS)) + choices.map { c ->
+            val from = when (c.kind) {
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.LIST -> null
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.GENRE -> text.getString(R.string.iptv_od_genres)
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.DIRECTOR -> text.getString(R.string.iptv_od_directors)
+            }
+            LiveRowVodInfo(c.source, c.name, from, c.count, c.series, c.rowLabel)
+        }
+    }
+
     /** Keeps what new rows can show ready while the phone page is open. */
     private fun startLiveChoices() {
         liveChoicesJob?.cancel()
@@ -581,13 +598,13 @@ class AddonManagerViewModel @Inject constructor(
                 homeRowChoices.favoritesCount,
                 homeRowChoices.groups,
                 homeRowChoices.sportsChoices,
-                homeRowChoices.vodGroups
+                homeRowChoices.vodGroups.combine(homeRowChoices.tidyChoices.onStart { emit(emptyList()) }) { groups, tidy -> tidyVodInfos(tidy) + groups.map { LiveRowVodInfo(it.source, it.name, it.playlist, it.count, it.series, it.rawName) } }
             ) { fav, groups, sports, vod ->
                 LiveRowChoicesInfo(
                     favorites = fav,
                     groups = groups.map { LiveRowGroupInfo(it.id, it.name, it.playlist, it.count) },
                     sports = sports.map { LiveRowSportInfo(it.source, it.name, it.icon, it.isLeague) },
-                    vodGroups = vod.map { LiveRowVodInfo(it.source, it.name, it.playlist, it.count, it.series, it.rawName) }
+                    vodGroups = vod
                 )
             }.catch { }.collect { liveChoices = it }
         }

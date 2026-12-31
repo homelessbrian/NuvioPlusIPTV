@@ -37,12 +37,12 @@
     <string name="tv_setup_afr_on_reason">Αυτή η οθόνη μπορεί να αλλάξει ρυθμό ανανέωσης (%1$s Hz), οπότε οι ταινίες παίζουν στον δικό τους ρυθμό χωρίς τρεμόπαιγμα.</string>
     <string name="tv_setup_afr_already">Ήδη ενεργοποιημένο. Αυτή η οθόνη μπορεί να αλλάζει ρυθμό ανανέωσης (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Αυτή η οθόνη προσφέρει μόνο %1$s Hz, οπότε η εναλλαγή δεν κάνει τίποτα αλλά μπορεί να μαυρίσει την εικόνα.</string>
-    <string name="tv_setup_live_afr_title">Αντιστοίχιση ρυθμού καρέ (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Αντιστοίχιση ρυθμού καρέ (Ζωντανή TV)</string>
     <string name="tv_setup_live_afr_on_reason">Αυτή η οθόνη μπορεί να αλλάζει ρυθμό ανανέωσης, οπότε τα κανάλια 50 Hz και 60 Hz αναπαράγονται ομαλά.</string>
     <string name="tv_setup_res_title">Ταίριασμα ανάλυσης</string>
     <string name="tv_setup_res_choice">Αποφασίζει αν η τηλεόραση ή αυτή η συσκευή θα κάνει upscale σε χαμηλότερες αναλύσεις. Το ποιο φαίνεται καλύτερο εξαρτάται από την τηλεόρασή σας, οπότε είναι δική σας επιλογή.</string>
     <string name="tv_setup_res_inert">Αυτή η οθόνη έχει μία ανάλυση, οπότε αυτό δεν κάνει τίποτα.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision Προφίλ 7</string>
     <string name="tv_setup_dv7_dv_screen">Αυτή η οθόνη δείχνει Dolby Vision: το Αυτόματο μετατρέπει το Profile 7 ώστε να παίζει ως Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Αυτή η οθόνη δείχνει HDR αλλά όχι Dolby Vision: το Auto παίζει το Profile 7 ως HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Αυτή η οθόνη δεν έχει HDR: το Auto αναπαράγει το Profile 7 ως απλό HDR10 για μετατροπή από τη συσκευή.</string>

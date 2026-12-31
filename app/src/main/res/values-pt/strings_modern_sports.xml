@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabela da %1$s</string>
     <string name="msp_your_teams_live_today">Em direto e hoje</string>
     <string name="msp_upcoming">Próximos</string>
+    <string name="msp_spread">Handicap</string>
+    <string name="msp_spread_opened">Handicap de abertura</string>
+    <string name="msp_spread_result">Contra o handicap</string>
+    <string name="msp_spread_covering" formatted="true">%1$s cobrindo</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s não cobrindo</string>
+    <string name="msp_spread_covered" formatted="true">%1$s coberto</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s não coberto</string>
+    <string name="msp_spread_push" formatted="true">%1$s empate</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s cobrindo por %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s cobriu por %2$s</string>
+    <string name="msp_spread_push_now">Igual ao handicap</string>
+    <string name="msp_spread_push_final">Empate com o handicap</string>
 </resources>

@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Безпаузне відтворення використовує попередньо завантажений наступний потік; згасання пом\'якшує стик."</string>
     <string name="music_settings_downloads_wait">"Завантаження чекають мережі без ліміту."</string>
     <string name="music_account_waiting_approval">"Очікування схвалення входу"</string>
-    <string name="music_settings_detail_keep_playing">"Музика триває, поки ви переглядаєте фільми, Live TV і свої бібліотеки. Вона стає на паузу, коли починається відео."</string>
+    <string name="music_settings_detail_keep_playing">"Музика триває, поки ви переглядаєте фільми, Пряме ТБ і свої бібліотеки. Вона стає на паузу, коли починається відео."</string>
     <string name="music_settings_downloads_mobile">"Завантаження можуть використовувати мобільні дані."</string>
     <string name="music_settings_detail_lyrics_speed">"Тексти й прогрес слідують за швидкістю."</string>
     <string name="music_settings_pauses_after">"Ставить відтворення на паузу після вибраного часу."</string>
@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Ваші плейлисти"</string>
     <string name="music_home_from_account">"З вашого облікового запису"</string>
     <string name="music_discover_learning">"«Відкрити для себе» ще навчається"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Відкриття тижня"</string>
     <string name="music_discover_weekly_sub">"Ваш щотижневий мікстейп свіжої музики — новий щотижня"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Радар релізів"</string>
     <string name="music_discover_radar_sub">"Найновіші альбоми й сингли виконавців, яких ви слухаєте"</string>
     <string name="music_discover_fans">"Шанувальникам також подобається"</string>
     <string name="music_discover_fans_sub">"Виконавці, близькі до тих, кого ви слухаєте, яких ви ще не слухали"</string>
@@ -389,7 +389,9 @@
     <string name="music_back">"Назад"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d трек"</item>
-        <item quantity="other">"%1$d треків"</item>
+        <item quantity="few">"%1$d треки"</item>
+        <item quantity="many">"%1$d треків"</item>
+        <item quantity="other">"%1$d трека"</item>
     </plurals>
     <string name="music_error_something">"Щось пішло не так"</string>
     <string name="music_error_try_again">"Спробувати ще раз"</string>
@@ -403,7 +405,9 @@
     <string name="music_share_footer">"Лише пристрої в цій мережі можуть відкрити цю сторінку. Припиніть спільний доступ із ТБ, щоб закрити її."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d трек"</item>
-        <item quantity="other">"%1$d треків"</item>
+        <item quantity="few">"%1$d треки"</item>
+        <item quantity="many">"%1$d треків"</item>
+        <item quantity="other">"%1$d трека"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s на %2$s"</string>
     <string name="music_share_search_hint">"Шукати назву, виконавця чи альбом"</string>

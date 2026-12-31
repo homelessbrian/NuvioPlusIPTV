@@ -5,7 +5,7 @@
     <string name="nutube_tab_history">Historik</string>
     <string name="nutube_tab_playlists">Playlister</string>
     <string name="nutube_tab_live">Live</string>
-    <string name="nutube_tab_music">Music</string>
+    <string name="nutube_tab_music">Musik</string>
     <string name="nutube_tab_gaming">Gaming</string>
     <string name="nutube_tab_news">Nyheder</string>
     <string name="nutube_tab_sports">Sport</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Denne video har ingen kanal at abonnere på."</string>
     <string name="nutube_no_channel_hide">"Denne video har ingen kanal at skjule."</string>
     <string name="nutube_this_channel">"Denne kanal"</string>
-    <string name="nutube_hidden">"Skjult: %1$s. Hent den tilbage i Indstillinger og derefter NuTube."</string>
+    <string name="nutube_hidden">"Skjult: %1$s. Få den tilbage i Indstillinger, Live-tv og ekstra og derefter Musik og NuTube."</string>
     <string name="nutube_comments_newest_off">"Nyeste først er ikke tilgængeligt for denne video."</string>
     <string name="nutube_comments_off">"Kommentarer er slået fra for denne video."</string>
     <string name="nutube_comment_like_failed">"Denne kommentar kan ikke synes godt om herfra."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ændr rækkefølgen"</string>
     <string name="nutube_set_order_sub">"Vælg en fane, og flyt den derefter op eller ned"</string>
     <string name="nutube_set_drawer_sub">"Konto, afspilning og det, du ser"</string>
+    <string name="nutube_playback_stopped">"Afspilningen stoppede (%1$s). Tryk på OK for at prøve igen eller Tilbage for at gå tilbage."</string>
 </resources>

@@ -90,6 +90,9 @@ internal fun guideLine(context: Context, ev: SportsEvent, m: ChannelMatch, onNow
         // A channel named after its game often has just that name in its guide.
         nowTitle != null && ev.state == GameState.LIVE && m.how == MatchReason.ChannelName && SportsMatcher.repeatsName(m.channel, nowTitle) ->
             GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), nowTitle)
+        // Found by its name, or from last time, before the guide search got to it: the programme on now can still be the game.
+        nowTitle != null && onNow != null && ev.state == GameState.LIVE && SportsMatcher.isGame(ev, onNow) ->
+            GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), nowTitle)
         nowTitle != null -> GuideLine(
             if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN,
             context.getString(com.nuvio.tv.R.string.iptv_sports_guide_not_in_guide), context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, nowTitle)
@@ -316,15 +319,16 @@ internal fun GameChannelsDialog(
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
                 if (headed) headingAt[i]?.let { sec ->
                     Row(Modifier.fillMaxWidth().padding(start = 2.dp, top = if (i == 0) 0.dp else 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LiveText(sec.title.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        if (sec.addon) {
-                            Spacer(Modifier.width(6.dp))
-                            LiveText(
-                                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), color = SportsLook.Dim, size = 8.sp, weight = FontWeight.Bold,
-                                modifier = Modifier.border(1.dp, SportsLook.Border, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
-                            )
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            LiveText(sec.title.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                            if (sec.addon) {
+                                Spacer(Modifier.width(6.dp))
+                                LiveText(
+                                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), color = SportsLook.Dim, size = 8.sp, weight = FontWeight.Bold,
+                                    modifier = Modifier.border(1.dp, SportsLook.Border, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
+                                )
+                            }
                         }
-                        Spacer(Modifier.weight(1f))
                         LiveText("${sec.channels.size}", color = SportsLook.Dim, size = 10.sp)
                     }
                 }

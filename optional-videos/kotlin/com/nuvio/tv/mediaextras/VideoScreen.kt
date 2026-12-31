@@ -188,26 +188,33 @@ internal fun NuTubeSettingsInline(
             }
         }
     }
-    androidx.compose.foundation.layout.Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.nuvio.tv.ui.theme.NuvioTheme.spacing.md)
-    ) {
-        com.nuvio.tv.ui.screens.settings.SettingsDetailHeader(
-            title = stringResource(R.string.media_videos_enabled),
-            subtitle = stringResource(R.string.media_videos_hint)
-        )
-        com.nuvio.tv.ui.screens.settings.SettingsGroupCard {
-            com.nuvio.tv.ui.screens.settings.SettingsToggleRow(
+    com.nuvio.tv.ui.screens.settings.SettingChoices {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.nuvio.tv.ui.theme.NuvioTheme.spacing.md)
+        ) {
+            com.nuvio.tv.ui.screens.settings.SettingsDetailHeader(
                 title = stringResource(R.string.media_videos_enabled),
-                subtitle = stringResource(R.string.media_videos_hint),
-                checked = enabled,
-                onToggle = onEnabledChange,
-                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                subtitle = stringResource(R.string.media_videos_hint)
             )
-        }
-        if (enabled && ready) {
-            val account = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
-            YouTubeSettingsContent(account)
+            com.nuvio.tv.ui.screens.settings.ChoicePageLine(
+                listOf("live/videos_enabled") + com.nuvio.tv.ui.screens.settings.NUTUBE_CHOICE_KEYS
+            )
+            com.nuvio.tv.ui.screens.settings.SettingsGroupCard {
+                com.nuvio.tv.ui.screens.settings.ChoiceRow(stringResource(R.string.media_videos_enabled), "live/videos_enabled") {
+                    com.nuvio.tv.ui.screens.settings.SettingsToggleRow(
+                        title = stringResource(R.string.media_videos_enabled),
+                        subtitle = stringResource(R.string.media_videos_hint),
+                        checked = enabled,
+                        onToggle = onEnabledChange,
+                        modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                    )
+                }
+            }
+            if (enabled && ready) {
+                val account = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+                YouTubeSettingsContent(account)
+            }
         }
     }
 }

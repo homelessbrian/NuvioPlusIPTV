@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Informacije aplikacije izvan VPN-a</string>
+    <string name="iptv_vpn_around_fails">Kada ne uspije</string>
+    <string name="iptv_vpn_around_off">Isključeno</string>
+    <string name="iptv_vpn_around_detail">U načinu cijele aplikacije, ako se rezultati, rasporedi, slike, ocjene ili najave ne učitaju preko VPN-a, učitavaju se preko obične veze. Te stranice tada vide vašu kućnu adresu i što se traži. Kanali, filmovi, popisi, vodiči i dodaci ostaju u VPN-u.</string>
+</resources>

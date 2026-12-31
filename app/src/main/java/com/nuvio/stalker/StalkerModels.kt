@@ -10,6 +10,21 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.put
 
+/** The set-top boxes a portal can be told this is. */
+object StalkerBoxTypes {
+    const val DEFAULT = "MAG250"
+    val ALL = listOf(
+        "MAG200", "MAG245", "MAG250", "MAG254", "MAG255", "MAG256", "MAG257", "MAG260", "MAG270", "MAG275",
+        "MAG322", "MAG324", "MAG349", "MAG351", "MAG352", "MAG410", "MAG420", "MAG424", "MAG520", "MAG522", "MAG524",
+    )
+
+    /** [value] when it's one of the boxes above, else the usual one (it goes into request headers). */
+    fun known(value: String?): String = ALL.firstOrNull { it.equals(value?.trim(), ignoreCase = true) } ?: DEFAULT
+
+    fun userAgent(box: String): String =
+        "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) $box stbapp ver: 2 rev: 250 Safari/533.3"
+}
+
 /** Provider-issued identity. Session tokens are deliberately never persisted here. */
 data class StalkerConfig(
     val portalUrl: String,
@@ -22,6 +37,8 @@ data class StalkerConfig(
     val signature: String = "",
     val timezone: String = "UTC",
     val language: String = "en",
+    /** The box the portal is told this is: some providers tie a subscription to one model. */
+    val boxType: String = StalkerBoxTypes.DEFAULT,
 ) {
     override fun toString(): String = "StalkerConfig(<redacted>)"
 
@@ -31,6 +48,8 @@ data class StalkerConfig(
         put("serialNumber", serialNumber); put("deviceId", deviceId)
         put("deviceId2", deviceId2); put("signature", signature)
         put("timezone", timezone); put("language", language)
+        // Only when changed: the saved identity of portals added before this choice stays the same.
+        if (boxType != StalkerBoxTypes.DEFAULT) put("boxType", boxType)
     }
 
     companion object {
@@ -42,7 +61,7 @@ data class StalkerConfig(
             if (portal.isBlank() || mac.isBlank()) return null
             return StalkerConfig(portal, mac, text("username"), text("password"),
                 text("serialNumber"), text("deviceId"), text("deviceId2"), text("signature"),
-                text("timezone", "UTC"), text("language", "en"))
+                text("timezone", "UTC"), text("language", "en"), StalkerBoxTypes.known(text("boxType")))
         }
     }
 }

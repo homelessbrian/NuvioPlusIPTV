@@ -38,12 +38,12 @@
     <string name="main_settings_search_submit">Tìm kiếm</string>
     <string name="main_settings_search_empty">Không tìm thấy cài đặt nào.</string>
     <string name="search_placeholder_live">Tìm kênh &amp; chương trình</string>
-    <string name="search_placeholder_on_demand">Tìm On Demand</string>
-    <string name="search_placeholder_live_on_demand">Tìm kênh, chương trình &amp; On Demand</string>
+    <string name="search_placeholder_on_demand">Tìm Theo yêu cầu</string>
+    <string name="search_placeholder_live_on_demand">Tìm kênh, chương trình &amp; Theo yêu cầu</string>
     <string name="search_start_subtitle_live">Nhập tên kênh, số hoặc chương trình</string>
     <string name="search_start_subtitle_on_demand">Nhập tên phim hoặc loạt chương trình</string>
     <string name="search_no_results_live">Không tìm thấy kênh hay chương trình nào</string>
-    <string name="search_no_results_on_demand">Không tìm thấy gì trong On Demand</string>
-    <string name="search_no_results_live_on_demand">Không tìm thấy kênh, chương trình hay On Demand nào</string>
+    <string name="search_no_results_on_demand">Không tìm thấy gì trong Theo yêu cầu</string>
+    <string name="search_no_results_live_on_demand">Không tìm thấy kênh, chương trình hay Theo yêu cầu nào</string>
     <string name="livetv_guide_filter_unknown_help">Bật Bao gồm ngôn ngữ không rõ trong Bộ lọc kênh để hiện các nguồn không có nhãn ngôn ngữ.</string>
 </resources>

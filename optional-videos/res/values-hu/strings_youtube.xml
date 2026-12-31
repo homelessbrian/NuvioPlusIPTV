@@ -5,7 +5,7 @@
     <string name="nutube_tab_history">Előzmények</string>
     <string name="nutube_tab_playlists">Lejátszási listák</string>
     <string name="nutube_tab_live">Élő</string>
-    <string name="nutube_tab_music">Music</string>
+    <string name="nutube_tab_music">Zene</string>
     <string name="nutube_tab_gaming">Játék</string>
     <string name="nutube_tab_news">Hírek</string>
     <string name="nutube_tab_sports">Sport</string>
@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Ennek a videónak nincs csatornája, amelyre feliratkozhatnál."</string>
     <string name="nutube_no_channel_hide">"Ennek a videónak nincs elrejthető csatornája."</string>
     <string name="nutube_this_channel">"Ez a csatorna"</string>
-    <string name="nutube_hidden">"Elrejtve: %1$s. A Beállításokban, majd a NuTube-ban hozhatod vissza."</string>
+    <string name="nutube_hidden">"Elrejtve: %1$s. Visszahozható itt: Beállítások, Élő TV és extrák, majd Zene és NuTube."</string>
     <string name="nutube_comments_newest_off">"A legújabbak előre sorrend nem érhető el ehhez a videóhoz."</string>
     <string name="nutube_comments_off">"A hozzászólások ki vannak kapcsolva ehhez a videóhoz."</string>
     <string name="nutube_comment_like_failed">"Ez a hozzászólás innen nem kedvelhető."</string>
@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Sorrend módosítása"</string>
     <string name="nutube_set_order_sub">"Válassz lapot, majd mozgasd fel vagy le"</string>
     <string name="nutube_set_drawer_sub">"Fiók, lejátszás és amit látsz"</string>
+    <string name="nutube_playback_stopped">"A lejátszás leállt (%1$s). Nyomja meg az OK gombot az újrapróbáláshoz vagy a Vissza gombot a visszalépéshez."</string>
 </resources>

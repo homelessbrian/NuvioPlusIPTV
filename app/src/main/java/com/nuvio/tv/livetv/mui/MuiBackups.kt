@@ -75,7 +75,7 @@ internal fun MuiBackupFlyout(
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp)) {
                         Column(Modifier.weight(1f)) {
                             MuiText(stringResource(R.string.iptv_player_backups) + " · $count", size = 16, strong = true)
-                            if (channelName.isNotBlank()) MuiText(channelName, size = 12, color = Mui.Dim)
+                            if (channelName.isNotBlank()) MuiText(channelName, size = 12, color = Mui.Dim, keepEnd = true)
                         }
                         if (showEdit) MuiBackupEditPill(editFocused)
                     }
@@ -161,7 +161,7 @@ internal fun MuiBackupRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MuiText(
                 ch.name, size = 15, strong = playing || focused, color = if (playing) Mui.accent else Mui.Text,
-                marquee = focused, modifier = Modifier.weight(1f),
+                marquee = focused, keepEnd = true, modifier = Modifier.weight(1f),
             )
             if (quality != null) {
                 MuiText(

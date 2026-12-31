@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"Priedas"</string>
     <string name="livetv_backups_playlist_tag">"Grojaraštis"</string>
     <string name="livetv_backups_quality_other">"Kita kokybė"</string>
+    <string name="livetv_backups_country_unknown">"Nežinoma šalis"</string>
     <string name="iptv_backup_order_title">"Kanalų tvarka"</string>
     <string name="iptv_backup_order_row_subtitle">"Kaip atsarginiai, greitieji kanalai ir rungtynių puslapiai rikiuoja kanalo šaltinius ir kurį pasirenka Sportas"</string>
     <string name="iptv_backup_order_gear_hint">"Antraštės ir jų tvarka"</string>

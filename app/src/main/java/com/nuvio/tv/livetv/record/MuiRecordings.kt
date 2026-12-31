@@ -134,7 +134,8 @@ internal fun MuiRecordingsHeader(
         if (freeText != null) MuiText(freeText, size = 14, color = Mui.Dim)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.iptv_rec_settings_cd), onClick = onSettings)
-        MuiTopRound(Icons.Filled.Add, stringResource(R.string.iptv_rec_new_button), requester = newRequester, onClick = onNew)
+        // The label starts with a plus for the classic button; here the icon is the plus.
+        MuiTopRound(Icons.Filled.Add, stringResource(R.string.iptv_rec_new_button).removePrefix("+").trimStart(), requester = newRequester, onClick = onNew)
     }
 }
 
@@ -160,7 +161,8 @@ internal fun MuiRecordingNow(
     onMenu: () -> Unit,
 ) {
     val context = LocalContext.current
-    val time = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val use24h = com.nuvio.tv.livetv.mui.Mui.use24h
+    val time = remember(use24h) { SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", Locale.getDefault()) }
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
     val status = when {
@@ -288,7 +290,7 @@ internal fun MuiRecordedTab(
                     extra = listOf(channelLine, detailLine).filter { it.isNotBlank() },
                     tag = when {
                         recordingNow -> stringResource(R.string.iptv_rec_info_recording_now).uppercase()
-                        nextMs != null -> stringResource(R.string.calendar_next_airing, shortDayLabel(context, nextMs) + " " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(Date(nextMs))).uppercase()
+                        nextMs != null -> stringResource(R.string.calendar_next_airing, shortDayLabel(context, nextMs) + " " + SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault()).format(Date(nextMs))).uppercase()
                         else -> null
                     },
                     tagLive = recordingNow,
@@ -748,6 +750,16 @@ internal fun MuiSeriesTab(
         val art = if (keyword) null else titleArt[posterKey(shown.title)]
         val recorded = recordedCount(shown.title)
         val buttonReq = remember(shown.id) { FocusRequester() }
+        // Stop takes its rule out of the list and the card moves on to another rule: the highlight goes
+        // back to that rule's row, so a second OK can't stop a series nobody chose.
+        var stoppedFromCard by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(shown.id) {
+            if (stoppedFromCard) {
+                stoppedFromCard = false
+                kotlinx.coroutines.delay(60)
+                runCatching { rowReqs[shown.id]?.requestFocus() }
+            }
+        }
         val backups by androidx.compose.runtime.produceState<Int?>(null, rule) {
             value = null
             if (rule != null && !rule.matchKeyword && !rule.backupsOff) value = runCatching { backupCount(rule) }.getOrNull()
@@ -779,6 +791,8 @@ internal fun MuiSeriesTab(
                 fill = true,
                 modifier = Modifier.weight(1f),
             )
+            // New buttons for each rule: a button of the rule just stopped never stays highlighted.
+            androidx.compose.runtime.key(shown.id) {
             Row(
                 Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -802,8 +816,9 @@ internal fun MuiSeriesTab(
                             else -> R.string.iptv_rec_stop_series
                         }
                     ),
-                    onClick = { onStop(shown) },
+                    onClick = { stoppedFromCard = true; onStop(shown) },
                 )
+            }
             }
             // ---- The rule's settings, as tiles (OK on one: the options where it's changed).
             Row(Modifier.padding(horizontal = 26.dp).padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

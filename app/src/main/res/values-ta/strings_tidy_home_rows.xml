@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">டிரெண்டிங், பிரபலமான அல்லது அதிக மதிப்பீடு பெற்றவை</string>
+    <string name="home_rows_tidy_lists_hint">உங்கள் சொந்த தலைப்புகள், TMDB வரிசையில்</string>
+    <string name="home_rows_tidy_one_genre">ஒரு வகை</string>
+    <string name="home_rows_tidy_one_director">ஒரு இயக்குநர்</string>
+    <string name="home_rows_tidy_tiles_hint">ஒவ்வொன்றுக்கும் ஒரு ஓடு கொண்ட வரிசை</string>
+    <string name="home_rows_tidy_none">தேர்ந்தெடுக்க இன்னும் எதுவும் இல்லை. புதிய பிளேலிஸ்ட்டை வரிசைப்படுத்த சில நிமிடங்கள் ஆகும்.</string>
+</resources>

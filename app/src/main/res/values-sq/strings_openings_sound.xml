@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Njih hyrjet nga tingulli</string>
+    <string name="playback_recognize_openings_sub">Gjen hyrjen nga muzika e saj në skedarin që luani, duke krahasuar episodet e sezonit me njëri-tjetrin dhe me bazën e hapur nuvio-openings në GitHub. Tingulli nuk del kurrë nga kjo pajisje.</string>
+    <string name="playback_share_openings">Ndaj hyrjet e gjetura</string>
+    <string name="playback_share_openings_sub">Dërgon kohët dhe gjurmën e hyrjes te ajo bazë publike, bashkë me episodin dhe madhësinë, kohëzgjatjen dhe emrin e hash-uar të skedarit. Asgjë për ju ose shtesat tuaja.</string>
+</resources>

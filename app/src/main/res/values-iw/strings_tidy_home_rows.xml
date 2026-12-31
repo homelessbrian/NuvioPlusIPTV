@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">פופולרי עכשיו, הנצפים ביותר או המדורגים ביותר</string>
+    <string name="home_rows_tidy_lists_hint">הכותרים שלך, לפי הסדר של TMDB</string>
+    <string name="home_rows_tidy_one_genre">ז\'אנר אחד</string>
+    <string name="home_rows_tidy_one_director">במאי אחד</string>
+    <string name="home_rows_tidy_tiles_hint">שורה של אריחים, אחד לכל אחד</string>
+    <string name="home_rows_tidy_none">עדיין אין מה לבחור. מיון של פלייליסט חדש נמשך כמה דקות.</string>
+</resources>

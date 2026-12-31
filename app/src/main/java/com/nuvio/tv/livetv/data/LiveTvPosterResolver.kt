@@ -18,7 +18,9 @@ import com.nuvio.tv.livetv.ui.LiveTvSearchBridge
 import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,7 +44,9 @@ class LiveTvPosterResolver @Inject constructor(
     private val catalogRepository: CatalogRepository,
     private val store: LiveTvPosterStore,
     private val layoutPrefs: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
-    private val tmdbService: com.nuvio.tv.core.tmdb.TmdbService
+    private val tmdbService: com.nuvio.tv.core.tmdb.TmdbService,
+    private val metaRepository: com.nuvio.tv.domain.repository.MetaRepository,
+    private val addonPreferences: com.nuvio.tv.data.local.AddonPreferences
 ) {
     private val cache = boundedCache<String, Result>(4_000)
     private val mutex = Mutex()
@@ -93,8 +97,11 @@ class LiveTvPosterResolver @Inject constructor(
 
     /** The poster of a title picked with Fix match, from your poster provider when one is set. */
     suspend fun posterOf(hit: Hit): String? {
-        val raw = hit.meta.rawPosterUrl ?: hit.meta.poster ?: return null
-        return withProvider(raw, hit.meta.id, hit.meta.imdbId, hit.meta.type.toApiString(hit.meta.rawType))
+        val raw = hit.meta.rawPosterUrl ?: hit.meta.poster
+        val type = hit.meta.type.toApiString(hit.meta.rawType)
+        // Picks come from TMDB: your add-ons' poster for that title, like everywhere else.
+        if (hit.addonBaseUrl == com.nuvio.tv.livetv.ondemand.VodMatchJson.TMDB_SOURCE) return posterInOrder(raw, hit.meta.id, hit.meta.imdbId, type)
+        return withProvider(raw ?: return null, hit.meta.id, hit.meta.imdbId, hit.meta.type.toApiString(hit.meta.rawType))
     }
 
     /** Remembered as [key]; a "tmdb:" title's IMDb id is looked up once and kept with it. */
@@ -147,6 +154,7 @@ class LiveTvPosterResolver @Inject constructor(
     suspend fun matchFor(title: String, series: Boolean, year: Int?, imdbId: String? = null, urgent: Boolean = false): Hit? {
         val query = LiveTvSearchBridge.cleanTitle(title).ifBlank { title.trim() }
         if (query.length < 2) return null
+        addonListKey()
         val key = matchKey(query, series, year, imdbId)
         matchCache[key]?.let { return it }
         if (key in noMatch) return null
@@ -158,7 +166,7 @@ class LiveTvPosterResolver @Inject constructor(
             val attempt = Attempt()
             val hit = runCatching {
                 lookup(query, TypeHint(if (series) Kind.SERIES else Kind.MOVIE, strong = true), Clues(imdbId = imdbId, year = year), attempt, strictYear = true)
-            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.copy(list = listNow)
             if (hit != null) matchCache[key] = hit else if (attempt.reached) noMatch += key
             if (hit == null && !attempt.reached) {
                 if (++failuresInARow >= 5) { pausedUntil = System.currentTimeMillis() + 60_000; failuresInARow = 0 }
@@ -192,6 +200,7 @@ class LiveTvPosterResolver @Inject constructor(
         if (LiveTvRepository.isPlaceholderTitle(name) || isGenericName(name)) return null
         val query = LiveTvSearchBridge.cleanTitle(name).ifBlank { name.trim() }
         if (query.length < 2) return null
+        addonListKey()
         // What the guide says about it (year, cast, description) picks between same-named titles,
         // the same way the poster is picked. A year in the title counts when the guide gives none.
         val clues = if (cluesIn.year == null) LiveTvSearchBridge.yearInTitle(name)?.let { cluesIn.copy(year = it) } ?: cluesIn else cluesIn
@@ -301,17 +310,97 @@ class LiveTvPosterResolver @Inject constructor(
     private val backgroundRequestPermits = kotlinx.coroutines.sync.Semaphore(1)
     private val inFlightUrgent = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<String?>>()
 
+    // ---- Your add-on list: which add-ons, in which order. Posters come from the highest one that has the
+    // title, so what was found with another list (or another profile's) is looked up again.
+
+    private val addonList = kotlinx.coroutines.flow.combine(
+        addonPreferences.installedAddonUrls, addonPreferences.addonEnabledStates
+    ) { urls, enabled ->
+        val text = urls.joinToString("\n") + "|" + enabled.filterValues { !it }.keys.sorted().joinToString("\n")
+        Integer.toHexString(text.hashCode()) + Integer.toHexString(text.length)
+    }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Lazily, null)
+
+    /** The add-on list as last seen by [addonListKey] ("" before that). Only a fingerprint: it holds no address. */
+    @Volatile var listNow: String = ""
+        private set
+
+    /** A short fingerprint of your add-on list; a changed list forgets what this run found with the old one. */
+    suspend fun addonListKey(): String {
+        val now = addonList.value ?: withTimeoutOrNull(3_000) { addonList.filterNotNull().first() } ?: return listNow
+        if (now != listNow) synchronized(this) {
+            if (now != listNow) {
+                if (listNow.isNotEmpty()) clearFound()
+                listNow = now
+            }
+        }
+        return now
+    }
+
+    /** Title id -> the poster your add-ons give for it ("" = none of them has one). */
+    private val exactPosters = boundedCache<String, String>(2_000)
+    private val exactPermits = kotlinx.coroutines.sync.Semaphore(3)
+
+    /**
+     * The poster your add-ons give for exactly this title ([id]: "tt…" or "tmdb:…"), from the highest one in your
+     * list that has it, the same way Nuvio's title pages ask them. Saved on the TV. Null: none has it, or no answer.
+     */
+    suspend fun addonPoster(id: String, imdbId: String?, type: String): String? {
+        val kind = if (type == "movie") "movie" else "series"
+        val imdb = listOfNotNull(imdbId, id).firstOrNull { it.startsWith("tt") }?.substringBefore(':') ?: imdbOf(id, kind)
+        val ask = imdb ?: id.takeIf { it.startsWith("tmdb:") } ?: return null
+        val key = addonListKey() + "#id|" + kind + "|" + ask
+        exactPosters[key]?.let { return it.ifEmpty { null } }
+        withContext(kotlinx.coroutines.Dispatchers.IO) { store.get(key) }?.let { exactPosters[key] = it; return it.ifEmpty { null } }
+        return exactPermits.withPermit {
+            exactPosters[key]?.let { return@withPermit it.ifEmpty { null } }
+            withTimeoutOrNull(8_000) { addonRepository.getInstalledAddons().first { it.enabledAddons().isNotEmpty() } } ?: return@withPermit null
+            val answer = try {
+                withTimeoutOrNull(8_000) { metaRepository.getMetaFromAllAddons(kind, ask).first { it !is NetworkResult.Loading } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                kotlin.coroutines.coroutineContext.ensureActive()
+                null
+            } catch (e: Exception) {
+                null
+            }
+            val poster = (answer as? NetworkResult.Success)?.data?.poster?.takeIf { it.isNotBlank() }
+            // "None" is only remembered when they all answered.
+            if (answer is NetworkResult.Success || (answer as? NetworkResult.Error)?.code == NetworkResult.META_NOT_FOUND_CODE) {
+                exactPosters[key] = poster.orEmpty()
+                withContext(kotlinx.coroutines.Dispatchers.IO) { store.put(key, poster) }
+            }
+            poster
+        }
+    }
+
+    /**
+     * The poster to show for a title known by its [id], by the same rule as the rest of the app: your poster provider's
+     * when one is set, else your add-ons' (the highest that has it), else its own [raw] one. A [raw] picture that
+     * isn't TMDB's or TVmaze's plain one came from an add-on already and stays.
+     */
+    suspend fun posterInOrder(raw: String?, id: String, imdbId: String?, type: String): String? {
+        val plain = raw.isNullOrBlank() || PLAIN_HOSTS.any { raw.startsWith(it) }
+        val own = if (!plain || (!raw.isNullOrBlank() && posterPattern().isNotBlank())) raw else addonPoster(id, imdbId, type) ?: raw
+        return own?.takeIf { it.isNotBlank() }?.let { withProvider(it, id, imdbId, type) }
+    }
+
     /** Forgets every Live TV poster and show info, so they're looked up again from your addons. */
     fun clearAll() {
-        cache.clear()
-        matchCache.clear()
-        noMatch.clear()
+        clearFound()
         aboutCache.clear()
         aboutMisses.clear()
         tmdbNamedCache.clear()
         inFlight.clear()
         inFlightUrgent.clear()
         scope.launch(kotlinx.coroutines.Dispatchers.IO) { store.clear() }
+    }
+
+    /** What this run found in your add-ons. */
+    private fun clearFound() {
+        cache.clear()
+        matchCache.clear()
+        noMatch.clear()
+        titleHits.clear()
+        exactPosters.clear()
     }
 
     suspend fun posterFor(programTitle: String, hint: TypeHint? = null, cluesIn: Clues = Clues(), urgent: Boolean = true): String? {
@@ -326,9 +415,10 @@ class LiveTvPosterResolver @Inject constructor(
         // One lookup per show (not per episode): the key is the title, kind and year. Not a show:
         // its description too, so two different films with the same name each get their own
         // poster instead of the first one found being used for both.
-        val key = (if (query.contains(": ")) "c2|" else "") +
+        val titleKey = (if (query.contains(": ")) "c2|" else "") +
             normalize(query) + "|" + (hint?.kind ?: "any") + "|" + (hint?.weight?.toInt() ?: 0) + "|" + (clues.year ?: "") +
             (if (hint?.kind != Kind.SERIES) descriptionKey(clues.description) else "")
+        val key = addonListKey() + "#" + titleKey
         cache[key]?.let { return show(key, it.found) }
         // Remembered from an earlier session: no search needed. Saved by an older version, it's
         // only a picture with no ids: with a poster provider set it's looked up once more (and
@@ -343,6 +433,10 @@ class LiveTvPosterResolver @Inject constructor(
                 cache[key] = Result(found)
                 return show(key, found)
             }
+        }
+        // Found with another add-on list (or by an older version): looked up again, and used if that finds nothing.
+        if (older == null) older = withContext(kotlinx.coroutines.Dispatchers.IO) { store.get(titleKey) }?.takeIf { it.isNotEmpty() }?.let { saved ->
+            FoundPoster.decode(saved)?.let { withProvider(it.raw, it.id, it.imdbId, it.type) } ?: saved
         }
         // Fetching ahead (the rest of the group): runs as part of the caller, so it stops the
         // moment you move on to another group. It used to carry on by itself, so scrolling
@@ -426,6 +520,8 @@ class LiveTvPosterResolver @Inject constructor(
                     .getOrNull()
                 if (poster != null) break
             }
+            // Now that it's known which title it is, your add-ons are asked for that one.
+            poster = poster?.let { p -> addonPoster(p.id, null, p.type)?.let { p.copy(raw = it) } ?: p }
         }
         // Only remember "no poster" when the catalogs actually answered. If addons hadn't
         // loaded yet or the network failed, try again next time instead of showing a logo forever.
@@ -559,11 +655,14 @@ class LiveTvPosterResolver @Inject constructor(
             // popularity (two films called "Halloween": the one the listing describes).
             val described = if (exact.size > 1) tmdbDescribed(query, clues.description) else null
             val favourite = if (exact.size > 1 && described == null) tmdbFavourite(query) else null
-            return exact.entries.maxByOrNull { (id, hit) ->
+            val best = exact.entries.maxByOrNull { (id, hit) ->
                 score(hit.meta, clues) + popularity(hit, clues, rankOf[id] ?: 10, preferredType, preferredWeight) +
                     (described?.let { d -> describedBonus(hit, d) } ?: 0.0) +
                     (favourite?.let { fav -> tmdbBonus(hit, fav) } ?: 0.0)
             }!!.value
+            // Two add-ons can list the same title under different ids: the poster is the higher one's.
+            val higher = exact.values.takeWhile { it !== best }.firstOrNull { sameTitle(it, best) } ?: return best
+            return best.copy(meta = best.meta.copy(poster = higher.meta.poster, rawPosterUrl = higher.meta.rawPosterUrl))
         }
         val close = closeMatch ?: return null
         if (clues.year != null) {
@@ -653,8 +752,18 @@ class LiveTvPosterResolver @Inject constructor(
     private suspend fun <T> requestPermitsAware(block: suspend () -> T): T? =
         runCatching { withTimeoutOrNull(20_000) { block() } }.getOrNull()
 
-    /** A match in one of your addon catalogs: its details page and its poster. */
-    data class Hit(val meta: MetaPreview, val addonBaseUrl: String, val type: String)
+    /** Whether two same-named results are one title under different kinds of id: same kind and year, no id saying otherwise. */
+    private fun sameTitle(a: Hit, b: Hit): Boolean {
+        if (a.type != b.type) return false
+        val year = yearOf(a.meta) ?: return false
+        if (year != yearOf(b.meta)) return false
+        fun imdb(m: MetaPreview) = m.imdbId?.takeIf { it.isNotBlank() } ?: m.id.takeIf { it.startsWith("tt") }
+        if (imdb(a.meta) != null && imdb(b.meta) != null) return false
+        return a.meta.id.substringBefore(':') != b.meta.id.substringBefore(':')
+    }
+
+    /** A match in one of your addon catalogs: its details page and its poster. [list]: the add-on list it was found with. */
+    data class Hit(val meta: MetaPreview, val addonBaseUrl: String, val type: String, val list: String = "")
 
     private fun score(item: MetaPreview, clues: Clues): Double {
         var score = 0.0
@@ -709,11 +818,8 @@ class LiveTvPosterResolver @Inject constructor(
                 listOf("movie", "movie", "title", "release_date")
             )) {
                 val results = runCatching {
-                    val url = java.net.URL(
-                        "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
-                    )
-                    val c = (url.openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 6_000; readTimeout = 6_000 }
-                    org.json.JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optJSONArray("results")
+                    val url = "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
+                    InfoHttp.json(url)?.optJSONArray("results")
                 }.getOrNull() ?: continue
                 answered = true
                 for (i in 0 until results.length()) {
@@ -841,6 +947,9 @@ class LiveTvPosterResolver @Inject constructor(
         s.lowercase().replace("&", "and").filter { it.isLetterOrDigit() }
 
     companion object {
+        /** Where plain posters come from when no add-on gave one. */
+        private val PLAIN_HOSTS = listOf("https://image.tmdb.org/", "http://image.tmdb.org/", "https://static.tvmaze.com/", "http://static.tvmaze.com/")
+
         /** Catalogs searched per kind (movies / series) for one title. */
         private const val MAX_CATALOGS = 3
         private val YEAR_PATTERN = Regex("""(19|20)\d{2}""")
@@ -911,6 +1020,8 @@ class LiveTvPosterResolver @Inject constructor(
 
         /** "Lakers vs Celtics", "Arsenal v Chelsea", "Bears @ Packers". */
         private val VERSUS = Regex("""(?i)\S\s+(vs\.?|v\.?|@)\s+\S""")
+        /** "NBA Basketball", "College Football": a game even on a channel that isn't a sports one, with no category given. */
+        private val LEAGUE_GAME = Regex("""(?i)\b(nba|wnba|nfl|nhl|mlb|mls|ncaa|nwsl|(?:wo)?men's\s+college|college)\s+(basketball|football|hockey|baseball|soccer)\b""")
         /** "Bears at Packers" (only counted on sports channels: "Night at the Museum"). */
         private val AT_GAME = Regex("""\S\s+at\s+\S""")
 
@@ -941,7 +1052,7 @@ class LiveTvPosterResolver @Inject constructor(
         fun isSportsTitle(title: String, category: String?, sportsChannel: Boolean): Boolean {
             val cat = category.orEmpty()
             if (cat.isNotBlank() && SHOW_CATEGORY.containsMatchIn(cat)) return false // a documentary, a series…
-            if (VERSUS.containsMatchIn(title)) return true
+            if (VERSUS.containsMatchIn(title) || LEAGUE_GAME.containsMatchIn(title)) return true
             if (cat.isNotBlank() && SPORT_CATEGORY.containsMatchIn(cat)) return true
             val sportsContext = sportsChannel || cat.contains("sport", ignoreCase = true)
             if (sportsContext && AT_GAME.containsMatchIn(title)) return true

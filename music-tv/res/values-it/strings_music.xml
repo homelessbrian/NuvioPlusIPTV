@@ -90,7 +90,7 @@
     <string name="music_p2_exit_canvas">Esci dalla tela</string>
     <string name="music_p2_featured">In evidenza</string>
     <string name="music_p2_find_a_song_an_album">Trova una canzone, un album, un artista o una playlist.</string>
-    <string name="music_p2_finding_the_tv_s_network">Ricerca dell\'indirizzo di rete di TV\...</string>
+    <string name="music_p2_finding_the_tv_s_network">Ricerca dell\'indirizzo di rete di TV...</string>
     <string name="music_p2_format">Formato</string>
     <string name="music_p2_google_drive_connected">Google Drive collegato</string>
     <string name="music_p2_google_sign_in_qr_code">Google codice di accesso QR</string>
@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Senza interruzioni usa il flusso successivo precaricato; una dissolvenza ammorbidisce il passaggio."</string>
     <string name="music_settings_downloads_wait">"I download attendono una rete senza limiti."</string>
     <string name="music_account_waiting_approval">"In attesa dell’approvazione dell’accesso"</string>
-    <string name="music_settings_detail_keep_playing">"La musica continua mentre navighi film, Live TV e le tue librerie. Si mette in pausa quando parte un video."</string>
+    <string name="music_settings_detail_keep_playing">"La musica continua mentre navighi film, TV in diretta e le tue librerie. Si mette in pausa quando parte un video."</string>
     <string name="music_settings_downloads_mobile">"I download possono usare i dati mobili."</string>
     <string name="music_settings_detail_lyrics_speed">"Testi e avanzamento seguono la velocità."</string>
     <string name="music_settings_pauses_after">"Mette in pausa la riproduzione dopo il tempo scelto."</string>
@@ -363,11 +363,12 @@
     <plurals name="music_track_count">
         <item quantity="one">"%1$d brano"</item>
         <item quantity="other">"%1$d brani"</item>
-    </plurals>
+            <item quantity="many">"%1$d di brani"</item>
+</plurals>
     <string name="music_home_quick_picks">"Scelte rapide"</string>
     <string name="music_home_quick_picks_sub">"Nuove scoperte mescolate con le canzoni che ami, fresche ogni giorno"</string>
     <string name="music_home_jump_back">"Torna indietro"</string>
-    <string name="music_home_on_repeat">"In ripetizione"</string>
+    <string name="music_home_on_repeat">"In loop"</string>
     <string name="music_home_on_repeat_sub">"Canzoni che hai ascoltato di più questo mese"</string>
     <string name="music_home_forgotten">"Preferiti dimenticati"</string>
     <string name="music_home_forgotten_sub">"Canzoni che ti sono piaciute ma che non ascolti da un po'"</string>
@@ -489,7 +490,8 @@
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d traccia"</item>
         <item quantity="other">"%1$d tracce"</item>
-    </plurals>
+            <item quantity="many">"%1$d di tracce"</item>
+</plurals>
     <string name="music_downloads_channel_name">Download di Music</string>
     <string name="music_party_channel_name">Party di Music</string>
 </resources>

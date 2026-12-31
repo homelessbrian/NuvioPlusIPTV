@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV ao vivo na Tela inicial moderna</string>
     <string name="home_live_keep">Manter a TV ao vivo tocando na Tela inicial</string>
-    <string name="home_live_keep_hint">Mantenha a prévia do Guia à direita enquanto você navega por filmes e séries.</string>
+    <string name="home_live_keep_hint">Mantenha a prévia do Guia ou de Esportes à direita enquanto você navega por filmes e séries.</string>
     <string name="home_live_rows">Canais de prévia na Tela inicial</string>
     <string name="home_live_rows_hint">Aperte OK em um canal para ver a prévia. Aperte OK de novo para tela cheia. Voltar retorna ao Guia.</string>
     <string name="home_live_mute">Silenciar a prévia da Tela inicial</string>

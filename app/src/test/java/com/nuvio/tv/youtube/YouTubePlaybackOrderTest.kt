@@ -55,7 +55,7 @@ class YouTubePlaybackOrderTest {
             every { settings.playerSettings } returns emptyFlow()
             val opened = withContext(main) { YouTubeViewModel(applicationWithTexts(), settings) }
             model = opened
-            val shorts = listOf("a", "b", "c").map(::short)
+            val shorts = listOf("a", "b", "c", "d", "e").map(::short)
             // The streams are looked up already, so only the order is at work here.
             shorts.forEach { opened.resolved()[it.videoId!!] = YtPlayable("file:${it.videoId}", it.title, null, it.videoId!!, isShorts = true) }
 
@@ -69,6 +69,9 @@ class YouTubePlaybackOrderTest {
             // The Short on screen picks its own next one ahead of time.
             withContext(main) { opened.prepareNext("b") }
             withTimeout(10_000L) { while (opened.upNext.value?.videoId != "c") kotlinx.coroutines.delay(10) }
+            // The three after it are looked up as well, nearest first.
+            withTimeout(10_000L) { while (opened.shortsAhead.value?.second?.size != 3) kotlinx.coroutines.delay(10) }
+            assertEquals("b" to listOf("c", "d", "e"), opened.shortsAhead.value?.let { (after, next) -> after to next.map { it.videoId } })
 
             assertEquals("a", step { ready, none -> opened.playPrevious("b", ready, none) })
             assertEquals("b", step { ready, none -> opened.playNext("a", ready, none) })

@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -38,6 +41,12 @@ internal fun MusicSongMenu(song: Song, onPlay: () -> Unit, onClose: () -> Unit) 
     // Music on this TV, a server or a USB drive is already here: nothing to download.
     val canDownload = song.localUri.isNullOrBlank() && song.videoId.isNotBlank() &&
         !song.videoId.startsWith("local:") && !song.videoId.startsWith("webdav:") && !song.videoId.startsWith("navidrome:")
+    var ask by remember { mutableStateOf<Boolean?>(null) }
+    ask?.let { podcast ->
+        val known = downloads.items.filter { MusicPodcasts.showKey(it.song) == MusicPodcasts.showKey(song) }.map { it.videoId }
+        MarkPodcastDialog(song, podcast, known, onClose)
+        return
+    }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         NuTubeSheet(
             title = song.title,
@@ -45,6 +54,7 @@ internal fun MusicSongMenu(song: Song, onPlay: () -> Unit, onClose: () -> Unit) 
             onClose = onClose,
         ) { first ->
             NuTubeSheetRow(stringResource(R.string.iptv_od_play), requester = first, onClick = { onClose(); onPlay() })
+            PodcastMenuRows(song, onPlay = onPlay, onAsk = { ask = it }, onClose = onClose)
             if (canDownload) {
                 when {
                     entry?.status == MusicDownloadStatus.COMPLETE -> NuTubeSheetRow(

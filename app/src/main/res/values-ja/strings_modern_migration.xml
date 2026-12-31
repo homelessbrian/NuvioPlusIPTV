@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$sのフォローをやめる</string>
     <string name="mui_pin_league">%1$sを固定</string>
     <string name="mui_league_off_hint">マイスポーツと順位表から外します</string>
-    <string name="mui_league_on_hint">マイスポーツと順位表に表示します</string>
+    <string name="mui_league_on_hint">マイスポーツと順位表に表示します。フォロー中のリーグの得点アラートも届きます。</string>
     <string name="mui_league_from_team">%1$sはフォロー中のチームによるものです</string>
     <string name="mui_unfollow_team_hint">削除するにはチームのフォローをやめてください</string>
     <string name="mui_no_league_matches">%1$sの試合はありません</string>

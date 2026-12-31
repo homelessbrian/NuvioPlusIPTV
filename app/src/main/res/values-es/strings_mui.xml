@@ -103,6 +103,10 @@
     <string name="mui_sports_card_design_hint">El aspecto de las tarjetas de partido en la página de Deportes</string>
     <string name="mui_sports_card_gradient">Degradado</string>
     <string name="mui_sports_card_split">Dividida</string>
+    <string name="mui_sports_card_stacked">Apilada</string>
+    <string name="mui_sports_card_tiles">Mosaico</string>
+    <string name="mui_style_pick_title">Elige el estilo de las tarjetas de partidos</string>
+    <string name="mui_style_pick_hint">Puedes cambiarlo cuando quieras en los ajustes de Deportes.</string>
     <string name="mui_sports_card_ghost">Dividida fantasma</string>
     <string name="mui_sports_card_studio">Estudio</string>
     <string name="mui_sports_logo_source">Fuente de logos</string>

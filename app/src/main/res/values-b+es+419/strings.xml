@@ -1600,7 +1600,7 @@
     <string name="trakt_description">Sincroniza tu lista de seguimiento, progreso, continuar viendo, scrobbles y listas personales con Trakt.</string>
     <string name="trakt_connected_as">Conectado como %1$s</string>
     <string name="trakt_account_login">Iniciar Sesión en la Cuenta</string>
-    <string name="trakt_awaiting_instruction">Ve a trakt.tv/activate e ingresa este código:</string>
+    <string name="trakt_awaiting_instruction">Ve a auth.trakt.tv/activate e ingresa este código:</string>
     <string name="trakt_waiting_approval">Esperando aprobación…</string>
     <string name="qr_login_approved">Inicio de sesión aprobado. Finalizando…</string>
     <string name="qr_login_pending">Esperando aprobación en tu teléfono…</string>
@@ -2630,7 +2630,7 @@
     <string name="trakt_error_public_request_failed">La solicitud a Trakt falló</string>
     <string name="trakt_error_list_not_found_or_private">La lista de Trakt no se encontró o no es pública</string>
     <string name="trakt_error_rate_limit_reached">Se alcanzó el límite de solicitudes de Trakt</string>
-    <string name="trakt_status_enter_activation_code">Ingresa el código en trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Ingresa el código en auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sincronizando...</string>
     <string name="trakt_status_sync_completed">Sincronización completada</string>
     <string name="trakt_status_disconnected">Desconectado de Trakt</string>
@@ -3218,7 +3218,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Traductor</string>
-    <string name="contributor_role_maintainer">Mantenedor</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Cuerpo de respuesta vacío</string>
@@ -3657,4 +3656,5 @@
     <string name="subtitle_sync_stat_user_delay">Tu desfase</string>
     <string name="player_subtitles_turned_on">Subtítulos activados</string>
     <string name="player_subtitles_turned_off">Subtítulos desactivados</string>
+    <string name="settings_content_discovery_addons_subtitle">Administra complementos, el orden de los catálogos y las colecciones</string>
 </resources>

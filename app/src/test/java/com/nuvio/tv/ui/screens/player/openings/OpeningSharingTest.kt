@@ -1,0 +1,210 @@
+package com.nuvio.tv.ui.screens.player.openings
+
+import com.nuvio.tv.data.repository.SkipInterval
+import com.nuvio.tv.ui.screens.player.openings.OpeningOutbox.Answer
+import com.nuvio.tv.ui.screens.player.openings.OpeningOutbox.Answer.ACCEPTED
+import com.nuvio.tv.ui.screens.player.openings.OpeningOutbox.Answer.NOT_NOW
+import com.nuvio.tv.ui.screens.player.openings.OpeningOutbox.Answer.REFUSED
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class OpeningSharingTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val opening = OpeningContribution.Times(100.0, 190.0, "sound")
+    private val ending = OpeningContribution.Times(1300.0, 1390.0, "chapters")
+    private val finding = OpeningContribution(
+        app = "Test", show = "tt1", season = 1, episode = 2, ids = mapOf("imdb" to "tt1"), title = "Show",
+        size = 1000, duration = 1440.0, nameHash = "abc", opening = opening, ending = ending,
+    )
+
+    private fun shared(vararg files: SharedOpenings.File, prints: Int = 0) =
+        SharedOpenings(files.toList(), List(prints) { SharedOpenings.Print(1, it + 1, 90.0, "AQ==") })
+
+    private fun file(size: Long? = 1000, duration: Double = 1440.0, names: List<String>? = null, opening: HeardOpening? = null, ending: HeardOpening? = null) =
+        SharedOpenings.File(1, 2, size, duration, names, opening, ending)
+
+    // The database
+
+    @Test
+    fun `the same size and length is the same file, or the same name and length`() {
+        val shared = shared(file(names = listOf("abc")))
+        assertNotNull(shared.file(1, 2, 1000, 1440.4, null))
+        assertNotNull(shared.file(1, 2, 990, 1440.4, "abc"))
+        assertNull(shared.file(1, 2, 990, 1440.4, null))
+        assertNull("another cut", shared.file(1, 2, 1000, 1442.0, "abc"))
+        assertNull("another episode", shared.file(1, 3, 1000, 1440.0, "abc"))
+        assertNull(shared.file(1, 2, 1000, 0.0, "abc"))
+        assertNull(shared(file(size = null)).file(1, 2, null, 1440.0, null))
+    }
+
+    @Test
+    fun `a name says nothing when many files have it`() {
+        assertNull(SharedOpenings.nameHash("video.mkv"))
+        assertNull(SharedOpenings.nameHash(null))
+        assertEquals(SharedOpenings.nameHash("Some Show S01E02.mkv"), SharedOpenings.nameHash(" Some Show S01E02.mkv "))
+        assertEquals(64, SharedOpenings.nameHash("Some Show S01E02.mkv")!!.length)
+    }
+
+    @Test
+    fun `which episodes a song plays in`() {
+        for (always in listOf(null, "", " ")) assertTrue(AnimeSongs.plays(always, 5))
+        assertTrue(AnimeSongs.plays("1-", 500))
+        assertTrue(AnimeSongs.plays("1-3, 5-6", 5))
+        assertFalse(AnimeSongs.plays("1-3, 5-6", 4))
+        assertTrue(AnimeSongs.plays("7", 7))
+        assertFalse(AnimeSongs.plays("7", 8))
+        assertFalse(AnimeSongs.plays("x", 1))
+    }
+
+    @Test
+    fun `an anime's songs are read from the database`() {
+        fun theme(type: String, episodes: String, sound: Int, group: String = "null") =
+            """{"type":"$type","group":$group,"entries":[{"episodes":"$episodes","videos":{"nodes":[{"audio":null},{"audio":{"id":$sound}}]}}]}"""
+        val themes = listOf(theme("OP", "2-12", 1), theme("OP", "13-", 2), theme("ED", "1-", 3), theme("OP", "1-", 4, """{"name":"English"}"""), theme("OP", "1-", 9))
+        val sounds = (1..4).joinToString(",") { """"$it":{"seconds":${80 + it},"print":"AQ=="}""" }
+        val songs = OpeningJson.decodeFromString<AnimeSongs>("""{"format":1,"anime":{"name":"x","themes":[${themes.joinToString(",")}]},"sounds":{$sounds}}""")
+        assertEquals("the first episode often has the second one's", listOf(81.0), songs.openings(1).map { it.seconds })
+        assertEquals(listOf(82.0), songs.openings(13).map { it.seconds })
+        assertEquals("the opening may be the ending", listOf(83.0, 81.0, 82.0), songs.endings(1).map { it.seconds })
+        assertTrue(songs.openings(13).single().let { it.isCertain && it.hasWholeOpening })
+    }
+
+    /** What Nuvio for Apple TV writes there is read too, but for its own fingerprints. */
+    @Test
+    fun `an Apple TV's file is read`() = runBlocking {
+        val text = """{"format":2,"show":"tt1","ids":{"imdb":"tt1"},"files":[{"season":1,"episode":2,"size":1000,"duration":1440.02,
+            "opening":{"start":100.5,"end":190.5,"votes":2}}],"sounds":[{"season":1,"episode":2,"signature":"AQ=="}]}"""
+        val asked = mutableListOf<String>()
+        val database = OpeningDatabase(folder.root) { path -> asked += path; text.takeIf { path == "data/shared/tt1.json" } }
+        val shared = database.shared("tt1", SharedOpenings.Kind.ACCOUNTS)!!
+        assertEquals(HeardOpening(100.5, 190.5), shared.file(1, 2, 1000, 1440.0, null)?.opening)
+        assertTrue(database.sounds("tt1", 1).isEmpty())
+        assertEquals(listOf("data/shared/tt1.json", "data/shared/tt1.json", "data/anonymous/tt1.json").distinct(), asked.distinct())
+    }
+
+    @Test
+    fun `a day passes before a file is asked for again, and an old one is better than none`() = runBlocking {
+        var asked = 0
+        var isOffline = false
+        val database = OpeningDatabase(folder.root) {
+            asked++
+            if (isOffline) throw IOException("offline")
+            """{"mal":{},"anilist":{"5":7},"kitsu":{"6":7}}"""
+        }
+        assertEquals(7, database.malId("anilist", "5"))
+        assertEquals(mapOf("anilist" to "5", "kitsu" to "6"), database.idsElsewhere(7))
+        assertNull(database.malId("anidb", "5"))
+        assertEquals(1, asked)
+        isOffline = true
+        folder.root.listFiles()!!.single().setLastModified(System.currentTimeMillis() - 30L * 24 * 3_600_000)
+        assertEquals(7, database.malId("anilist", "5"))
+        assertEquals(2, asked)
+        assertNull("nothing is known, and that isn't kept", database.shared("tt2", SharedOpenings.Kind.ACCOUNTS))
+        assertEquals(1, folder.root.listFiles()!!.size)
+    }
+
+    // What is sent
+
+    @Test
+    fun `only what the database hasn't got is sent`() {
+        assertEquals(finding, finding.adding(null, null))
+        val known = shared(file(opening = HeardOpening(100.4, 190.0)))
+        assertEquals(finding.copy(opening = null), finding.adding(known, null))
+        assertEquals(finding.copy(opening = null), finding.adding(null, known))
+        assertNull(finding.adding(known, shared(file(ending = HeardOpening(1300.0, 1390.0)))))
+        assertEquals("another time is told", finding, finding.adding(shared(file(opening = HeardOpening(110.0, 200.0))), null))
+        // A fingerprint goes with the opening's times, as long as the season has too few.
+        val withSound = finding.copy(olaf = "AQ==", ending = null)
+        assertEquals(withSound, withSound.adding(known, null))
+        assertNull(withSound.adding(known.copy(prints = shared(prints = 4).prints), null))
+    }
+
+    @Test
+    fun `only times measured on the file are told`() {
+        fun times(provider: String, start: Double = 100.0, end: Double = 190.004) = OpeningContribution.times(SkipInterval(start, end, "intro", provider), 1440.0)
+        assertEquals(opening, times("sound"))
+        assertNotNull(times("chapters"))
+        for (provider in listOf("introdb", "aniskip", OpeningRules.UNSURE, OpeningRules.KEPT, OpeningRules.SHARED, OpeningRules.ANONYMOUS)) assertNull(provider, times(provider))
+        assertNull("too short", times("sound", end = 103.0))
+        assertNull(OpeningContribution.times(null, 1440.0))
+    }
+
+    @Test
+    fun `times without a way to tell the file say nothing`() {
+        assertTrue(finding.copy(size = null, nameHash = null).isEmpty)
+        assertTrue(finding.copy(opening = null, ending = null).isEmpty)
+        assertFalse(finding.copy(size = null).isEmpty)
+    }
+
+    private fun OpeningOutbox.sent(answer: (String) -> Answer = { ACCEPTED }): List<String> = runBlocking {
+        val sent = mutableListOf<String>()
+        flush { text -> answer(text).also { sent += text } }
+        sent
+    }
+
+    /** The inbox wants all of the format's fields, and nothing about the viewer is among them. */
+    @Test
+    fun `what a finding says`() {
+        val outbox = OpeningOutbox(folder.root)
+        outbox.add(finding)
+        val told = Json.parseToJsonElement(outbox.sent().single()).jsonObject
+        assertEquals(setOf("format", "app", "show", "season", "episode", "ids", "title", "size", "duration", "nameHash", "opening", "ending", "themes"), told.keys)
+        assertEquals("1", told.getValue("format").jsonPrimitive.content)
+        assertTrue(told.getValue("themes").jsonArray.isEmpty())
+        assertEquals(setOf("start", "end", "source"), told.getValue("opening").jsonObject.keys)
+    }
+
+    @Test
+    fun `a finding waits until it can be sent and is sent once`() {
+        val outbox = OpeningOutbox(folder.root)
+        outbox.add(finding)
+        outbox.add(finding.copy(episode = 3))
+        assertEquals("the first one that has to wait ends it", 1, outbox.sent { NOT_NOW }.size)
+        assertEquals(2, outbox.sent().size)
+        assertTrue(outbox.sent().isEmpty())
+        outbox.add(finding)
+        assertTrue("already told", outbox.sent().isEmpty())
+        outbox.add(finding.copy(opening = opening.copy(start = 130.0)))
+        assertEquals("another time for the same file", 1, outbox.sent { REFUSED }.size)
+        assertTrue("it never will be taken", outbox.sent().isEmpty())
+        assertNotEquals(finding.key, finding.copy(size = 2).key)
+    }
+
+    @Test
+    fun `what two episodes told waits for a third one`() {
+        val outbox = OpeningOutbox(folder.root)
+        outbox.hold(finding.copy(episode = 1), "tt1", 1, 1, listOf(1, 2))
+        outbox.hold(finding.copy(episode = 2), "tt1", 1, 2, listOf(1, 2))
+        outbox.hold(finding.copy(episode = 5), "tt1", 1, 5, listOf(4, 5))
+        assertTrue(outbox.sent().isEmpty())
+        outbox.drop("tt1", 1, 2)
+        assertTrue(outbox.release("tt1", 2, setOf(1, 2, 3)).isEmpty())
+        assertEquals(listOf(1), outbox.release("tt1", 1, setOf(1, 2, 3)).map { it.episode })
+        assertTrue(outbox.release("tt1", 1, setOf(1, 2, 3)).isEmpty())
+    }
+
+    @Test
+    fun `a file's times are kept and put right`() {
+        val files = OpeningFiles(folder.root)
+        files.keep(file(names = listOf("abc"), opening = HeardOpening(100.0, 190.0)), "tt1")
+        files.keep(file(ending = HeardOpening(1300.0, 1390.0)), "tt1")
+        assertEquals(file(names = listOf("abc"), opening = HeardOpening(100.0, 190.0), ending = HeardOpening(1300.0, 1390.0)), files.of("tt1").files.single())
+        files.keep(file(opening = HeardOpening(120.0, 210.0)), "tt1")
+        assertEquals(120.0, files.of("tt1").files.single().opening!!.start, 0.0)
+        assertTrue(files.of("tt2").files.isEmpty())
+    }
+}

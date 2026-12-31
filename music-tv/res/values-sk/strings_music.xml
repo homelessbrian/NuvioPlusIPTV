@@ -6,7 +6,7 @@
     <string name="music_tab_local">Miestne</string>
     <string name="music_tab_search">Hľadať</string>
     <string name="music_sidebar_webdav">WebDAV</string>
-    <string name="music_sidebar_party">Party</string>
+    <string name="music_sidebar_party">Spoločné sledovanie</string>
     <string name="music_sidebar_integrations">Integrácie</string>
     <string name="music_sidebar_settings">Nastavenia</string>
     <string name="music_section_jump_back_in">Vrátiť sa k počúvaniu</string>
@@ -84,7 +84,7 @@
     <string name="music_p2_download_rest">Stiahnuť zvyšok</string>
     <string name="music_p2_download_this_track">Stiahnuť túto skladbu</string>
     <string name="music_p2_downloaded">Stiahnuté</string>
-    <string name="music_p2_drive">Drive</string>
+    <string name="music_p2_drive">Disk</string>
     <string name="music_p2_duration">Trvanie</string>
     <string name="music_p2_exit_canvas">Ukončiť Canvas</string>
     <string name="music_p2_featured">Odporúčané</string>
@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Plynulé prehrávanie používa vopred načítaný ďalší prenos; prelínanie zmäkčí spojenie."</string>
     <string name="music_settings_downloads_wait">"Sťahovanie čaká na sieť bez obmedzenia."</string>
     <string name="music_account_waiting_approval">"Čaká sa na schválenie prihlásenia"</string>
-    <string name="music_settings_detail_keep_playing">"Hudba hrá ďalej, kým prehliadate filmy, Live TV a svoje knižnice. Pozastaví sa, keď sa spustí video."</string>
+    <string name="music_settings_detail_keep_playing">"Hudba hrá ďalej, kým prehliadate filmy, Živá TV a svoje knižnice. Pozastaví sa, keď sa spustí video."</string>
     <string name="music_settings_downloads_mobile">"Sťahovanie môže používať mobilné dáta."</string>
     <string name="music_settings_detail_lyrics_speed">"Text a priebeh sledujú rýchlosť."</string>
     <string name="music_settings_pauses_after">"Pozastaví prehrávanie po zvolenom čase."</string>
@@ -391,7 +391,8 @@
         <item quantity="one">"%1$d skladba"</item>
         <item quantity="few">"%1$d skladby"</item>
         <item quantity="other">"%1$d skladieb"</item>
-    </plurals>
+            <item quantity="many">"%1$d skladieb"</item>
+</plurals>
     <string name="music_error_something">"Niečo sa pokazilo"</string>
     <string name="music_error_try_again">"Skúsiť znova"</string>
     <string name="music_share_no_network">"Nenašla sa žiadna sieťová adresa. Pripojte TV k Wi-Fi alebo Ethernetu."</string>
@@ -406,7 +407,8 @@
         <item quantity="one">"%1$d skladba"</item>
         <item quantity="few">"%1$d skladby"</item>
         <item quantity="other">"%1$d skladieb"</item>
-    </plurals>
+            <item quantity="many">"%1$d skladieb"</item>
+</plurals>
     <string name="music_share_track_count_on_device">"%1$s na %2$s"</string>
     <string name="music_share_search_hint">"Hľadať názov, interpreta alebo album"</string>
     <string name="music_share_no_match">"Žiadne skladby nezodpovedajú tomuto hľadaniu."</string>
