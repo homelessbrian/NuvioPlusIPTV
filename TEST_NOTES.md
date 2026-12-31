@@ -26,6 +26,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
-- TV Guide: the Search bar above the groups no longer touches the show's poster.
 
 ## Thanks
