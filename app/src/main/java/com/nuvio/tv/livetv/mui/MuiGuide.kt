@@ -1482,8 +1482,14 @@ internal fun MuiGuideShowMenu(
                 if (real && vm.canFixMatch(p, ch)) {
                     add(MuiItem(stringResource(R.string.iptv_od_fix_match), icon = Icons.Filled.Image) { onHandOff(); onFixMatch(p) })
                 }
-                val record = if (vm.scheduler.isScheduled(ch.key, p)) R.string.livetv_backups_cancel_recording else R.string.mui_record
-                if (real && p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
+                // A show that is over is saved from catch-up, while the channel still keeps it.
+                val over = p.stopMs <= now
+                val record = when {
+                    vm.scheduler.isScheduled(ch.key, p) -> R.string.livetv_backups_cancel_recording
+                    over -> R.string.iptv_guide_save_to_recordings
+                    else -> R.string.mui_record
+                }
+                if (real && (!over || replayable(ch, p))) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
                     onClose(); vm.toggleScheduled(ch, p)
                 })
                 // Record this show's series (the show you are on, not the one playing now).

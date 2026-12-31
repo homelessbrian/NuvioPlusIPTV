@@ -93,7 +93,7 @@ Live TV opens on the **Guide** (Settings › Live TV & extras › Home & menu �
 | Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark). Once you are on an earlier show, each tap of **◀** steps back one more. On a channel without catch-up, holding **◀** stays on what's on now |
 | **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
 | **OK** | On now: plays it (in the preview first, then full screen; straight to full screen when **Show preview** is off or **open full screen on select** is on). A past show with ↺: plays it from the archive. Anything else: its menu |
-| Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording, Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |
+| Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording (on a past show with ↺: **Save to Recordings**), Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |
 | **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list (once the button is let go); holding stops at the end |
 | Hold **▲** on the first channel | Up to the tabs and the ⚙ button (onto the tab you are on); the same on the Channels tab |
 | **Hold Back** or **Play/Pause** (guide and Channels tab) | Back to full screen on what's playing |
