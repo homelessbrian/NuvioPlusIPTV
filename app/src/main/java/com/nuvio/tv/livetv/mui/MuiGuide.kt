@@ -634,7 +634,9 @@ internal fun MuiGuide(
             }
             if (pendingStep == pending) pendingStep = null
         }
-        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, edgeShow?.stopMs, windowStart, windowEnd, pending) {
+        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, edgeShow?.stopMs, windowStart, windowEnd, pending, pendingNowRow) {
+            // On the way back to now the highlight is still on the later show: following it turned the page forward again.
+            if (pendingNowRow != null) return@LaunchedEffect
             // A stretch with nothing listed ends where the page does: following it would page on for ever.
             val p = edgeShow?.takeUnless { it.isGuideGap } ?: return@LaunchedEffect
             if (pending != null || onName || groupsOpen) return@LaunchedEffect
@@ -816,22 +818,34 @@ internal fun MuiGuide(
             }
         }
     }
+    /**
+     * Keeps the left edge on the current half hour for a few frames after the highlight has moved to a show on now.
+     * The cell it came from is gone from the page, and the grid can still follow that a frame or two later.
+     */
+    suspend fun holdAtNow() {
+        repeat(4) {
+            withFrameNanos { }
+            hScroll.scrollTo(slotScrollPx(now, timeline.start))
+        }
+    }
+
     // Back on a show that isn't on now (later today, earlier, or another day): back to what's on now on the same
     // channel, as in the classic guide. Back on the show on now: the group list (Back there goes on to Nuvio's menu).
     LaunchedEffect(pendingNowRow, day) {
         val r = pendingNowRow ?: return@LaunchedEffect
         if (day != today) return@LaunchedEffect
         withFrameNanos { }
-        hScroll.scrollTo(slotScrollPx(now, windowStart))
+        hScroll.scrollTo(slotScrollPx(now, timeline.start))
         focusNow(r, centre = false)
+        holdAtNow()
         pendingNowRow = null
     }
     /**
      * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
      * current half hour, and the next Up / Down measured from now. The highlight moves onto the row's show on now
      * before the earlier hours are dropped: left on a show that went away, it fell on some other show, which slid the
-     * times sideways, and Up / Down then jumped left and right. The times are put back once more after the highlight
-     * has landed, so nothing that scrolled on the way can leave them off.
+     * times sideways, and Up / Down then jumped left and right. The times are held there until the highlight
+     * has settled, so nothing that scrolled on the way can leave them off.
      */
     fun resetToNow(row: Int, toName: Boolean) {
         val ch = channels.getOrNull(row) ?: return
@@ -842,9 +856,7 @@ internal fun MuiGuide(
             hScroll.scrollTo(slotScrollPx(now, baseStart))
             withFrameNanos { }
             if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
-            withFrameNanos { }
-            withFrameNanos { }
-            hScroll.scrollTo(slotScrollPx(now, baseStart))
+            holdAtNow()
             nav.vertical = false
             nav.anchor = now
         }
@@ -2256,30 +2268,25 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
     }
 
 /**
- * The Search box above the group list. In Arabic and Hebrew the preview picture is above it and reaches down past
- * the gap under the info panel, so there the box is shorter and starts below the picture.
+ * The Search box above the group list, short enough to leave a gap under the show's poster (which ends right where the
+ * row of times starts). In Arabic and Hebrew the preview picture is above it and reaches down into that row, so there
+ * the box is shorter still and starts below the picture.
  */
 internal fun guideSearchHeight(rulerHeight: Dp, underPreview: Boolean): Dp {
-    if (!underPreview) return 40.dp
-    val covered = guidePreviewDrop(androidx.compose.ui.unit.LayoutDirection.Rtl) - GUIDE_PANEL_GAP
-    return minOf(40.dp, rulerHeight - SEARCH_BOTTOM_GAP - covered - SEARCH_OUTLINE)
+    val above = if (underPreview) GUIDE_PREVIEW_DROP + SEARCH_OUTLINE else SEARCH_TOP_GAP
+    return rulerHeight - SEARCH_BOTTOM_GAP - above
 }
 
-private val GUIDE_PANEL_GAP = 6.dp
+private val SEARCH_TOP_GAP = 6.dp
 private val SEARCH_BOTTOM_GAP = 6.dp
 // The highlight's outline reaches outside the box, and has to stay clear of the picture too.
 private val SEARCH_OUTLINE = 3.dp
 
 /**
- * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over
- * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it. The small
- * header's row of times is 4 dp shorter, which brings the marker 2 dp closer.
+ * How far the preview picture reaches down into the row of times. The current time's red marker is under the picture
+ * whenever the guide is moved back (and always near it in Arabic and Hebrew), so the picture ends above it.
  */
-internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection, smallHeader: Boolean = false): Dp = when {
-    direction == androidx.compose.ui.unit.LayoutDirection.Rtl -> 11.dp
-    smallHeader -> 19.dp
-    else -> 21.dp
-}
+internal val GUIDE_PREVIEW_DROP = 11.dp
 
 /**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
@@ -2439,7 +2446,7 @@ private fun GuideInfoPanel(
             // Use the space reserved at the end of the toolbar above. Keep the bottom
             // on the info panel baseline so the timeline never loses a channel row.
             Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current, small))
+                .offset(y = GUIDE_PREVIEW_DROP)
                 .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
@@ -2485,7 +2492,7 @@ private fun GuideGroupColumn(
     onSearch: () -> Unit,
     onRight: () -> Unit,
     onFocusChange: (Boolean) -> Unit = {},
-    searchHeight: Dp = 40.dp,
+    searchHeight: Dp = 34.dp,
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }

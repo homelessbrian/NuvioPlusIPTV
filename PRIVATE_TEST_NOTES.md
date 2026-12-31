@@ -32,6 +32,14 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- TV Guide: the Search bar above the groups no longer touches the show's poster.
+  - To test: open the groups in the guide with a poster showing: there is a small gap above Search, also when Search is highlighted. Try the smaller header, and Arabic or Hebrew with the preview on.
+- Opening a movie's or show's details page no longer closes the app (a fault in 1.2.1-beta.11).
+  - To test: hold OK on a movie and on a show and pick Go to details, from Home, Continue Watching, Search and On Demand. On the page check the cast, More Like This and its source, Trailer, Ratings and Collection tabs, a trailer, the season menu (hold OK on a season), Rate, and the background picture coming over from Home.
+- TV Guide: Back from a later time lands on the current time again.
+  - To test: in the guide, go Right 1 to 3 hours, 5 to 8 hours, and into tomorrow, pressing slowly and holding the button, then Back: the current half hour is at the left and the highlight is on what's on now, same channel. Then Up and Down stay at the current time. Try it with Browse by channel name on, and with a channel that has catch-up.
+- TV Guide: the preview picture no longer covers the current time.
+  - To test: in the guide, on a channel with catch-up go Left into a long show until the red clock sits under the picture: the whole clock shows. Try the smaller header and a larger Interface size.
 - The settings button on the Sports and Downloads pages opens their own settings again, instead of sometimes ending up on Integrations. To test: press the gear on Sports and on Downloads several times, also right after opening the app; it opens that page with the highlight on it. Back goes to Live TV & extras. Then open Settings from the menu and move through the list as usual, in both settings styles.
 - Torrents now stay inside the VPN when it's set to Full app: they wait until it's connected, and stop if it drops. They could start on your normal connection before. HTTP and HTTP + HTTPS don't cover torrents, and the VPN page now says so. To test, with the VPN on Full app: 1) Play a torrent: it plays, and the VPN page shows it connected. 2) Pick a profile that can't connect and play a torrent: it doesn't start and says why. 3) While a torrent plays, cut the VPN in Android's settings: it stops with a message. 4) VPN off: torrents play as before.
 - The VPN page says clearly that what the VPN protects is blocked when it fails. To test: read the VPN page connected, connecting and with a server that doesn't answer.

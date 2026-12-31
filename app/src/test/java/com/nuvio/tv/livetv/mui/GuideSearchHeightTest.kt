@@ -6,14 +6,14 @@ import org.junit.Test
 
 class GuideSearchHeightTest {
     @Test
-    fun theBoxKeepsItsHeightWhenThePictureIsElsewhere() {
-        assertEquals(40.dp, guideSearchHeight(46.dp, underPreview = false))
-        assertEquals(40.dp, guideSearchHeight(42.dp, underPreview = false))
+    fun theBoxLeavesAGapUnderThePoster() {
+        assertEquals(34.dp, guideSearchHeight(46.dp, underPreview = false))
+        assertEquals(30.dp, guideSearchHeight(42.dp, underPreview = false))
     }
 
     @Test
     fun underThePictureItStartsBelowIt() {
-        assertEquals(32.dp, guideSearchHeight(46.dp, underPreview = true))
-        assertEquals(28.dp, guideSearchHeight(42.dp, underPreview = true))
+        assertEquals(26.dp, guideSearchHeight(46.dp, underPreview = true))
+        assertEquals(22.dp, guideSearchHeight(42.dp, underPreview = true))
     }
 }
