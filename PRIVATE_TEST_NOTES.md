@@ -163,7 +163,6 @@ uses the box instead and leaves this file alone.
 
 ## Settings
 - The VPN page shows your VPN's address first, and OK on it opens the full connection details. To test: press OK on the connection card, then Back: the highlight returns to it.
-- The README and release notes are up to date for the next Stable version.
 - The Usenet page and its first-time notice now say that logins sync, encrypted, with your playlists. To test: open Settings › Usenet and read the text under Search built-in indexers.
 - Backup channel order (grouping, playlist, quality and heading order) now syncs under Behavior and options instead of Look and layout, like on the phone. To test: turn Look and layout off, change the backup order on one TV and check the other gets it.
 
