@@ -83,6 +83,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -1571,8 +1572,21 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.livetv.ui.LocalSideMenuFit provides liveTvSettingsNow.sideMenuFit
                             ) {
+                                // Turning Modern Sidebar on or off swaps the scaffold. The pages move
+                                // with it, so the one you're on keeps its place.
+                                val navHost = remember {
+                                    movableContentOf<NavHostController, String, Boolean, Boolean> { controller, start, hideHeaders, discoverIsRoot ->
+                                        NuvioNavHost(
+                                            navController = controller,
+                                            startDestination = start,
+                                            hideBuiltInHeaders = hideHeaders,
+                                            discoverIsRoot = discoverIsRoot
+                                        )
+                                    }
+                                }
                                 if (modernSidebarEnabled) {
                                     ModernSidebarScaffold(
+                                        navHost = navHost,
                                         longPressBackHeld = longPressBackHeld,
                                         navController = navController,
                                         startDestination = startDestination,
@@ -1600,6 +1614,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                     )
                                 } else {
                                     LegacySidebarScaffold(
+                                        navHost = navHost,
                                         longPressBackHeld = longPressBackHeld,
                                         navController = navController,
                                         startDestination = startDestination,
@@ -2003,6 +2018,7 @@ private fun SidebarFocusRecoveryEffect(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun LegacySidebarScaffold(
+    navHost: @Composable (NavHostController, String, Boolean, Boolean) -> Unit,
     longPressBackHeld: MutableState<Boolean>,
     navController: NavHostController,
     startDestination: String,
@@ -2424,12 +2440,7 @@ private fun LegacySidebarScaffold(
                     drawerState.setValue(DrawerValue.Open)
                 }
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders,
-                    discoverIsRoot = Screen.Discover.route in rootRoutes
-                )
+                navHost(navController, startDestination, hideBuiltInHeaders, Screen.Discover.route in rootRoutes)
             }
         }
     }
@@ -2595,6 +2606,7 @@ private fun FloatingPillAutoCollapseEffect(
 
 @Composable
 private fun ModernSidebarScaffold(
+    navHost: @Composable (NavHostController, String, Boolean, Boolean) -> Unit,
     longPressBackHeld: MutableState<Boolean>,
     navController: NavHostController,
     startDestination: String,
@@ -2927,11 +2939,7 @@ private fun ModernSidebarScaffold(
                     pendingSidebarFocusRequest = true
                 }
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders
-                )
+                navHost(navController, startDestination, hideBuiltInHeaders, false)
             }
         }
 
