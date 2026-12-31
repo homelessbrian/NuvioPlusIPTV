@@ -27,6 +27,8 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- Movies and shows on devices with less than 2 GB of memory: the buffer now shrinks when memory runs short and grows back when there is room, which may help with short hitches in very large files.
+  - To test: on a small Fire Stick or box with standard buffer settings, play a very large movie (30 GB or more) for 15 minutes: watch for hitches about once a minute and for extra buffering. Seek a few times. The report has the line "Movie buffer follows free memory". On a box with 3 GB or more nothing changes and that line isn't there.
 - With Score Delay on, opening the app shows the current score right away instead of an old one until the delay has passed. Changes after that are still delayed.
   - To test: Score Delay on 60 seconds, a live game on. Open Sports, close the app fully, wait for the score to change and open it again: the new score shows within a few seconds. The next goal still waits 60 seconds, and no old goal pops up as an alert.
 - Turning Modern Sidebar on or off in Settings no longer jumps back to the top of Settings.

@@ -27,6 +27,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Movies and shows on devices with less than 2 GB of memory: the buffer now shrinks when memory runs short and grows back when there is room, which may help with short hitches in very large files.
 - With Score Delay on, opening the app shows the current score right away instead of an old one until the delay has passed. Changes after that are still delayed.
 - Turning Modern Sidebar on or off in Settings no longer jumps back to the top of Settings.
 - On Demand movies and series your add-ons don't find, or are slow to answer for, now open on the normal details page with their description and cast, without using Fix match first.
