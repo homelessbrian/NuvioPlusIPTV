@@ -519,16 +519,14 @@ fun RemoteButtonsSettingsContent(
     }
 
     when (pane) {
-        GuidePane.ADD -> GuideSheet(stringResource(R.string.remote_buttons_add_title), ::closePane, ::handleKey,
-            footer = { GuideRow(stringResource(R.string.remote_guide_cancel), ::closePane,
-                Modifier.testTag("remote_add_cancel"), style = GuideRowStyle.QUIET) }) {
+        GuidePane.ADD -> RemoteListeningSheet(stringResource(R.string.remote_buttons_add_title), ::closePane, ::handleKey,
+            cancelTag = "remote_add_cancel") {
             ListeningReadout(stringResource(R.string.remote_guide_add_prompt),
                 stringResource(if (captureTimedOut) R.string.remote_guide_add_still_listening else R.string.remote_guide_add_hint))
             if (status != null && capture != null) GuideText(status!!, secondary = true)
         }
-        GuidePane.FIND -> GuideSheet(stringResource(R.string.remote_guide_find_button), ::closePane, ::handleKey,
-            footer = { GuideRow(stringResource(R.string.remote_guide_cancel), ::closePane,
-                Modifier.testTag("remote_find_cancel"), style = GuideRowStyle.QUIET) }) {
+        GuidePane.FIND -> RemoteListeningSheet(stringResource(R.string.remote_guide_find_button), ::closePane, ::handleKey,
+            cancelTag = "remote_find_cancel") {
             ListeningReadout(stringResource(R.string.remote_guide_find_prompt),
                 stringResource(if (captureTimedOut) R.string.remote_guide_find_waiting else R.string.remote_guide_find_safe))
         }
