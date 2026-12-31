@@ -41,6 +41,13 @@ class SharedListsTest {
         assertEquals(emptyList<String>(), combine(base, setup(key to shared(null)), base))
     }
 
+    @Test fun choicesSharedWithPhonesAreNotLooks() {
+        for (name in listOf("clock_24h", "show_favorites_group", "show_recent_group", "show_all_group",
+            "group_playlist_headings", "show_episode_numbers", "show_in_search"))
+            assertEquals(name, com.nuvio.tv.livetv.sync.SyncPart.BEHAVIOR, com.nuvio.tv.livetv.sync.SyncParts.partOf(name))
+        assertEquals(com.nuvio.tv.livetv.sync.SyncPart.LOOK, com.nuvio.tv.livetv.sync.SyncParts.partOf("show_channel_numbers"))
+    }
+
     @Test fun updateTimesSync() {
         for (name in listOf("playlist_refresh_hours", "epg_refresh_hours")) assertEquals(true, SharingPolicy.canSync("live", name, 1))
     }
