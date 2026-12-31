@@ -61,10 +61,22 @@ public final class VpnSettingsController {
     }
 
     public static final class Connection {
-        public final String title, detail, traffic;
+        public final String title, detail, traffic, egress;
         public final boolean canTurnOff;
-        Connection(String title, String detail, String traffic, boolean canTurnOff) {
-            this.title = title; this.detail = detail; this.traffic = traffic; this.canTurnOff = canTurnOff;
+        Connection(String title, String detail, String traffic, String egress, boolean canTurnOff) {
+            this.title = title; this.detail = detail; this.traffic = traffic;
+            this.egress = egress; this.canTurnOff = canTurnOff;
+        }
+        /** The status row is limited to a few lines: show the verified public IP first. */
+        public String summary() {
+            return withTraffic(egress != null ? egress : detail);
+        }
+        /** Full read-only connection details, without the status row's line limit. */
+        public String details() {
+            return withTraffic(egress != null ? egress + "\n" + detail : detail);
+        }
+        private String withTraffic(String text) {
+            return traffic == null ? text : text + "\n" + traffic;
         }
     }
 
@@ -380,9 +392,10 @@ public final class VpnSettingsController {
             traffic = app.getString(R.string.vpn_connection_traffic,
                     android.text.format.Formatter.formatShortFileSize(app, snapshot.received),
                     android.text.format.Formatter.formatShortFileSize(app, snapshot.sent));
-            if (snapshot.egress != null) traffic = traffic + "\n" + app.getString(R.string.vpn_egress_address, snapshot.egress);
         }
+        String egress = active && snapshot.egress != null
+                ? app.getString(R.string.vpn_egress_address, snapshot.egress) : null;
         boolean canTurnOff = active || saved != ProtectionMode.OFF;
-        return new Connection(text(title), text(detail), traffic, canTurnOff);
+        return new Connection(text(title), text(detail), traffic, egress, canTurnOff);
     }
 }

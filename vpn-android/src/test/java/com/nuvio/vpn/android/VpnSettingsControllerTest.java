@@ -55,6 +55,28 @@ public final class VpnSettingsControllerTest {
         VpnPlaybackProtection.setActiveUserProfile(1);
     }
 
+    @Test public void statusSummaryPrioritisesVerifiedPublicIpAndDetailsKeepAllText() {
+        String detail = "HTTP and HTTPS activity uses the VPN. Other traffic is direct.";
+        String ip = "VPN IP: 2001:db8::1";
+        String traffic = "Received 17 GB · Sent 178 MB";
+        VpnSettingsController.Connection connection = new VpnSettingsController.Connection(
+                "Connected", detail, traffic, ip, true);
+        assertEquals(ip + "\n" + traffic, connection.summary());
+        assertEquals(ip + "\n" + detail + "\n" + traffic, connection.details());
+    }
+
+    @Test public void statusWithoutVerifiedIpKeepsConnectionExplanation() {
+        VpnSettingsController.Connection waiting = new VpnSettingsController.Connection(
+                "Waiting", "Not verified yet", "Received 1 KB", null, true);
+        assertEquals("Not verified yet\nReceived 1 KB", waiting.summary());
+        assertEquals(waiting.summary(), waiting.details());
+        VpnSettingsController.Connection disconnected = new VpnSettingsController.Connection(
+                "Not connected", "Select a profile", null, null, false);
+        assertEquals("Select a profile", disconnected.summary());
+        assertEquals(disconnected.summary(), disconnected.details());
+        assertFalse(disconnected.canTurnOff);
+    }
+
     @Test public void modeWithoutProfileCannotReportProtection() throws Exception {
         VpnSettingsController controller = controller();
         try {
