@@ -1,6 +1,8 @@
 package com.nuvio.tv.livetv.sports
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -36,6 +38,73 @@ class SportsScoreDelayTest {
         val shown = d.apply(listOf(game("7", "0", status = "1st 8:00")), 30_000, 40_000).single()
         assertEquals("7", shown.away?.score)
         assertEquals("1st 8:00", shown.status)
+        assertNull(d.nextChangeAt.value)
+    }
+
+    @Test
+    fun restoredScoreIsVisibleButFirstFreshScoreIsTheBaseline() {
+        val d = SportsScoreDelay()
+        val cached = game("0", "0").copy(restoredScore = true)
+        assertEquals("0", d.apply(listOf(cached), 30_000, 0).single().away?.score)
+        assertEquals(cached, d.shown["g1"])
+        // A failed/partial fetch keeps the cached event and does not establish a baseline.
+        assertEquals("0", d.apply(listOf(cached), 30_000, 5_000).single().away?.score)
+        assertNull(d.nextChangeAt.value)
+        val fresh = game("7", "0", status = "1st 8:00")
+        assertEquals(fresh, d.apply(listOf(fresh), 30_000, 6_000).single())
+        assertNull(d.nextChangeAt.value)
+        assertFalse(SportsScoreDelay.alertChanged(cached, fresh))
+        // Only later changes are delayed, and can raise alerts once shown.
+        val next = game("14", "0")
+        assertEquals(fresh, d.apply(listOf(next), 30_000, 10_000).single())
+        assertEquals(40_000L, d.nextChangeAt.value)
+        assertEquals(fresh, d.apply(listOf(next), 30_000, 39_999).single())
+        assertEquals(next, d.apply(listOf(next), 30_000, 40_000).single())
+        assertTrue(SportsScoreDelay.alertChanged(fresh, next))
+    }
+
+    @Test
+    fun confirmedUnchangedSnapshotEstablishesBaseline() {
+        val d = SportsScoreDelay()
+        val cached = game("0", "0").copy(restoredScore = true)
+        d.apply(listOf(cached), 30_000, 0)
+        val checked = SportsScoreDelay.confirmed(listOf(cached))
+        assertEquals(game("0", "0"), d.apply(checked, 30_000, 5_000).single())
+        val next = game("7", "0")
+        assertEquals("0", d.apply(listOf(next), 30_000, 10_000).single().away?.score)
+        assertEquals("7", d.apply(listOf(next), 30_000, 40_000).single().away?.score)
+    }
+
+    @Test
+    fun freshBaselinesArePerGameNotPerLeague() {
+        val d = SportsScoreDelay()
+        val cached1 = game("0", "0").copy(restoredScore = true)
+        val cached2 = cached1.copy(id = "g2")
+        d.apply(listOf(cached1, cached2), 30_000, 0)
+        val fresh1 = game("7", "0")
+        d.apply(listOf(fresh1, cached2), 30_000, 5_000)
+        val fresh2 = game("3", "0").copy(id = "g2")
+        val changed1 = game("14", "0")
+        val shown = d.apply(listOf(changed1, fresh2), 30_000, 10_000)
+        assertEquals(listOf(fresh1, fresh2), shown)
+        assertEquals(40_000L, d.nextChangeAt.value)
+    }
+
+    @Test
+    fun partialScoreboardRefreshKeepsUnconfirmedCachedGames() {
+        val cached1 = game("0", "0").copy(restoredScore = true)
+        val cached2 = cached1.copy(id = "g2", startMs = 1L)
+        val fresh1 = game("7", "0")
+        val merged = SportsFetchPlan.mergeAnswered(
+            listOf(cached1, cached2), listOf(fresh1), listOf("today", "tomorrow"),
+            listOf("today", "tomorrow"), setOf("today")
+        ) { if (it == 0L) "today" else "tomorrow" }
+        assertEquals(listOf(fresh1, cached2), merged)
+        val d = SportsScoreDelay()
+        d.apply(listOf(cached1, cached2), 30_000, 0)
+        assertEquals(listOf(fresh1, cached2), d.apply(merged, 30_000, 5_000))
+        val fresh2 = cached2.copy(restoredScore = false, home = cached2.home?.copy(score = "3"))
+        assertEquals(listOf(fresh1, fresh2), d.apply(listOf(fresh1, fresh2), 30_000, 10_000))
         assertNull(d.nextChangeAt.value)
     }
 
