@@ -87,7 +87,8 @@ internal data class FaceFacts(
     fun turned() = copy(names = names.reversed(), scores = scores?.let { it.second to it.first }, paler = if (paler < 0) -1 else 1 - paler)
 }
 
-internal data class FaceName(val name: String, val abbr: String)
+/** [record]: the team's wins and losses ("11-5"), or null when the card doesn't show it. */
+internal data class FaceName(val name: String, val abbr: String, val record: String? = null)
 
 internal fun faceFacts(ctx: Context, ev: SportsEvent, league: League?, sides: List<Side>, hideScores: Boolean): FaceFacts {
     val sport = league?.sport ?: Sport.OTHER
@@ -99,7 +100,11 @@ internal fun faceFacts(ctx: Context, ev: SportsEvent, league: League?, sides: Li
     }
     val scores = if (ev.hasScore && !hideScores) withoutOvers(sides[0].score.orEmpty()) to withoutOvers(sides[1].score.orEmpty()) else null
     val paler = if (scores == null || ev.state != GameState.POST || sides[0].winner == sides[1].winner) -1 else if (sides[0].winner) 1 else 0
-    return FaceFacts(sides.map { FaceName(it.team.name, it.team.abbr.ifBlank { surname(it.team.name).take(3).uppercase() }) }, scores, paler)
+    // The phone's rule: before the game, and always in football. A record can tell how a game went, so not with scores hidden there.
+    val records = if (sport == Sport.AMERICAN_FOOTBALL) !hideScores else ev.state == GameState.PRE && scores == null
+    return FaceFacts(sides.map { s ->
+        FaceName(s.team.name, s.team.abbr.ifBlank { surname(s.team.name).take(3).uppercase() }, s.record?.trim()?.takeIf { records && it.isNotEmpty() })
+    }, scores, paler)
 }
 
 /** LIVE, with the clock beside it when scores are shown (a race or a round tells nothing, so it always has it). */
@@ -161,6 +166,8 @@ internal class CrestSpot(val x: Float, val y: Float, val size: Float)
 internal class FaceFrame(
     val style: CardStyle, val w: Float, val h: Float, val u: Float, val top: Float, bottom: Float, side: Float,
     val scored: Boolean, event: Boolean,
+    /** Whether there is room for the teams' records (only on a card, not in the banner or the side panel). */
+    val records: Boolean = false,
 ) {
     val plates: List<Rect> = when (style) {
         CardStyle.STACKED -> {
@@ -191,7 +198,7 @@ internal class FaceFrame(
         /** A game card. */
         fun card(style: CardStyle, w: Float, h: Float, facts: FaceFacts): FaceFrame {
             val u = h / 110f
-            return FaceFrame(style, w, h, u, 28 * u, 5 * u, 5 * u, facts.scores != null, facts.event != null)
+            return FaceFrame(style, w, h, u, 28 * u, 5 * u, 5 * u, facts.scores != null, facts.event != null, records = true)
         }
     }
 }
@@ -276,7 +283,7 @@ internal fun DrawScope.faceBack(f: FaceFrame, a: Color, b: Color, card: Color, f
     }
 }
 
-/** The names, the score, or an event's words. Drawn after the crests. [icon]: the sport's icon, for an event. */
+/** The names with their records, the score, or an event's words. Drawn after the crests. [icon]: the sport's icon, for an event. */
 internal fun DrawScope.faceFront(f: FaceFrame, facts: FaceFacts, icon: Painter?, text: FaceText) {
     val event = facts.event
     if (event != null) { eventFront(f, event, icon, text); return }
@@ -286,6 +293,11 @@ internal fun DrawScope.faceFront(f: FaceFrame, facts: FaceFacts, icon: Painter?,
     fun s(size: Int) = (size * k).roundToInt().coerceAtLeast(8)
     val scores = facts.scores
     fun seen(i: Int) = if (i == facts.paler) PALE else 1f
+    fun recordText(i: Int, size: Int, room: Float): TextLayoutResult? =
+        if (f.records) facts.names[i].record?.let { text(it, s(size), SOFT, room, false) } else null
+    fun underCrests() = f.crests.forEachIndexed { i, spot ->
+        recordText(i, 10, f.w * 0.36f)?.let { at(it, spot.x - it.size.width / 2f, f.h - 8 * u - it.size.height / 2f, seen(i)) }
+    }
     when (f.style) {
         CardStyle.STACKED -> f.plates.forEachIndexed { i, r ->
             var right = r.right - 5 * u
@@ -299,18 +311,27 @@ internal fun DrawScope.faceFront(f: FaceFrame, facts: FaceFacts, icon: Painter?,
             }
             val from = r.left + 41 * u
             val name = text.fitted(facts.names[i].name, s(14), s(11), Color.White, right - from)
-            at(name, from, r.center.y - name.size.height / 2f, seen(i))
+            val record = recordText(i, 10, right - from)
+            at(name, from, r.center.y - (if (record == null) 0f else 6 * u) - name.size.height / 2f, seen(i))
+            if (record != null) at(record, from, r.center.y + 9 * u - record.size.height / 2f, seen(i))
         }
         CardStyle.TILES -> f.plates.forEachIndexed { i, r ->
             val abbr = facts.names[i].abbr
             if (scores != null) {
                 val label = text(abbr, s(13), Color.White, r.width / 2f, true)
-                at(label, r.center.x - 1 * u, r.center.y - 22 * u - label.size.height / 2f, seen(i))
+                // The record goes under the letters, beside the crest.
+                val record = recordText(i, 9, r.width / 2f)
+                at(label, r.center.x - 1 * u, r.center.y - (if (record == null) 22 else 28) * u - label.size.height / 2f, seen(i))
+                if (record != null) at(record, r.center.x - 1 * u, r.center.y - 15 * u - record.size.height / 2f, seen(i))
                 val n = text.fitted(if (i == 0) scores.first else scores.second, s(38), s(14), Color.White, r.width - 8 * u)
                 at(n, r.center.x - n.size.width / 2f, r.center.y + 13 * u - n.size.height / 2f, seen(i))
             } else {
                 val label = text(abbr, s(12), Color.White, r.width - 8 * u, true)
-                at(label, r.center.x - label.size.width / 2f, r.center.y + 26 * u - label.size.height / 2f)
+                val gap = 5 * u
+                val record = (r.width - 8 * u - label.size.width - gap).takeIf { it > 0f }?.let { recordText(i, 10, it) }
+                val x = r.center.x - (label.size.width + (record?.let { gap + it.size.width } ?: 0f)) / 2f
+                at(label, x, r.center.y + 26 * u - label.size.height / 2f)
+                if (record != null) at(record, x + label.size.width + gap, r.center.y + 26 * u - record.size.height / 2f)
             }
         }
         CardStyle.SPLIT -> if (scores != null) {
@@ -327,7 +348,12 @@ internal fun DrawScope.faceFront(f: FaceFrame, facts: FaceFacts, icon: Painter?,
             at(left, x + 12 * u, y + (tall - left.size.height) / 2f, seen(0))
             at(dash, x + 12 * u + left.size.width + gap, y + (tall - dash.size.height) / 2f)
             at(right, x + wide - 12 * u - right.size.width, y + (tall - right.size.height) / 2f, seen(1))
-        }
+            // The records stand on both sides of the score.
+            for (i in 0..1) recordText(i, 10, (x - 8 * u).coerceAtLeast(1f))?.let {
+                val middle = x / 2f + 2 * u
+                at(it, (if (i == 0) middle else f.w - middle) - it.size.width / 2f, y + (tall - it.size.height) / 2f, seen(i))
+            }
+        } else underCrests()
         else -> {
             val cy = f.crests[0].y
             if (scores == null) {
@@ -345,6 +371,7 @@ internal fun DrawScope.faceFront(f: FaceFrame, facts: FaceFacts, icon: Painter?,
                 at(dash, x, cy - dash.size.height / 2f); x += dash.size.width + gap
                 at(right, x, cy - right.size.height / 2f, seen(1))
             }
+            underCrests()
         }
     }
 }

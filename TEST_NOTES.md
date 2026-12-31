@@ -12,9 +12,11 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Live TV
 
 ## Sports
+- Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.
 - Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
 
 ## NuTube and Music
+- NuTube videos can play at 2.5× and 3×.
 
 ## Settings
 

@@ -149,7 +149,7 @@ internal const val NUTUBE_FORWARD_MS = 30_000L
 internal const val NUTUBE_BACK_MS = 10_000L
 
 /** The speeds the Speed pop-up offers. */
-internal val NUTUBE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+internal val NUTUBE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 
 internal fun speedText(speed: Float): String =
     if (speed % 1f == 0f) "${speed.toInt()}×" else "${speed.toString().trimEnd('0')}×"

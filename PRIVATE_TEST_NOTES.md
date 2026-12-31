@@ -15,6 +15,8 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.
+  - To test: in Sports, look at NFL, NBA and NHL cards before the start, live and finished, in Split, Gradient, Stacked and Tiles. Records must not touch the score, the crest or the card's edge; try long ones (NHL 24-10-4) and a long team name in Stacked. Turn Hide Scores on: no football records. Try a larger Interface size.
 - Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
   - To test, with a game on: 1) Guide: highlight the channel, both sizes of the info panel; another game later today; a game that is over (no score). 2) Play bar in full screen, channel up and down, and a game in catch-up (no score). 3) Overlay's details card. 4) Live TV search in all three views. 5) Home: a channel row with the channel in it, wide and tall cards, and the big picture on a Sports card and on that channel. 6) Calendar: Week, Month's small pictures and Agenda. 7) Record a game: its card shows in Recordings and Scheduled, still there a week later, never a score. 8) Change Match Card Design between all four, and the theme; turn Hide Scores on and off; turn Show Posters off (channel logo). A normal show and the show before a game keep their own poster.
 - Point Spread, off by default: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in Settings › Live TV & extras › Sports › Watching.
@@ -145,6 +147,8 @@ uses the box instead and leaves this file alone.
   - To test: set the app to another language, play a NuTube video and unplug the network until it stops: the message is in that language, and OK tries again.
 
 ## NuTube and Music
+- NuTube videos can play at 2.5× and 3×.
+  - To test: pick 3× on a NuTube video (gear, Playback speed), then open another video: it starts at 3× too. Set it back to normal.
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
 - In NuTube videos, Down now brings up the play bar (it used to open the side panel). Press Down again for the next videos.
   - To test: Down, Down, Up and Back on the bar; every button and every line in the gear; Description, Comments and Save to playlist close with one Back; like while signed out says to sign in; a live stream (Go live, Live chat); a theme other than White; a large Interface size.

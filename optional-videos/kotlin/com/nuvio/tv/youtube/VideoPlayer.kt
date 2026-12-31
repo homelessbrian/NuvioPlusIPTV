@@ -326,7 +326,7 @@ internal fun VideoPlayer(
             .setPreferredTextLanguages(*feed.subtitleLanguages.toTypedArray())
             .build()
         val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
-        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
+        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(NUTUBE_SPEEDS.first(), NUTUBE_SPEEDS.last()))
         if (!video.isLive) YouTubeStoryboards.ensure(video.videoId)
         details.load(video.videoId)
         prepare()
