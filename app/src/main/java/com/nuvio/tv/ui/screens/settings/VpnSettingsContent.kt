@@ -53,6 +53,7 @@ import com.nuvio.vpn.android.R as VpnR
 import com.nuvio.tv.ui.util.tryRequestFocus
 
 private sealed interface VpnDialog {
+    data object ConnectionDetails : VpnDialog
     data object Mode : VpnDialog
     data object Apply : VpnDialog
     data object NoPicker : VpnDialog
@@ -190,11 +191,14 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                     SettingsGroupCard {
                         SettingsActionRow(
                             title = live.title,
-                            subtitle = listOfNotNull(live.detail, live.traffic).joinToString("\n"),
+                            subtitle = live.summary(),
                             leadingIcon = Icons.Default.Shield,
-                            // Keep status focusable for scrolling; protection is changed
-                            // only through the explicit Automatic protection setting.
-                            onClick = {},
+                            // Details are read-only; protection is changed only through
+                            // the explicit Automatic protection setting.
+                            onClick = {
+                                returnFocus = topRequester
+                                dialog = VpnDialog.ConnectionDetails
+                            },
                             modifier = Modifier.focusRequester(topRequester)
                         )
                     }
@@ -338,6 +342,23 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
 
     when (val open = dialog) {
         null -> Unit
+        VpnDialog.ConnectionDetails -> {
+            val live = connection
+            if (live != null) NuvioDialog(
+                onDismiss = { dialog = null },
+                title = live.title,
+                subtitle = live.details(),
+                width = 600.dp
+            ) {
+                SettingsDialogActionRow {
+                    SettingsDialogActionButton(
+                        text = stringResource(R.string.action_close),
+                        onClick = { dialog = null },
+                        primary = true
+                    )
+                }
+            }
+        }
         VpnDialog.NoPicker -> {
             NuvioDialog(
                 onDismiss = { dialog = null },
