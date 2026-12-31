@@ -32,6 +32,8 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- TV Guide: the Search bar above the groups no longer touches the show's poster.
+  - To test: open the groups in the guide with a poster showing: there is a small gap above Search, also when Search is highlighted. Try the smaller header, and Arabic or Hebrew with the preview on.
 - Opening a movie's or show's details page no longer closes the app (a fault in 1.2.1-beta.11).
   - To test: hold OK on a movie and on a show and pick Go to details, from Home, Continue Watching, Search and On Demand. On the page check the cast, More Like This and its source, Trailer, Ratings and Collection tabs, a trailer, the season menu (hold OK on a season), Rate, and the background picture coming over from Home.
 - TV Guide: Back from a later time lands on the current time again.

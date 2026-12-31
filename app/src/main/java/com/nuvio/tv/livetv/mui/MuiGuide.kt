@@ -2268,16 +2268,16 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
     }
 
 /**
- * The Search box above the group list. In Arabic and Hebrew the preview picture is above it and reaches down past
- * the gap under the info panel, so there the box is shorter and starts below the picture.
+ * The Search box above the group list, short enough to leave a gap under the show's poster (which ends right where the
+ * row of times starts). In Arabic and Hebrew the preview picture is above it and reaches down into that row, so there
+ * the box is shorter still and starts below the picture.
  */
 internal fun guideSearchHeight(rulerHeight: Dp, underPreview: Boolean): Dp {
-    if (!underPreview) return 40.dp
-    val covered = GUIDE_PREVIEW_DROP - GUIDE_PANEL_GAP
-    return minOf(40.dp, rulerHeight - SEARCH_BOTTOM_GAP - covered - SEARCH_OUTLINE)
+    val above = if (underPreview) GUIDE_PREVIEW_DROP + SEARCH_OUTLINE else SEARCH_TOP_GAP
+    return rulerHeight - SEARCH_BOTTOM_GAP - above
 }
 
-private val GUIDE_PANEL_GAP = 6.dp
+private val SEARCH_TOP_GAP = 6.dp
 private val SEARCH_BOTTOM_GAP = 6.dp
 // The highlight's outline reaches outside the box, and has to stay clear of the picture too.
 private val SEARCH_OUTLINE = 3.dp
@@ -2492,7 +2492,7 @@ private fun GuideGroupColumn(
     onSearch: () -> Unit,
     onRight: () -> Unit,
     onFocusChange: (Boolean) -> Unit = {},
-    searchHeight: Dp = 40.dp,
+    searchHeight: Dp = 34.dp,
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
