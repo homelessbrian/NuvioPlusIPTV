@@ -158,6 +158,7 @@ uses the box instead and leaves this file alone.
   - To test: Down, Down, Up and Back on the bar; every button and every line in the gear; Description, Comments and Save to playlist close with one Back; like while signed out says to sign in; a live stream (Go live, Live chat); a theme other than White; a large Interface size.
 
 ## Settings
+- The README and release notes are up to date for the next Stable version.
 - The Usenet page and its first-time notice now say that logins sync, encrypted, with your playlists. To test: open Settings › Usenet and read the text under Search built-in indexers.
 - Backup channel order (grouping, playlist, quality and heading order) now syncs under Behavior and options instead of Look and layout, like on the phone. To test: turn Look and layout off, change the backup order on one TV and check the other gets it.
 

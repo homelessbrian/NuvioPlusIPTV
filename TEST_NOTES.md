@@ -29,6 +29,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Now built on Nuvio 1.2.0, their new Stable. It is the same as the beta.11 you already had.
 
 ## Good to know
+- The README and release notes are up to date for the next Stable version.
 
 ## Fixed
 - Downloads saved on a drive you no longer have, or that was formatted, can be removed from Downloads without plugging that drive in. If the file is still on the drive, it stays there.
