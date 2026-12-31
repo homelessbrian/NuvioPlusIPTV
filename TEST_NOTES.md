@@ -26,9 +26,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
-- Opening a movie's or show's details page no longer closes the app (a fault in 1.2.1-beta.11).
-- TV Guide: Back from a later time lands on the current time again.
-- TV Guide: the preview picture no longer covers the current time.
-- The settings button on the Sports and Downloads pages opens their own settings again, instead of sometimes ending up on Integrations.
 
 ## Thanks
