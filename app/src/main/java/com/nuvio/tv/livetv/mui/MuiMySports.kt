@@ -323,8 +323,11 @@ internal fun MuiMyNowPlaying(
         val end = 118.dp
         Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).let { if (ev != null) it.matchEnds(style, c1, c2, Mui.Card, end) else it.background(Mui.Card) }) {
         if (ev != null) {
-            Box(Modifier.align(Alignment.CenterStart).width(end - 8.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { EndMark(0, sides, league, sport, 66.dp) }
-            Box(Modifier.align(Alignment.CenterEnd).width(end - 8.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { EndMark(1, sides, league, sport, 66.dp) }
+            val facts = remember(ev, hideScores, ctx) { faceFacts(ctx, ev, league, sides, hideScores) }
+            for (i in 0..1) Box(Modifier.align(if (i == 0) Alignment.CenterStart else Alignment.CenterEnd).width(end - 8.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                EndMark(i, sides, league, sport, 66.dp)
+                BannerRecord(facts, i)
+            }
         }
         Column(
             Modifier.fillMaxSize().padding(horizontal = if (ev != null) end + 14.dp else 22.dp, vertical = 14.dp),

@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
@@ -100,8 +101,8 @@ internal fun faceFacts(ctx: Context, ev: SportsEvent, league: League?, sides: Li
     }
     val scores = if (ev.hasScore && !hideScores) withoutOvers(sides[0].score.orEmpty()) to withoutOvers(sides[1].score.orEmpty()) else null
     val paler = if (scores == null || ev.state != GameState.POST || sides[0].winner == sides[1].winner) -1 else if (sides[0].winner) 1 else 0
-    // The phone's rule: before the game, and always in football. A record can tell how a game went, so not with scores hidden there.
-    val records = if (sport == Sport.AMERICAN_FOOTBALL) !hideScores else ev.state == GameState.PRE && scores == null
+    // Before the game, while it is on, and always in football. A record can tell how a game went, so not with scores hidden there.
+    val records = if (sport == Sport.AMERICAN_FOOTBALL) !hideScores else ev.state == GameState.LIVE || (ev.state == GameState.PRE && scores == null)
     return FaceFacts(sides.map { s ->
         FaceName(s.team.name, s.team.abbr.ifBlank { surname(s.team.name).take(3).uppercase() }, s.record?.trim()?.takeIf { records && it.isNotEmpty() })
     }, scores, paler)
@@ -624,8 +625,7 @@ internal fun MatchBanner(
     Box(modifier.clip(shape).matchEnds(style, a, b, Mui.Card, BANNER_END)) {
         for (i in 0..1) Box(Modifier.align(if (i == 0) Alignment.CenterStart else Alignment.CenterEnd).width(BANNER_END - 10.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
             mark(i, 80.dp)
-            // Under the crest, as on the cards.
-            facts.names.getOrNull(i)?.record?.let { MuiText(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), size = 13, color = SOFT) }
+            BannerRecord(facts, i)
         }
         Row(Modifier.fillMaxSize().padding(horizontal = BANNER_END + 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             facts.scores?.let { (left, right) -> MuiText("$left – $right", size = if (left.length + right.length > 7) 26 else 38, weight = FontWeight.Black) }
@@ -635,3 +635,9 @@ internal fun MatchBanner(
 }
 
 private val BANNER_END = 134.dp
+
+/** A team's record under its crest, at an end of a wide piece. */
+@Composable
+internal fun BoxScope.BannerRecord(facts: FaceFacts, index: Int) {
+    facts.names.getOrNull(index)?.record?.let { MuiText(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), size = 13, color = SOFT) }
+}
