@@ -166,7 +166,7 @@ internal class CrestSpot(val x: Float, val y: Float, val size: Float)
 internal class FaceFrame(
     val style: CardStyle, val w: Float, val h: Float, val u: Float, val top: Float, bottom: Float, side: Float,
     val scored: Boolean, event: Boolean,
-    /** Whether there is room for the teams' records (only on a card, not in the banner or the side panel). */
+    /** Whether there is room for the teams' records (on a card and in the banner, not in the side panel). */
     val records: Boolean = false,
 ) {
     val plates: List<Rect> = when (style) {
@@ -541,10 +541,11 @@ internal fun EndMark(index: Int, sides: List<Side>, league: League?, sport: Spor
 @Composable
 internal fun FacePlates(
     style: CardStyle, facts: FaceFacts, a: Color, b: Color, scale: Float, icon: Painter?, modifier: Modifier = Modifier,
+    records: Boolean = false,
     crest: @Composable (index: Int, size: Dp) -> Unit,
 ) {
     val text = rememberFaceText()
-    FaceBox(facts, a, b, modifier, { w, h, u, it -> FaceFrame(style, w, h, u * scale, 0f, 0f, 0f, it.scores != null, it.event != null) }, text, Color.Transparent, icon, crest)
+    FaceBox(facts, a, b, modifier, { w, h, u, it -> FaceFrame(style, w, h, u * scale, 0f, 0f, 0f, it.scores != null, it.event != null, records) }, text, Color.Transparent, icon, crest)
 }
 
 /** The whole face of a card: background, crests, names and score. */
@@ -615,13 +616,17 @@ internal fun MatchBanner(
     val shape = RoundedCornerShape(20.dp)
     if (style == CardStyle.STACKED || style == CardStyle.TILES) {
         Row(modifier.clip(shape).background(Mui.Card).padding(7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            FacePlates(style, facts, a, b, 1.5f, icon, Modifier.width(330.dp).fillMaxHeight(), crest = mark)
+            FacePlates(style, facts, a, b, 1.5f, icon, Modifier.width(330.dp).fillMaxHeight(), records = true, crest = mark)
             details(Modifier.weight(1f).padding(end = 14.dp))
         }
         return
     }
     Box(modifier.clip(shape).matchEnds(style, a, b, Mui.Card, BANNER_END)) {
-        for (i in 0..1) Box(Modifier.align(if (i == 0) Alignment.CenterStart else Alignment.CenterEnd).width(BANNER_END - 10.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { mark(i, 80.dp) }
+        for (i in 0..1) Box(Modifier.align(if (i == 0) Alignment.CenterStart else Alignment.CenterEnd).width(BANNER_END - 10.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            mark(i, 80.dp)
+            // Under the crest, as on the cards.
+            facts.names.getOrNull(i)?.record?.let { MuiText(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), size = 13, color = SOFT) }
+        }
         Row(Modifier.fillMaxSize().padding(horizontal = BANNER_END + 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             facts.scores?.let { (left, right) -> MuiText("$left – $right", size = if (left.length + right.length > 7) 26 else 38, weight = FontWeight.Black) }
             details(Modifier.weight(1f))
