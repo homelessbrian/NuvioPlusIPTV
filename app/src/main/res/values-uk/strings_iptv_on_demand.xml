@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">З\'єднання перервалося. Повторіть завантаження або виберіть інше джерело.</string>
     <string name="iptv_od_err_write">Не вдалося зберегти завантаження. Перевірте вільне місце й перепідключіть диск або мережеву папку.</string>
     <string name="iptv_od_episodes_failed">Не вдалося завантажити серії</string>
+    <string name="iptv_od_remove_not_connected">Цей диск не підключено. Назву буде видалено з вашого списку. Якщо файл досі на диску, він там і залишиться.</string>
 </resources>

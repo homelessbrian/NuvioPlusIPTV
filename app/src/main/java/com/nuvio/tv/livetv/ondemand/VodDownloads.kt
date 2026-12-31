@@ -665,6 +665,20 @@ class VodDownloads @Inject constructor(
         )
     }
 
+    /** Whether any of [ids] is in a folder that can't be reached now, so removing it can't delete its file. */
+    suspend fun anyUnreachable(profileId: Int, ids: Collection<String>): Boolean = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext false
+        val wanted = ids.toSet()
+        runCatching { store.read().items }.getOrDefault(emptyList())
+            .filter { it.view.id in wanted && it.extension.isNotEmpty() }
+            .map { it.destination.id }.distinct().any { !VodDownloadFiles.reachable(context, it) }
+    }
+
+    /**
+     * Deletes a download's file and takes it off the list. When its folder can't be reached (the
+     * drive was unplugged, formatted or replaced) it only leaves the list. False = the folder is
+     * there but the file couldn't be deleted, so it stays listed.
+     */
     suspend fun remove(profileId: Int, id: String): Boolean = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext false
         try {
@@ -678,8 +692,13 @@ class VodDownloads @Inject constructor(
             lock.withLock {
                 // A move may have finished while this waited: remove the file where it is now.
                 val now = store.read().items.firstOrNull { it.view.id == id } ?: row
-                if (now.extension.isNotEmpty()) VodDownloadFiles(context, now.destination.id).clean(now,
-                    includeSaved = now.view.status == VodDownloadStatus.COMPLETE || now.publishingBytes > 0)
+                if (now.extension.isNotEmpty()) try {
+                    VodDownloadFiles(context, now.destination.id).clean(now,
+                        includeSaved = now.view.status == VodDownloadStatus.COMPLETE || now.publishingBytes > 0)
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) {
+                    if (VodDownloadFiles.reachable(context, now.destination.id)) throw e
+                }
                 store.edit { lib -> lib.copy(items = lib.items.filterNot { it.view.id == id }) }
             }
             fileLocks.remove(id, lock)

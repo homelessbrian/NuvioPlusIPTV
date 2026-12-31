@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">連線中斷。請重試下載，或選取其他來源。</string>
     <string name="iptv_od_err_write">無法儲存下載。請檢查可用空間，並重新連接磁碟或網路資料夾。</string>
     <string name="iptv_od_episodes_failed">無法載入劇集</string>
+    <string name="iptv_od_remove_not_connected">此磁碟未連接。該項目將從您的清單中移除。如果檔案仍在磁碟上，則會保留在那裡。</string>
 </resources>

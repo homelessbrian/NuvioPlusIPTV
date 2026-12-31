@@ -30,6 +30,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Downloads saved on a drive you no longer have, or that was formatted, can be removed from Downloads without plugging that drive in. If the file is still on the drive, it stays there.
 - You can save a show that already aired from the guide again: hold OK on it and pick Save to Recordings, on channels with catch-up. It is in Program info too, and Record in Channel options now shows the name of the show it will record.
 - These choices now sync between your TV and phone: 24-hour clock, the Favorites, Recently Watched and All Channels groups, playlist headings in groups, episode numbers, and Live TV in search. The first time, the choice already saved in your account is used.
 - Movies and shows on devices with less than 2 GB of memory: the buffer now shrinks when memory runs short and grows back when there is room, which may help with short hitches in very large files.

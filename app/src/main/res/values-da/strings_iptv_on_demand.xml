@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Forbindelsen blev afbrudt. Prøv downloaden igen, eller vælg en anden kilde.</string>
     <string name="iptv_od_err_write">Kunne ikke gemme downloaden. Tjek ledig plads, og tilslut drevet eller netværksmappen igen.</string>
     <string name="iptv_od_episodes_failed">Afsnittene kunne ikke indlæses</string>
+    <string name="iptv_od_remove_not_connected">Dette drev er ikke tilsluttet. Titlen fjernes fra din liste. Hvis filen stadig er på drevet, bliver den der.</string>
 </resources>

@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Die Verbindung wurde unterbrochen. Versuche den Download erneut oder wähle eine andere Quelle.</string>
     <string name="iptv_od_err_write">Der Download konnte nicht gespeichert werden. Prüfe den freien Speicher und verbinde das Laufwerk oder den Netzwerkordner erneut.</string>
     <string name="iptv_od_episodes_failed">Die Folgen konnten nicht geladen werden</string>
+    <string name="iptv_od_remove_not_connected">Dieses Laufwerk ist nicht verbunden. Der Titel wird aus deiner Liste entfernt. Falls die Datei noch auf dem Laufwerk ist, bleibt sie dort.</string>
 </resources>

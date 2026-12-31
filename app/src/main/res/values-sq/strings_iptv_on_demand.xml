@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Lidhja u ndërpre. Provo shkarkimin sërish ose zgjidh një burim tjetër.</string>
     <string name="iptv_od_err_write">Shkarkimi nuk mund të ruhej. Kontrollo hapësirën e lirë dhe rilidh diskun ose dosjen e rrjetit.</string>
     <string name="iptv_od_episodes_failed">Episodet nuk mund të ngarkoheshin</string>
+    <string name="iptv_od_remove_not_connected">Ky disk nuk është i lidhur. Titulli do të hiqet nga lista jote. Nëse skedari është ende në disk, ai mbetet aty.</string>
 </resources>

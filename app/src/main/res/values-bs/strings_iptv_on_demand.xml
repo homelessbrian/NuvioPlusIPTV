@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Veza je prekinuta. Pokušajte preuzimanje ponovo ili odaberite drugi izvor.</string>
     <string name="iptv_od_err_write">Preuzimanje nije moguće sačuvati. Provjerite slobodan prostor i ponovo povežite disk ili mrežnu mapu.</string>
     <string name="iptv_od_episodes_failed">Epizode se nisu mogle učitati</string>
+    <string name="iptv_od_remove_not_connected">Ovaj disk nije povezan. Naslov će biti uklonjen s vaše liste. Ako je fajl još na disku, ostat će tamo.</string>
 </resources>

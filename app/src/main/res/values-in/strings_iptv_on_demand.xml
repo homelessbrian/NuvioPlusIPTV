@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Koneksi terputus. Coba lagi unduhan atau pilih sumber lain.</string>
     <string name="iptv_od_err_write">Tidak bisa menyimpan unduhan. Periksa ruang kosong dan sambungkan lagi drive atau folder jaringan.</string>
     <string name="iptv_od_episodes_failed">Tidak dapat memuat episode</string>
+    <string name="iptv_od_remove_not_connected">Drive ini tidak tersambung. Judul akan dihapus dari daftar Anda. Jika file masih ada di drive, file tetap di sana.</string>
 </resources>

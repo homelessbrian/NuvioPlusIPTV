@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">সংযোগ বিচ্ছিন্ন হয়েছে। ডাউনলোড আবার চেষ্টা করুন বা অন্য উৎস বেছে নিন।</string>
     <string name="iptv_od_err_write">ডাউনলোড সেভ করা যায়নি। ফাঁকা জায়গা দেখুন এবং ড্রাইভ বা নেটওয়ার্ক ফোল্ডার আবার সংযোগ করুন।</string>
     <string name="iptv_od_episodes_failed">পর্বগুলো লোড করা যায়নি</string>
+    <string name="iptv_od_remove_not_connected">এই ড্রাইভটি সংযুক্ত নেই। শিরোনামটি আপনার তালিকা থেকে সরানো হবে। ফাইলটি এখনও ড্রাইভে থাকলে সেখানেই থাকবে।</string>
 </resources>

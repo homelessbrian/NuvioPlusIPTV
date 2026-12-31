@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">De verbinding werd onderbroken. Probeer de download opnieuw of kies een andere bron.</string>
     <string name="iptv_od_err_write">De download kon niet worden opgeslagen. Controleer de vrije ruimte en sluit de schijf of netwerkmap opnieuw aan.</string>
     <string name="iptv_od_episodes_failed">De afleveringen konden niet worden geladen</string>
+    <string name="iptv_od_remove_not_connected">Deze schijf is niet aangesloten. De titel wordt uit je lijst verwijderd. Als het bestand nog op de schijf staat, blijft het daar.</string>
 </resources>

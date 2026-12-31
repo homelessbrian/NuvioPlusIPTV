@@ -63,7 +63,6 @@ import com.music.bitchord.data.model.Song
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiActionRound
-import com.nuvio.tv.livetv.mui.MuiConfirmDialog
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.MuiProgress
@@ -73,6 +72,7 @@ import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.ondemand.VodDownload
 import com.nuvio.tv.livetv.ondemand.VodDownloadStatus
 import com.nuvio.tv.livetv.ondemand.fraction
+import com.nuvio.tv.livetv.ondemand.MuiRemoveDownloadDialog
 import com.nuvio.tv.livetv.ondemand.vodDownloads
 import com.nuvio.tv.livetv.record.RecordingStorage
 import kotlinx.coroutines.Dispatchers
@@ -458,10 +458,9 @@ private fun MusicGroupCard(
         onDismissRequest = { confirmRemove = false },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        MuiConfirmDialog(
-            title = stringResource(R.string.iptv_od_remove_download),
+        MuiRemoveDownloadDialog(
+            profile, group.songs.map { it.id },
             message = if (group.songs.size > 1) stringResource(R.string.music_dl_remove_album, group.songs.size, groupName) else groupName,
-            confirmLabel = stringResource(R.string.iptv_od_remove_download),
             onConfirm = {
                 confirmRemove = false
                 val ids = group.songs.map { it.id }

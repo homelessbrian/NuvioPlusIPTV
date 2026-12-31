@@ -212,4 +212,5 @@
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
 <string name="iptv_od_dl_cant_open_folder">Couldn\'t open the download folder.</string>
     <string name="iptv_od_episodes_failed">Couldn\'t load the episodes</string>
+    <string name="iptv_od_remove_not_connected">This drive isn\'t connected. The title will be removed from your list. If the file is still on the drive, it stays there.</string>
 </resources>

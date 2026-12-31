@@ -521,6 +521,17 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
         fun isAppId(id: String): Boolean = id.startsWith(APP_PREFIX)
 
+        /** Whether the folder itself answers now. False = its drive or network folder isn't there, or access is gone. */
+        fun reachable(context: Context, folderId: String): Boolean = runCatching {
+            val files = VodDownloadFiles(context, folderId)
+            files.network?.find("nuvio-check")
+            files.tree?.let {
+                val there = files.resolver.query(files.rootDocument(), arrayOf(Document.COLUMN_DOCUMENT_ID), null, null, null)
+                    ?.use { c -> c.moveToFirst() }
+                if (there != true) files.unavailable()
+            }
+        }.isSuccess
+
         /** The download folder id for a recordings place's app folder ([RecordingStorage.Choice]). */
         fun appId(choice: RecordingStorage.Choice): String =
             APP_PREFIX + if (choice.isDevice) DriveFolders.PRIMARY else choice.id

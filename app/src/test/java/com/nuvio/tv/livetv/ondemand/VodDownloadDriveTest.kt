@@ -66,7 +66,9 @@ class VodDownloadDriveTest {
         }
         manager.resetStorageVolumeList()
         assertThrows(VodDownloadError::class.java) { VodDownloadFiles(context, target.id) }
+        assertFalse(VodDownloadFiles.reachable(context, target.id))
         manager.addStorageVolume(drive)
+        assertTrue(VodDownloadFiles.reachable(context, target.id))
         val reconnected = VodDownloadFiles(context, target.id)
         for (row in listOf(movie, episode)) {
             val uri = checkNotNull(reconnected.saved(row))

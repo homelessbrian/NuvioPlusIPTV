@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Anslutningen avbröts. Försök ladda ned igen eller välj en annan källa.</string>
     <string name="iptv_od_err_write">Det gick inte att spara nedladdningen. Kontrollera ledigt utrymme och anslut enheten eller nätverksmappen igen.</string>
     <string name="iptv_od_episodes_failed">Det gick inte att läsa in avsnitten</string>
+    <string name="iptv_od_remove_not_connected">Den här enheten är inte ansluten. Titeln tas bort från din lista. Om filen fortfarande finns på enheten blir den kvar där.</string>
 </resources>

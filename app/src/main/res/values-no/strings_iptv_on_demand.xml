@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Tilkoblingen ble avbrutt. Prøv nedlastingen på nytt eller velg en annen kilde.</string>
     <string name="iptv_od_err_write">Kunne ikke lagre nedlastingen. Sjekk ledig plass og koble til stasjonen eller nettverksmappen igjen.</string>
     <string name="iptv_od_episodes_failed">Kunne ikke laste inn episodene</string>
+    <string name="iptv_od_remove_not_connected">Denne stasjonen er ikke tilkoblet. Tittelen fjernes fra listen din. Hvis filen fortsatt er på stasjonen, blir den værende der.</string>
 </resources>

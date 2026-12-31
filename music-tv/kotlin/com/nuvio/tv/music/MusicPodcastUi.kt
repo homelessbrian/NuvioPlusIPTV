@@ -73,6 +73,7 @@ import com.nuvio.tv.livetv.mui.muiTakeFocus
 import com.nuvio.tv.livetv.ondemand.VodDownload
 import com.nuvio.tv.livetv.ondemand.VodDownloadStatus
 import com.nuvio.tv.livetv.ondemand.fraction
+import com.nuvio.tv.livetv.ondemand.MuiRemoveDownloadDialog
 import com.nuvio.tv.livetv.ondemand.vodDownloads
 import com.nuvio.tv.livetv.record.RecordingStorage
 import com.nuvio.tv.youtube.NuTubeSheet
@@ -356,11 +357,10 @@ internal fun PodcastShowCard(
     }
     confirmRemove?.let { list ->
         Dialog(onDismissRequest = { confirmRemove = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            MuiConfirmDialog(
-                title = stringResource(R.string.iptv_od_remove_download),
+            MuiRemoveDownloadDialog(
+                profile, list.map { it.id },
                 message = list.singleOrNull()?.let { songOfDownload(it).title }
                     ?: (show + " · " + pluralStringResource(R.plurals.pod_episodes, list.size, list.size)),
-                confirmLabel = stringResource(R.string.iptv_od_remove_download),
                 onConfirm = {
                     confirmRemove = null
                     scope.launch { list.forEach { vodDownloads(app).remove(profile, it.id) } }

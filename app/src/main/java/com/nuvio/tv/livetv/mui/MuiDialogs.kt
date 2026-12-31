@@ -81,7 +81,7 @@ internal fun MuiDialogFrame(
                     .focusGroup()
             ) {
                 MuiText(title, size = 24, weight = FontWeight.Bold, maxLines = 2)
-                if (subtitle != null) MuiText(subtitle, size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp), maxLines = 3)
+                if (subtitle != null) MuiText(subtitle, size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp), maxLines = 7)
                 Spacer(Modifier.height(18.dp))
                 body()
             }

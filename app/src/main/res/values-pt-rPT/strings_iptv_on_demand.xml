@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">A ligação foi interrompida. Tente novamente a transferência ou escolha outra fonte.</string>
     <string name="iptv_od_err_write">Não foi possível guardar a transferência. Verifique o espaço livre e volte a ligar a unidade ou a pasta de rede.</string>
     <string name="iptv_od_episodes_failed">Não foi possível carregar os episódios</string>
+    <string name="iptv_od_remove_not_connected">Esta unidade não está ligada. O título será removido da sua lista. Se o ficheiro ainda estiver na unidade, continuará lá.</string>
 </resources>

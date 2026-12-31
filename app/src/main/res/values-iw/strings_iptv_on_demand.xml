@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">החיבור הופסק. נסו שוב את ההורדה או בחרו מקור אחר.</string>
     <string name="iptv_od_err_write">לא ניתן היה לשמור את ההורדה. בדקו מקום פנוי וחברו מחדש את הכונן או את תיקיית הרשת.</string>
     <string name="iptv_od_episodes_failed">לא ניתן לטעון את הפרקים</string>
+    <string name="iptv_od_remove_not_connected">הכונן הזה לא מחובר. הכותר יוסר מהרשימה שלכם. אם הקובץ עדיין נמצא בכונן, הוא יישאר שם.</string>
 </resources>

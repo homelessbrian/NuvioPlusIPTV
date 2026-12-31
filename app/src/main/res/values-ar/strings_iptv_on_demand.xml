@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">انقطع الاتصال. أعد محاولة التنزيل أو اختر مصدرًا آخر.</string>
     <string name="iptv_od_err_write">تعذّر حفظ التنزيل. تحقق من المساحة الحرة وأعد توصيل القرص أو مجلد الشبكة.</string>
     <string name="iptv_od_episodes_failed">تعذّر تحميل الحلقات</string>
+    <string name="iptv_od_remove_not_connected">وحدة التخزين هذه غير موصولة. سيُزال العنوان من قائمتك. إذا كان الملف لا يزال على وحدة التخزين، فسيبقى عليها.</string>
 </resources>

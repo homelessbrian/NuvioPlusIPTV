@@ -431,13 +431,16 @@ internal fun PlaylistDownloadsScreen(
 
         shows.firstOrNull { it.key == confirmShow }?.let { s ->
             val removeFailed = stringResource(R.string.iptv_od_remove_failed)
+            val missing = rememberMissingDrive(profile, s.episodes.map { it.id })
             com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = { confirmShow = null }, title = stringResource(R.string.iptv_od_remove_all_of, s.name),
-                subtitle = stringResource(R.string.iptv_od_episodes_with_files, s.episodes.size)) {
+                subtitle = if (missing.warn) stringResource(R.string.iptv_od_remove_not_connected)
+                    else stringResource(R.string.iptv_od_episodes_with_files, s.episodes.size)) {
                 SettingsActionRow(stringResource(R.string.iptv_od_keep), subtitle = null, onClick = { confirmShow = null })
                 SettingsActionRow(stringResource(R.string.iptv_od_remove_all), subtitle = null, onClick = {
                     val ids = s.episodes.map { it.id }
-                    confirmShow = null
                     scope.launch {
+                        if (missing.justFound()) return@launch
+                        confirmShow = null
                         var ok = true
                         ids.forEach { if (!downloads.remove(profile, it)) ok = false }
                         if (!ok) notify(removeFailed)
@@ -452,12 +455,14 @@ internal fun PlaylistDownloadsScreen(
             val active = entry.status == VodDownloadStatus.QUEUED || entry.status == VodDownloadStatus.DOWNLOADING
             val reconnect = stringResource(R.string.iptv_od_reconnect, entry.folderLabel)
             if (confirmRemoval) {
+                val missing = rememberMissingDrive(profile, remember(entry.id) { listOf(entry.id) })
                 com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = dismiss,
                     title = stringResource(if (active) R.string.iptv_od_cancel_q else R.string.iptv_od_remove_q),
-                    subtitle = entry.title) {
+                    subtitle = if (missing.warn) entry.title + "\n" + stringResource(R.string.iptv_od_remove_not_connected) else entry.title) {
                     SettingsActionRow(stringResource(R.string.iptv_od_keep), subtitle = null, onClick = dismiss)
                     SettingsActionRow(stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download), subtitle = null, onClick = {
                         scope.launch {
+                            if (missing.justFound()) return@launch
                             if (downloads.remove(profile, entry.id)) dismiss()
                             else notify(reconnect)
                         }

@@ -59,11 +59,11 @@ import com.music.bitchord.data.model.Song
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiActionRound
-import com.nuvio.tv.livetv.mui.MuiConfirmDialog
 import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.ondemand.PlaylistDownloadFolderPicker
 import com.nuvio.tv.livetv.ondemand.activeDownloadProfile
+import com.nuvio.tv.livetv.ondemand.MuiRemoveDownloadDialog
 import com.nuvio.tv.livetv.ondemand.vodDownloads
 import com.nuvio.tv.livetv.record.RecordingStorage
 import kotlinx.coroutines.launch
@@ -347,12 +347,11 @@ private fun DownloadedCard(shown: Downloaded, onPlay: (List<Song>, Int) -> Unit,
         onDismissRequest = { confirmRemove = false },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        MuiConfirmDialog(
-            title = stringResource(R.string.iptv_od_remove_download),
+        MuiRemoveDownloadDialog(
+            profile, songs.mapNotNull { it.file?.id },
             message = if (show) title + " · " + pluralStringResource(R.plurals.pod_episodes, songs.size, songs.size)
             else if (shown is DownloadedAlbum) stringResource(R.string.music_dl_remove_album, songs.size, title) else title,
-            confirmLabel = stringResource(R.string.iptv_od_remove_download),
-            onConfirm = { confirmRemove = false; songs.forEach { MusicDownloads.remove(it.videoId) } },
+            onConfirm = { confirmRemove = false; songs.forEach { MusicDownloads.remove(it.videoId, asked = true) } },
             onClose = { confirmRemove = false },
         )
     }

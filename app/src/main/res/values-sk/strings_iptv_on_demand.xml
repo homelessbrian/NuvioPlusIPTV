@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">Spojenie bolo prerušené. Skúste sťahovanie znova alebo vyberte iný zdroj.</string>
     <string name="iptv_od_err_write">Sťahovanie sa nepodarilo uložiť. Skontrolujte voľné miesto a znova pripojte disk alebo sieťový priečinok.</string>
     <string name="iptv_od_episodes_failed">Epizódy sa nepodarilo načítať</string>
+    <string name="iptv_od_remove_not_connected">Tento disk nie je pripojený. Titul sa odstráni z vášho zoznamu. Ak je súbor stále na disku, zostane tam.</string>
 </resources>

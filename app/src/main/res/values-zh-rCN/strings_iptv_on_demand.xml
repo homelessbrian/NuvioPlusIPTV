@@ -212,4 +212,5 @@
     <string name="iptv_od_err_transfer">连接已中断。请重试下载或选择其他来源。</string>
     <string name="iptv_od_err_write">无法保存下载。请检查可用空间，并重新连接驱动器或网络文件夹。</string>
     <string name="iptv_od_episodes_failed">无法加载剧集</string>
+    <string name="iptv_od_remove_not_connected">此驱动器未连接。该项目将从您的列表中移除。如果文件仍在驱动器上，则会保留在那里。</string>
 </resources>
