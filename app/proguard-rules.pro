@@ -170,3 +170,15 @@
 # Audio Sync speech recognition uses JNI to read configuration fields by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep interface com.k2fsa.sherpa.onnx.** { *; }
+
+# The details page's helpers stay functions of their own. Each is used in one place, so R8 would fold them back into
+# MetaDetailsContent, which is so big that R8 then mixed up two of its values and Android refused the class
+# (VerifyError in 1.2.1-beta.11: no title's page opened).
+-keepclassmembers,allowshrinking class com.nuvio.tv.ui.screens.detail.MetaDetailsScreenKt {
+    *** rememberDetailCredits(...);
+    *** detailMoreLikeThisSourceLabel(...);
+    *** rememberDetailPeopleTabs(...);
+    *** rememberDetailBackdropArt(...);
+    *** rememberHasPreviousSeasons(...);
+    *** DetailSharedTrailer(...);
+}

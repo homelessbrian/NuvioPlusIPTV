@@ -2149,49 +2149,9 @@ private fun MetaDetailsContent(
         label = "belowHeroFade"
     )
 
-    // Pre-compute cast members to avoid recomputation in lazy scope
-    val castMembersToShow = remember(meta.castMembers, meta.cast) {
-        if (meta.castMembers.isNotEmpty()) {
-            meta.castMembers
-        } else {
-            meta.cast.map { name -> MetaCastMember(name = name) }
-        }
-    }
-
-    fun isLeadCreditRole(role: String?): Boolean {
-        val r = role?.trim().orEmpty()
-        return r.equals("Creator", ignoreCase = true) ||
-            r.equals("Director", ignoreCase = true) ||
-            r.equals("Writer", ignoreCase = true)
-    }
-
-    val directorWriterMembers = remember(castMembersToShow) {
-        val creators = castMembersToShow.filter { it.character.equals("Creator", ignoreCase = true) }
-        val directors = castMembersToShow.filter { it.character.equals("Director", ignoreCase = true) }
-        val writers = castMembersToShow.filter { it.character.equals("Writer", ignoreCase = true) }
-        when {
-            creators.isNotEmpty() -> creators
-            directors.isNotEmpty() -> directors
-            else -> writers
-        }
-    }
-
-    val normalCastMembers = remember(castMembersToShow, directorWriterMembers) {
-        val leadingKeys = directorWriterMembers.map {
-            listOf(
-                it.tmdbId?.toString().orEmpty(),
-                it.name.trim().lowercase(),
-                it.character.orEmpty().trim().lowercase()
-            ).joinToString("|")
-        }.toSet()
-        castMembersToShow.filterNot {
-            isLeadCreditRole(it.character) && listOf(
-                it.tmdbId?.toString().orEmpty(),
-                it.name.trim().lowercase(),
-                it.character.orEmpty().trim().lowercase()
-            ).joinToString("|") in leadingKeys
-        }
-    }
+    val credits = rememberDetailCredits(meta)
+    val directorWriterMembers = credits.leads
+    val normalCastMembers = credits.cast
     val isTvShow = remember(meta.type, meta.apiType) {
         meta.type == ContentType.SERIES ||
             meta.type == ContentType.TV ||
@@ -2219,76 +2179,21 @@ private fun MetaDetailsContent(
     val hasRatingsSection = isTvShow && showEpisodeImdbRatings
     val strTabCast = stringResource(R.string.detail_tab_cast)
     val strTabRatings = stringResource(R.string.detail_tab_ratings)
-    val strTabMoreLikeThis = stringResource(R.string.detail_tab_more_like_this)
-    val strTabTrailer = stringResource(R.string.detail_tab_trailer)
     val strTabCollection = stringResource(R.string.tmdb_collections_title)
-    val moreLikeThisSourceLabel = when (moreLikeThisSource) {
-        MoreLikeThisSource.TMDB -> stringResource(R.string.detail_more_like_this_powered_by_tmdb)
-        MoreLikeThisSource.TRAKT -> stringResource(R.string.detail_more_like_this_powered_by_trakt)
-        MoreLikeThisSource.SIMKL -> stringResource(R.string.detail_more_like_this_powered_by_simkl)
-        null -> null
-    }
-    val peopleTabItems = remember(
-        hasCastSection,
-        hasMoreLikeThisSection,
-        hasTrailerSection,
-        hasRatingsSection,
-        collection,
-        castTabFocusRequester,
-        ratingsTabFocusRequester,
-        moreLikeTabFocusRequester,
-        trailerTabFocusRequester,
-        collectionTabFocusRequester,
-        collectionName
-    ) {
-        buildList {
-            if (hasCastSection) {
-                add(
-                    PeopleTabItem(
-                        tab = PeopleSectionTab.CAST,
-                        label = strTabCast,
-                        focusRequester = castTabFocusRequester
-                    )
-                )
-            }
-            if (hasRatingsSection) {
-                add(
-                    PeopleTabItem(
-                        tab = PeopleSectionTab.RATINGS,
-                        label = strTabRatings,
-                        focusRequester = ratingsTabFocusRequester
-                    )
-                )
-            }
-            if (hasMoreLikeThisSection) {
-                add(
-                    PeopleTabItem(
-                        tab = PeopleSectionTab.MORE_LIKE_THIS,
-                        label = strTabMoreLikeThis,
-                        focusRequester = moreLikeTabFocusRequester
-                    )
-                )
-            }
-            if (hasTrailerSection) {
-                add(
-                    PeopleTabItem(
-                        tab = PeopleSectionTab.TRAILER,
-                        label = strTabTrailer,
-                        focusRequester = trailerTabFocusRequester
-                    )
-                )
-            }
-            if (collection.isNotEmpty()) {
-                add(
-                    PeopleTabItem(
-                        tab = PeopleSectionTab.COLLECTION,
-                        label = collectionName ?: strTabCollection,
-                        focusRequester = collectionTabFocusRequester
-                    )
-                )
-            }
-        }
-    }
+    val moreLikeThisSourceLabel = detailMoreLikeThisSourceLabel(moreLikeThisSource)
+    val peopleTabItems = rememberDetailPeopleTabs(
+        hasCastSection = hasCastSection,
+        hasMoreLikeThisSection = hasMoreLikeThisSection,
+        hasTrailerSection = hasTrailerSection,
+        hasRatingsSection = hasRatingsSection,
+        collection = collection,
+        collectionName = collectionName,
+        castTabFocusRequester = castTabFocusRequester,
+        ratingsTabFocusRequester = ratingsTabFocusRequester,
+        moreLikeTabFocusRequester = moreLikeTabFocusRequester,
+        trailerTabFocusRequester = trailerTabFocusRequester,
+        collectionTabFocusRequester = collectionTabFocusRequester
+    )
     val availablePeopleTabs = remember(peopleTabItems) { peopleTabItems.map { it.tab } }
     val shouldSplitCollection = peopleTabItems.size > 3 && peopleTabItems.any { it.tab == PeopleSectionTab.COLLECTION }
     val visiblePeopleTabItems = if (shouldSplitCollection) peopleTabItems.filterNot { it.tab == PeopleSectionTab.COLLECTION } else peopleTabItems
@@ -2436,11 +2341,6 @@ private fun MetaDetailsContent(
         }
     }
 
-    // Backdrop alpha for crossfade
-    val backgroundColor = NuvioTheme.colors.Background
-
-    // Pre-compute gradient brushes once
-
     // Stable hero play callback
     val heroPlayClick = remember(heroVideo, meta.id, onEpisodeClick, onPlayClick, isPlayEnabled) {
         {
@@ -2528,87 +2428,8 @@ private fun MetaDetailsContent(
         }
     }
 
-    // Pre-compute screen dimensions to avoid BoxWithConstraints subcomposition overhead
-    val configuration = LocalConfiguration.current
-    val localContext = LocalContext.current
     val localDensity = LocalDensity.current
-    val screenWidthDp = remember(configuration) { configuration.screenWidthDp.dp }
-    val screenHeightDp = remember(configuration) { configuration.screenHeightDp.dp }
-    val backdropWidthPx = remember(screenWidthDp, localDensity) {
-        with(localDensity) { screenWidthDp.roundToPx() }
-    }
-    val backdropHeightPx = remember(screenHeightDp, localDensity) {
-        with(localDensity) { screenHeightDp.roundToPx() }
-    }
-    val hasHeroBackdrop = !heroBackdropUrl.isNullOrBlank()
-    val seedBackdropUrl = heroBackdropUrl?.takeIf { it.isNotBlank() }
-    val backdropDataUrl = meta.backdropUrl ?: meta.poster
-    val shouldReuseSeedBackdrop = seedBackdropUrl != null && seedBackdropUrl == backdropDataUrl
-    val shouldShowSeedBackdropUnderlay = seedBackdropUrl != null && !shouldReuseSeedBackdrop
-    val heroBackdropRequest = remember(
-        localContext,
-        seedBackdropUrl,
-        backdropWidthPx,
-        backdropHeightPx
-    ) {
-        seedBackdropUrl?.let {
-            ImageRequest.Builder(localContext)
-                .data(it)
-                .crossfade(false)
-                .size(width = backdropWidthPx, height = backdropHeightPx)
-                .build()
-        }
-    }
-    val backdropRequest = remember(
-        localContext,
-        backdropDataUrl,
-        shouldReuseSeedBackdrop,
-        hasHeroBackdrop,
-        heroBackdropRequest,
-        backdropWidthPx,
-        backdropHeightPx
-    ) {
-        if (shouldReuseSeedBackdrop && heroBackdropRequest != null) {
-            heroBackdropRequest
-        } else {
-            ImageRequest.Builder(localContext)
-                .data(backdropDataUrl)
-                .apply {
-                    if (shouldShowSeedBackdropUnderlay || !hasHeroBackdrop) crossfade(BACKDROP_CROSSFADE_MS) else crossfade(false)
-                }
-                .size(width = backdropWidthPx, height = backdropHeightPx)
-                .build()
-        }
-    }
-
-    val bottomGradientBitmap = remember(backgroundColor, backdropWidthPx, backdropHeightPx) {
-        val w = backdropWidthPx.coerceAtLeast(1)
-        val h = backdropHeightPx.coerceAtLeast(1)
-        val transparent = backgroundColor.copy(alpha = 0f).toArgb()
-        val bmp = android.graphics.Bitmap.createBitmap(2, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bmp)
-        val startY = h * 0.38f
-        val shader = android.graphics.LinearGradient(
-            0f, startY, 0f, h.toFloat(),
-            intArrayOf(
-                transparent,
-                backgroundColor.copy(alpha = 0.05f).toArgb(),
-                backgroundColor.copy(alpha = 0.18f).toArgb(),
-                backgroundColor.copy(alpha = 0.38f).toArgb(),
-                backgroundColor.copy(alpha = 0.60f).toArgb(),
-                backgroundColor.copy(alpha = 0.78f).toArgb(),
-                backgroundColor.copy(alpha = 0.91f).toArgb(),
-                backgroundColor.copy(alpha = 0.97f).toArgb(),
-                backgroundColor.copy(alpha = 1f).toArgb()
-            ),
-            floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-            android.graphics.Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(0f, 0f, 2f, h.toFloat(), android.graphics.Paint().apply {
-            this.shader = shader
-        })
-        bmp.asImageBitmap()
-    }
+    val backdropArt = rememberDetailBackdropArt(heroBackdropUrl, meta.backdropUrl ?: meta.poster)
 
     // Animated gradient alpha (moved outside subcomposition scope)
 
@@ -2628,8 +2449,8 @@ private fun MetaDetailsContent(
     ) {
         // Sticky background — backdrop or trailer
         BackdropLayer(
-            backdropRequest = backdropRequest,
-            heroBackdropRequest = if (shouldShowSeedBackdropUnderlay) heroBackdropRequest else null,
+            backdropRequest = backdropArt.request,
+            heroBackdropRequest = backdropArt.underlayRequest,
             trailerUrl = trailerUrl,
             trailerAudioUrl = trailerAudioUrl,
             isTrailerPlaying = isTrailerPlaying,
@@ -2644,7 +2465,7 @@ private fun MetaDetailsContent(
             onTrailerEnded = onTrailerEnded,
             isScrolledPastHero = isScrolledPastHero,
             background = background,
-            bottomGradient = bottomGradientBitmap,
+            bottomGradient = backdropArt.bottomGradient,
         )
 
         // Single scrollable column with hero + content
@@ -3487,13 +3308,10 @@ private fun MetaDetailsContent(
         }
 
         seasonOptionsDialogSeason?.let { season ->
-            val hasPreviousSeasons = remember(season, seasons) {
-                seasons.any { it != 0 && it < season }
-            }
             SeasonOptionsDialog(
                 season = season,
                 isFullyWatched = isSeasonFullyWatched(season),
-                hasPreviousSeasons = hasPreviousSeasons,
+                hasPreviousSeasons = rememberHasPreviousSeasons(season, seasons),
                 onDismiss = { seasonOptionsDialogSeason = null },
                 onMarkSeasonWatched = {
                     onMarkSeasonWatched(season)
@@ -3595,10 +3413,8 @@ private fun MetaDetailsContent(
         }
 
         if (isSharedTrailerOverlayVisible) {
-            SharedTrailerOverlay(
-                title = selectedSharedTrailer?.name?.takeIf { it.isNotBlank() }
-                    ?: localizedTrailerType(selectedSharedTrailer?.type, strTabTrailer)
-                    ?: strTabTrailer,
+            DetailSharedTrailer(
+                trailer = selectedSharedTrailer,
                 trailerUrl = sharedTrailerUrl,
                 trailerAudioUrl = sharedTrailerAudioUrl,
                 isLoading = isSharedTrailerLoading,
@@ -3619,6 +3435,276 @@ private fun MetaDetailsContent(
             PlaybackHandoffBackdrop(backdropUrl = heroBackdropUrl ?: meta.backdropUrl)
         }
     }
+}
+
+// The page's content function is split up because of its size: the release build's shrinker mixed up two of its values
+// (1.2.1-beta.11), and Android then refused to open any title's page. Put new work in functions of its own, like these.
+// proguard-rules.pro keeps them apart: used in one place only, they would be folded back into the page.
+
+private class DetailCredits(val leads: List<MetaCastMember>, val cast: List<MetaCastMember>)
+
+@Composable
+private fun rememberDetailCredits(meta: Meta): DetailCredits {
+    // Pre-compute cast members to avoid recomputation in lazy scope
+    val castMembersToShow = remember(meta.castMembers, meta.cast) {
+        if (meta.castMembers.isNotEmpty()) {
+            meta.castMembers
+        } else {
+            meta.cast.map { name -> MetaCastMember(name = name) }
+        }
+    }
+
+    fun isLeadCreditRole(role: String?): Boolean {
+        val r = role?.trim().orEmpty()
+        return r.equals("Creator", ignoreCase = true) ||
+            r.equals("Director", ignoreCase = true) ||
+            r.equals("Writer", ignoreCase = true)
+    }
+
+    val directorWriterMembers = remember(castMembersToShow) {
+        val creators = castMembersToShow.filter { it.character.equals("Creator", ignoreCase = true) }
+        val directors = castMembersToShow.filter { it.character.equals("Director", ignoreCase = true) }
+        val writers = castMembersToShow.filter { it.character.equals("Writer", ignoreCase = true) }
+        when {
+            creators.isNotEmpty() -> creators
+            directors.isNotEmpty() -> directors
+            else -> writers
+        }
+    }
+
+    val normalCastMembers = remember(castMembersToShow, directorWriterMembers) {
+        val leadingKeys = directorWriterMembers.map {
+            listOf(
+                it.tmdbId?.toString().orEmpty(),
+                it.name.trim().lowercase(),
+                it.character.orEmpty().trim().lowercase()
+            ).joinToString("|")
+        }.toSet()
+        castMembersToShow.filterNot {
+            isLeadCreditRole(it.character) && listOf(
+                it.tmdbId?.toString().orEmpty(),
+                it.name.trim().lowercase(),
+                it.character.orEmpty().trim().lowercase()
+            ).joinToString("|") in leadingKeys
+        }
+    }
+    return remember(directorWriterMembers, normalCastMembers) { DetailCredits(directorWriterMembers, normalCastMembers) }
+}
+
+@Composable
+private fun detailMoreLikeThisSourceLabel(source: MoreLikeThisSource?): String? =
+    when (source) {
+        MoreLikeThisSource.TMDB -> stringResource(R.string.detail_more_like_this_powered_by_tmdb)
+        MoreLikeThisSource.TRAKT -> stringResource(R.string.detail_more_like_this_powered_by_trakt)
+        MoreLikeThisSource.SIMKL -> stringResource(R.string.detail_more_like_this_powered_by_simkl)
+        null -> null
+    }
+
+@Composable
+private fun rememberDetailPeopleTabs(
+    hasCastSection: Boolean,
+    hasMoreLikeThisSection: Boolean,
+    hasTrailerSection: Boolean,
+    hasRatingsSection: Boolean,
+    collection: List<MetaPreview>,
+    collectionName: String?,
+    castTabFocusRequester: FocusRequester,
+    ratingsTabFocusRequester: FocusRequester,
+    moreLikeTabFocusRequester: FocusRequester,
+    trailerTabFocusRequester: FocusRequester,
+    collectionTabFocusRequester: FocusRequester
+): List<PeopleTabItem> {
+    val strTabCast = stringResource(R.string.detail_tab_cast)
+    val strTabRatings = stringResource(R.string.detail_tab_ratings)
+    val strTabMoreLikeThis = stringResource(R.string.detail_tab_more_like_this)
+    val strTabTrailer = stringResource(R.string.detail_tab_trailer)
+    val strTabCollection = stringResource(R.string.tmdb_collections_title)
+    return remember(
+        hasCastSection,
+        hasMoreLikeThisSection,
+        hasTrailerSection,
+        hasRatingsSection,
+        collection,
+        castTabFocusRequester,
+        ratingsTabFocusRequester,
+        moreLikeTabFocusRequester,
+        trailerTabFocusRequester,
+        collectionTabFocusRequester,
+        collectionName
+    ) {
+        buildList {
+            if (hasCastSection) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.CAST,
+                        label = strTabCast,
+                        focusRequester = castTabFocusRequester
+                    )
+                )
+            }
+            if (hasRatingsSection) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.RATINGS,
+                        label = strTabRatings,
+                        focusRequester = ratingsTabFocusRequester
+                    )
+                )
+            }
+            if (hasMoreLikeThisSection) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.MORE_LIKE_THIS,
+                        label = strTabMoreLikeThis,
+                        focusRequester = moreLikeTabFocusRequester
+                    )
+                )
+            }
+            if (hasTrailerSection) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.TRAILER,
+                        label = strTabTrailer,
+                        focusRequester = trailerTabFocusRequester
+                    )
+                )
+            }
+            if (collection.isNotEmpty()) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.COLLECTION,
+                        label = collectionName ?: strTabCollection,
+                        focusRequester = collectionTabFocusRequester
+                    )
+                )
+            }
+        }
+    }
+}
+
+private class DetailBackdropArt(
+    val request: ImageRequest,
+    /** The picture Home was showing, kept under the page's own while that loads. */
+    val underlayRequest: ImageRequest?,
+    val bottomGradient: ImageBitmap
+)
+
+@Composable
+private fun rememberDetailBackdropArt(heroBackdropUrl: String?, backdropDataUrl: String?): DetailBackdropArt {
+    // Pre-compute screen dimensions to avoid BoxWithConstraints subcomposition overhead
+    val configuration = LocalConfiguration.current
+    val localContext = LocalContext.current
+    val localDensity = LocalDensity.current
+    val screenWidthDp = remember(configuration) { configuration.screenWidthDp.dp }
+    val screenHeightDp = remember(configuration) { configuration.screenHeightDp.dp }
+    val backdropWidthPx = remember(screenWidthDp, localDensity) {
+        with(localDensity) { screenWidthDp.roundToPx() }
+    }
+    val backdropHeightPx = remember(screenHeightDp, localDensity) {
+        with(localDensity) { screenHeightDp.roundToPx() }
+    }
+    val hasHeroBackdrop = !heroBackdropUrl.isNullOrBlank()
+    val seedBackdropUrl = heroBackdropUrl?.takeIf { it.isNotBlank() }
+    val shouldReuseSeedBackdrop = seedBackdropUrl != null && seedBackdropUrl == backdropDataUrl
+    val shouldShowSeedBackdropUnderlay = seedBackdropUrl != null && !shouldReuseSeedBackdrop
+    val heroBackdropRequest = remember(
+        localContext,
+        seedBackdropUrl,
+        backdropWidthPx,
+        backdropHeightPx
+    ) {
+        seedBackdropUrl?.let {
+            ImageRequest.Builder(localContext)
+                .data(it)
+                .crossfade(false)
+                .size(width = backdropWidthPx, height = backdropHeightPx)
+                .build()
+        }
+    }
+    val backdropRequest = remember(
+        localContext,
+        backdropDataUrl,
+        shouldReuseSeedBackdrop,
+        hasHeroBackdrop,
+        heroBackdropRequest,
+        backdropWidthPx,
+        backdropHeightPx
+    ) {
+        if (shouldReuseSeedBackdrop && heroBackdropRequest != null) {
+            heroBackdropRequest
+        } else {
+            ImageRequest.Builder(localContext)
+                .data(backdropDataUrl)
+                .apply {
+                    if (shouldShowSeedBackdropUnderlay || !hasHeroBackdrop) crossfade(BACKDROP_CROSSFADE_MS) else crossfade(false)
+                }
+                .size(width = backdropWidthPx, height = backdropHeightPx)
+                .build()
+        }
+    }
+
+    val backgroundColor = NuvioTheme.colors.Background
+    val bottomGradientBitmap = remember(backgroundColor, backdropWidthPx, backdropHeightPx) {
+        val w = backdropWidthPx.coerceAtLeast(1)
+        val h = backdropHeightPx.coerceAtLeast(1)
+        val transparent = backgroundColor.copy(alpha = 0f).toArgb()
+        val bmp = android.graphics.Bitmap.createBitmap(2, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        val startY = h * 0.38f
+        val shader = android.graphics.LinearGradient(
+            0f, startY, 0f, h.toFloat(),
+            intArrayOf(
+                transparent,
+                backgroundColor.copy(alpha = 0.05f).toArgb(),
+                backgroundColor.copy(alpha = 0.18f).toArgb(),
+                backgroundColor.copy(alpha = 0.38f).toArgb(),
+                backgroundColor.copy(alpha = 0.60f).toArgb(),
+                backgroundColor.copy(alpha = 0.78f).toArgb(),
+                backgroundColor.copy(alpha = 0.91f).toArgb(),
+                backgroundColor.copy(alpha = 0.97f).toArgb(),
+                backgroundColor.copy(alpha = 1f).toArgb()
+            ),
+            floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, 2f, h.toFloat(), android.graphics.Paint().apply {
+            this.shader = shader
+        })
+        bmp.asImageBitmap()
+    }
+
+    val underlayRequest = if (shouldShowSeedBackdropUnderlay) heroBackdropRequest else null
+    return remember(backdropRequest, underlayRequest, bottomGradientBitmap) {
+        DetailBackdropArt(backdropRequest, underlayRequest, bottomGradientBitmap)
+    }
+}
+
+@Composable
+private fun rememberHasPreviousSeasons(season: Int, seasons: List<Int>): Boolean =
+    remember(season, seasons) { seasons.any { it != 0 && it < season } }
+
+@Composable
+private fun DetailSharedTrailer(
+    trailer: MetaTrailer?,
+    trailerUrl: String?,
+    trailerAudioUrl: String?,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onDismiss: () -> Unit,
+    onRetry: () -> Unit
+) {
+    val fallbackTitle = stringResource(R.string.detail_tab_trailer)
+    SharedTrailerOverlay(
+        title = trailer?.name?.takeIf { it.isNotBlank() }
+            ?: localizedTrailerType(trailer?.type, fallbackTitle)
+            ?: fallbackTitle,
+        trailerUrl = trailerUrl,
+        trailerAudioUrl = trailerAudioUrl,
+        isLoading = isLoading,
+        errorMessage = errorMessage,
+        onDismiss = onDismiss,
+        onRetry = onRetry
+    )
 }
 
 @Composable
