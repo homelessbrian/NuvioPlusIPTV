@@ -645,11 +645,12 @@ internal fun PlayerRuntimeController.initializePlayer(
             currentParallelChunkOverheadMb = parallelOverheadMb
 
             val adaptiveBufferLimit = if (
-                playerSettings.adaptiveVodBufferEnabled &&
+                com.nuvio.tv.core.player.LowMemoryMovieBuffer.followsMemory(playerSettings, context) &&
                 !LivePlaybackUiPolicy.isLiveContentType(contentType) &&
                 !RecordingResume.isRecording(contentType)
             ) {
-                AdaptiveVodBufferLimit(context, scope, nativeAllocator = playerSettings.nuvioPerformanceModeEnabled)
+                AdaptiveVodBufferLimit(context, scope, nativeAllocator = playerSettings.nuvioPerformanceModeEnabled,
+                    minTargetBytes = com.nuvio.tv.core.player.LowMemoryMovieBuffer.floorBytes(playerSettings))
             } else {
                 null
             }
