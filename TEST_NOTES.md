@@ -22,7 +22,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Add Tidy View rows to Home: Trending, Popular and Top Rated movies or series from your own playlists, a row of genre tiles, a row of director tiles, or one genre or director as its own row. In Reorder Home Catalogs, pick Add a row, then On Demand. They work with Tidy View on or off.
 - Tidy View opens faster after restarting the app, because the finished page is saved.
 
-## From Nuvio 1.2.0-beta.11
+## From Nuvio 1.2.0
+- Now built on Nuvio 1.2.0, their new Stable. It is the same as the beta.11 you already had.
 
 ## Good to know
 

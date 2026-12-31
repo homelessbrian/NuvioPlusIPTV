@@ -151,6 +151,8 @@ uses the box instead and leaves this file alone.
 - Backup channel order (grouping, playlist, quality and heading order) now syncs under Behavior and options instead of Look and layout, like on the phone. To test: turn Look and layout off, change the backup order on one TV and check the other gets it.
 
 ## Other
+- Now built on Nuvio 1.2.0 (Stable), which only changes the version number from beta.11.
+  - To test: Settings › About shows the right version, the private test app still offers its next update, and add-ons load.
 - Newest Nuvio (1.2.0-beta.11) is in: Background Mode for Home and title pages, light or dark glass for the side menu, trailers that carry on into the title's page, and Nuvio's own fixes.
   - To test: Settings › Layout, Background Mode on Cinematic and on Dominant Color: Modern Home, a Live TV row, a channel playing on Home, then On Demand (it keeps the theme's background). Side menu on Light glass, with all our pages in it. Classic and Grid Home. A trailer on Home, then OK. Text sizes everywhere at 1080p and 4K.
 - Sports: games with the USA or Czechia now find their streams in your add-ons.
