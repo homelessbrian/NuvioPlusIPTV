@@ -26,5 +26,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- The settings button on the Sports and Downloads pages opens their own settings again, instead of sometimes ending up on Integrations.
 
 ## Thanks

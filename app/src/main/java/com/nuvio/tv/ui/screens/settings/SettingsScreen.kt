@@ -305,6 +305,16 @@ fun SettingsScreen(
     var integrationHubReturnSection by remember { mutableStateOf(IntegrationSettingsSection.Hub) }
     var pendingContentFocusCategory by remember { mutableStateOf<SettingsCategory?>(null) }
     var pendingContentFocusRequestId by remember { mutableLongStateOf(0L) }
+    // A page was asked for from elsewhere and doesn't have the highlight yet. While Settings is still
+    // being laid out the highlight can land on a rail item by itself, and that item would then open
+    // its own page over the one asked for. Until the page has it, or an arrow is pressed, such a
+    // landing counts for nothing.
+    var openingAskedPage by remember {
+        mutableStateOf(
+            SettingsOpenAt.pending.value != null || VpnOpenedFile.pending.value != null ||
+                com.nuvio.tv.settings.sharing.SharingLaunch.pending.value != null
+        )
+    }
     // Saveable so it survives a trip out to one of the screens a category opens. The pane bounces
     // focus back to the rail whenever it gains focus while this is false, so a plain remember made
     // every return from those screens land on the rail rather than where the user had been.
@@ -474,7 +484,9 @@ fun SettingsScreen(
 
     val sharingLaunch by com.nuvio.tv.settings.sharing.SharingLaunch.pending.collectAsStateWithLifecycle()
     LaunchedEffect(sharingLaunch) {
-        if (sharingLaunch != null && visibleSections.any { it.category == SettingsCategory.SHARING }) {
+        if (sharingLaunch == null) return@LaunchedEffect
+        openingAskedPage = visibleSections.any { it.category == SettingsCategory.SHARING }
+        if (openingAskedPage) {
             searchJump = null
             returnToSearch = false
             allowDetailAutofocus = true
@@ -488,7 +500,8 @@ fun SettingsScreen(
     val openAt by SettingsOpenAt.pending.collectAsStateWithLifecycle()
     LaunchedEffect(openAt) {
         val at = openAt ?: return@LaunchedEffect
-        if (visibleSections.any { it.category == at }) {
+        openingAskedPage = visibleSections.any { it.category == at }
+        if (openingAskedPage) {
             searchJump = null
             returnToSearch = false
             allowDetailAutofocus = true
@@ -502,7 +515,9 @@ fun SettingsScreen(
     // A VPN file opened from a file manager: show the VPN page, which imports it.
     val openedVpnFile by VpnOpenedFile.pending.collectAsStateWithLifecycle()
     LaunchedEffect(openedVpnFile) {
-        if (openedVpnFile != null && visibleSections.any { it.category == SettingsCategory.VPN }) {
+        if (openedVpnFile == null) return@LaunchedEffect
+        openingAskedPage = visibleSections.any { it.category == SettingsCategory.VPN }
+        if (openingAskedPage) {
             searchJump = null
             returnToSearch = false
             allowDetailAutofocus = true
@@ -569,6 +584,7 @@ fun SettingsScreen(
             )
         }
         pendingContentFocusCategory = null
+        openingAskedPage = false
     }
 
     Box(
@@ -694,7 +710,7 @@ fun SettingsScreen(
                                 .onFocusChanged { state ->
                                     val justGainedFocus = !railHadFocus && state.hasFocus
                                     railHadFocus = state.hasFocus
-                                    if (justGainedFocus) {
+                                    if (justGainedFocus && !openingAskedPage) {
                                         if (railFallbackAttempt == railFocusAttempt) {
                                             railFallbackAttempt = NO_RAIL_FALLBACK
                                         } else {
@@ -707,6 +723,7 @@ fun SettingsScreen(
                                     // theirs, unlike a focus change, which the rail also produces
                                     // on its own. Stop a restoration still retrying.
                                     if (event.type == KeyEventType.KeyDown && event.key.isDirection()) {
+                                        openingAskedPage = false
                                         // Retired by number as well as cancelled. The loops check the
                                         // attempt number rather than isActive, so bumping it is what
                                         // actually stops them; the cancel is just the quicker of the
@@ -740,7 +757,8 @@ fun SettingsScreen(
                                         isSelected = selectedCategory.railCategory == section.category,
                                         focusRequester = railFocusRequesters[section.category],
                                         onClick = { onSectionClick(section) },
-                                        onFocused = {
+                                        onFocused = onFocused@{
+                                            if (openingAskedPage) return@onFocused
                                             val restoringTo = railRestoringCategory
                                             if (section.category == restoringTo) {
                                                 // Cleared here rather than waiting for the attempt to
@@ -870,7 +888,7 @@ fun SettingsScreen(
                             .onFocusChanged { state ->
                                 val justGainedFocus = !railHadFocus && state.hasFocus
                                 railHadFocus = state.hasFocus
-                                if (justGainedFocus) {
+                                if (justGainedFocus && !openingAskedPage) {
                                     if (railFallbackAttempt == railFocusAttempt) {
                                         railFallbackAttempt = NO_RAIL_FALLBACK
                                     } else {
@@ -883,6 +901,7 @@ fun SettingsScreen(
                                 // unlike a focus change, which the rail also produces on its own.
                                 // Stop a restoration still retrying.
                                 if (event.type == KeyEventType.KeyDown && event.key.isDirection()) {
+                                    openingAskedPage = false
                                     // Retired by number as well as cancelled. The loops check the
                                     // attempt number rather than isActive, so bumping it is what
                                     // actually stops them; the cancel is just the quicker of the
@@ -919,7 +938,8 @@ fun SettingsScreen(
                                     SettingsRailDivider()
                                 }
                                 SettingsRailButton(
-                                    onFocused = {
+                                    onFocused = onFocused@{
+                                        if (openingAskedPage) return@onFocused
                                         val restoringTo = railRestoringCategory
                                         if (section.category == restoringTo) {
                                             // Cleared here rather than waiting for the attempt to
