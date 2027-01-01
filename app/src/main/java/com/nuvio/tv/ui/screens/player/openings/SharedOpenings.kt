@@ -23,11 +23,10 @@ internal data class OpeningEpisode(val show: String, val season: Int, val episod
 
 /**
  * What viewers shared about a show: `data/shared/<show>.json`, and `data/anonymous/<show>.json` for those
- * without an account. Nuvio for Apple TV writes the same files; its own fingerprints in them (ShazamKit's)
- * are left out here.
+ * without an account. Nuvio for Apple TV reads and writes the same files.
  */
 @Serializable
-internal data class SharedOpenings(val files: List<File> = emptyList(), val prints: List<Print> = emptyList()) {
+internal data class SharedOpenings(val files: List<File> = emptyList(), val openings: List<Learned> = emptyList()) {
     enum class Kind(val folder: String, val provider: String) {
         ACCOUNTS("shared", OpeningRules.SHARED),
         ANONYMOUS("anonymous", OpeningRules.ANONYMOUS),
@@ -45,9 +44,9 @@ internal data class SharedOpenings(val files: List<File> = emptyList(), val prin
         val ending: HeardOpening? = null,
     )
 
-    /** An opening's fingerprint made with Olaf, from its first second to its last one. */
+    /** How a season's opening sounds. */
     @Serializable
-    data class Print(val season: Int, val episode: Int, val seconds: Double, val print: String)
+    data class Learned(val season: Int, val sound: HeardEpisode, val language: String? = null)
 
     /**
      * The same size and length is the same file. Some add-ons only say about how big a file is, so the same
@@ -68,13 +67,13 @@ internal data class SharedOpenings(val files: List<File> = emptyList(), val prin
     }
 
     /** Openings to compare the season with. Only whole ones: these know where they are. */
-    fun sounds(season: Int): List<HeardEpisode> = prints.filter { it.season == season && it.seconds <= OpeningRules.LONGEST_OPENING }
-        .map { song(it.episode, it.seconds, it.print) }
+    fun sounds(season: Int): List<HeardEpisode> = openings.filter { it.season == season }.map { it.sound }
+        .filter { it.hasWholeOpening && it.opening!!.length <= OpeningRules.LONGEST_OPENING }
 
     companion object {
         /** A song that is nothing but the opening. */
-        fun song(episode: Int, seconds: Double, print: String) =
-            HeardEpisode(episode, listOf(HeardEpisode.Piece(0.0, seconds, print)), HeardOpening(0.0, seconds))
+        fun song(episode: Int, seconds: Double, signature: String) =
+            HeardEpisode(episode, listOf(HeardEpisode.Piece(0.0, seconds, signature)), HeardOpening(0.0, seconds))
 
         /**
          * A file's whole name as a hash: enough to tell the same name again, but it can't be read from it.
@@ -88,7 +87,7 @@ internal data class SharedOpenings(val files: List<File> = emptyList(), val prin
 }
 
 /**
- * An anime's openings and endings by their sound: `data/olaf/<MyAnimeList id>.json`. [anime] is
+ * An anime's openings and endings by their sound: `data/mal/<MyAnimeList id>.json`. [anime] is
  * AnimeThemes.moe's own list, with the fingerprints by the numbers of its sounds.
  */
 @Serializable
@@ -100,7 +99,7 @@ internal data class AnimeSongs(val anime: Anime = Anime(), val sounds: Map<Strin
     @Serializable data class Videos(val nodes: List<Video> = emptyList())
     @Serializable data class Video(val audio: Audio? = null)
     @Serializable data class Audio(val id: Int? = null)
-    @Serializable data class Sound(val seconds: Double, val print: String)
+    @Serializable data class Sound(val seconds: Double, val signature: String)
 
     fun openings(episode: Int): List<HeardEpisode> = songs("OP", episode, OpeningRules.LONGEST_OPENING)
 
@@ -117,7 +116,7 @@ internal data class AnimeSongs(val anime: Anime = Anime(), val sounds: Map<Strin
         .filter { episode == null || plays(it.episodes, episode) || episode == 1 && plays(it.episodes, 2) }
         .mapNotNull { entry -> entry.videos.nodes.firstNotNullOfOrNull { video -> video.audio?.id?.let { sounds["$it"] } } }
         .filter { it.seconds in SHORTEST_SONG..longest }.distinct()
-        .map { SharedOpenings.song(0, it.seconds, it.print) }
+        .map { SharedOpenings.song(0, it.seconds, it.signature) }
 
     companion object {
         private const val SHORTEST_SONG = 15.0

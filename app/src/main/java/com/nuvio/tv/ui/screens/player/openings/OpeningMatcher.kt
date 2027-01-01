@@ -258,7 +258,7 @@ internal class OpeningMatcher(
         const val WINDOW = 3.0
         const val HOP = 1.0
 
-        /** A window is still recognized with this much of the opening in it, which tells the edges. Measured for Olaf. */
+        /** A window is still recognized with this much of the opening in it, which tells the edges. */
         const val OVERLAP = 2.0
 
         /** Windows in a row before an opening another episode knows counts as found. */

@@ -1,8 +1,8 @@
 package com.nuvio.tv.ui.screens.player.openings
 
-import com.nuvio.tv.openings.Olaf
-import com.nuvio.tv.openings.OlafFinder
-import com.nuvio.tv.openings.OlafPrint
+import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.openings.SoundFinder
+import com.nuvio.tv.openings.SoundPrint
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Finding
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
@@ -21,18 +21,18 @@ internal class OpeningListener(
     private val onFound: (HeardOpening, Basis) -> Unit,
 ) : AutoCloseable {
     /** Sound without a gap, [start] is when it begins in the episode. */
-    private class Stretch(val start: Double, val print: OlafPrint) {
+    private class Stretch(val start: Double, val print: SoundPrint) {
         var samples = 0L
 
         /** Where the next window to compare begins. */
         var next = 0.0
-        val seconds get() = samples.toDouble() / Olaf.SAMPLE_RATE
+        val seconds get() = samples.toDouble() / SoundPrints.SAMPLE_RATE
         val end get() = start + seconds
     }
 
     private val others = mutableListOf<HeardEpisode>()
     private var matcher = OpeningMatcher(others)
-    private val finder = OlafFinder.create()
+    private val finder = SoundFinder.create()
 
     /** The last one goes on; the ones before are kept to be compared again. */
     private val stretches = ArrayDeque<Stretch>()
@@ -80,7 +80,7 @@ internal class OpeningListener(
         hasReady = hasReady || areReady
         for (other in more) {
             for (piece in other.pieces) {
-                val print = runCatching { Base64.decode(piece.print) }.getOrNull() ?: continue
+                val print = runCatching { Base64.decode(piece.signature) }.getOrNull() ?: continue
                 finder.add(others.size, piece.start, print)
             }
             others += other
@@ -100,7 +100,7 @@ internal class OpeningListener(
         }
     }
 
-    /** [count] samples at [Olaf.SAMPLE_RATE] that begin at [time], in seconds of the episode. */
+    /** [count] samples at [SoundPrints.SAMPLE_RATE] that begin at [time], in seconds of the episode. */
     fun hear(samples: FloatArray, count: Int, time: Double) {
         var stretch = stretches.lastOrNull()
         var skipped = 0
@@ -108,7 +108,7 @@ internal class OpeningListener(
             stretch = begin(time) ?: return
         } else if (time < stretch.end - GAP) {
             // A step back mostly lands in what was heard ahead, and the sound goes on from there.
-            skipped = ((stretch.end - time) * Olaf.SAMPLE_RATE).roundToInt()
+            skipped = ((stretch.end - time) * SoundPrints.SAMPLE_RATE).roundToInt()
             if (skipped >= count) return
         }
         stretch.print.hear(samples, skipped, count - skipped)
@@ -120,7 +120,7 @@ internal class OpeningListener(
     }
 
     private fun begin(time: Double): Stretch? {
-        val print = OlafPrint.create() ?: return null
+        val print = SoundPrint.create() ?: return null
         if (stretches.size == MOST_STRETCHES) {
             val old = stretches.removeFirst()
             oldPieces += pieces(old)
@@ -221,8 +221,8 @@ internal class OpeningListener(
         /** A shorter piece has little to compare with. */
         const val SHORTEST_PIECE = 5.0
 
-        /** Olaf tells a point once it heard what comes after it. */
-        const val SETTLING = 2.0
+        /** A point is told once it is heard what comes after it. */
+        const val SETTLING = 0.5
 
         /** What the sound's times may be off, in seconds. */
         private const val GAP = 0.05

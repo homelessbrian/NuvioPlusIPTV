@@ -1,9 +1,7 @@
 package com.nuvio.tv.ui.screens.player.openings
 
 import com.nuvio.tv.data.repository.SkipInterval
-import com.nuvio.tv.openings.Olaf
 import java.io.File
-import kotlin.io.encoding.Base64
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -19,6 +17,8 @@ import kotlinx.serialization.json.Json
 internal data class OpeningContribution(
     val format: Int = 1,
     val app: String,
+    /** The database keeps it with everything this finding says, so that what Android told can be picked out. */
+    val platform: String = "android",
     /** The database's file and the episode in it ([OpeningEpisode]). */
     val show: String,
     val season: Int,
@@ -35,8 +35,8 @@ internal data class OpeningContribution(
     val audioLanguage: String? = null,
     val opening: Times? = null,
     val ending: Times? = null,
-    /** How the opening sounds, by Olaf, when the database has no song for it. */
-    val olaf: String? = null,
+    /** How the opening sounds, when the database has no song for it. */
+    val learned: HeardEpisode? = null,
     val themes: List<String> = emptyList(),
 ) {
     /** [source] is what told it: "sound" or "chapters". */
@@ -53,14 +53,14 @@ internal data class OpeningContribution(
     fun adding(shared: SharedOpenings?, others: SharedOpenings?): OpeningContribution? {
         val files = listOfNotNull(shared, others).mapNotNull { it.file(season, episode, size, duration, nameHash) }
         fun isKnown(times: Times?, known: HeardOpening?) = times != null && known != null && HeardOpening(times.start, times.end).hasSameTimes(known)
-        val prints = listOfNotNull(shared, others).flatMap { it.prints }.count { it.season == season }
-        val print = olaf.takeIf { prints < OpeningSoundStore.MOST_KNOWN }
+        val known = listOfNotNull(shared, others).flatMap { it.openings }.count { it.season == season && it.language == audioLanguage }
+        val missing = learned.takeIf { known < OpeningSoundStore.MOST_KNOWN }
         val new = copy(
             // The database takes a fingerprint only with the opening's times. Other times are sent: with
             // enough of them the database corrects itself.
-            opening = opening.takeIf { print != null || files.none { file -> isKnown(opening, file.opening) } },
+            opening = opening.takeIf { missing != null || files.none { file -> isKnown(opening, file.opening) } },
             ending = ending.takeIf { files.none { file -> isKnown(ending, file.ending) } },
-            olaf = print,
+            learned = missing,
         )
         return new.takeUnless { it.isEmpty }
     }
@@ -69,7 +69,7 @@ internal data class OpeningContribution(
     val key: String
         get() {
             fun about(times: Times) = (times.start / 5).roundToInt()
-            val what = listOfNotNull(opening?.let { "opening${about(it)}" }, ending?.let { "ending${about(it)}" }, olaf?.let { "sound" })
+            val what = listOfNotNull(opening?.let { "opening${about(it)}" }, ending?.let { "ending${about(it)}" }, learned?.let { "learned" })
             return sha256("$show:$season:$episode:${size ?: 0}:${duration.toInt()}:${what.joinToString(",")}").take(24)
         }
 
@@ -83,11 +83,10 @@ internal data class OpeningContribution(
             return Times(rounded(interval.startTime), rounded(min(interval.endTime, duration)), interval.provider)
         }
 
-        /** One fingerprint of the whole opening, out of the episode's pieces. */
-        fun print(heard: HeardEpisode): String? {
+        /** The opening's part of the episode, without what only this device needs to know. */
+        fun learned(heard: HeardEpisode): HeardEpisode? {
             val opening = heard.opening?.takeIf { heard.hasWholeOpening } ?: return null
-            val parts = heard.trimmed.pieces.map { (it.start - opening.start) to Base64.decode(it.print) }
-            return Olaf.join(parts, opening.length)?.let { Base64.encode(it) }
+            return HeardEpisode(heard.episode, heard.trimmed.pieces, HeardOpening(rounded(opening.start), rounded(opening.end)))
         }
 
         fun rounded(seconds: Double) = (seconds * 100).roundToLong() / 100.0

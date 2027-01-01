@@ -3,7 +3,7 @@
 package com.nuvio.tv.ui.screens.player.openings
 
 import androidx.media3.common.Format
-import com.nuvio.tv.openings.Olaf
+import com.nuvio.tv.openings.SoundPrints
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncDecoder
 import com.nuvio.tv.ui.screens.player.audiosync.PcmAnalyzer
 import com.nuvio.tv.ui.screens.player.audiosync.ResampleKernel
@@ -93,7 +93,7 @@ internal class OpeningEar(
         private var historyStart = 0L
         private var nextOutput = 0.0
         private var made = 0L
-        private val chunk = FloatArray(Olaf.SAMPLE_RATE / 10)
+        private val chunk = FloatArray(SoundPrints.SAMPLE_RATE / 10)
 
         override var starts = 0L
             private set
@@ -118,7 +118,7 @@ internal class OpeningEar(
 
         private fun begin(sampleRate: Int, timeUs: Long) {
             starts++
-            if (rate != sampleRate || kernel == null) kernel = ResampleKernel.create(sampleRate, Olaf.SAMPLE_RATE)
+            if (rate != sampleRate || kernel == null) kernel = ResampleKernel.create(sampleRate, SoundPrints.SAMPLE_RATE)
             rate = sampleRate
             startUs = timeUs
             received = 0
@@ -131,11 +131,11 @@ internal class OpeningEar(
 
         private fun resample() {
             val kernel = kernel ?: return
-            val step = rate.toDouble() / Olaf.SAMPLE_RATE
+            val step = rate.toDouble() / SoundPrints.SAMPLE_RATE
             var filled = 0
             fun hear() {
                 if (filled == 0) return
-                listener.hear(chunk, filled, startUs / 1e6 + made.toDouble() / Olaf.SAMPLE_RATE)
+                listener.hear(chunk, filled, startUs / 1e6 + made.toDouble() / SoundPrints.SAMPLE_RATE)
                 made += filled
                 filled = 0
             }

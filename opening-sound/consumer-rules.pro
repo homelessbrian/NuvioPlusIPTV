@@ -1,1 +1,1 @@
--keep class com.nuvio.tv.openings.OlafNative { *; }
+-keep class com.nuvio.tv.openings.SoundNative { *; }

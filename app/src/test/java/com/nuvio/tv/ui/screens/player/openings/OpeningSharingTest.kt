@@ -31,8 +31,8 @@ class OpeningSharingTest {
         size = 1000, duration = 1440.0, nameHash = "abc", opening = opening, ending = ending,
     )
 
-    private fun shared(vararg files: SharedOpenings.File, prints: Int = 0) =
-        SharedOpenings(files.toList(), List(prints) { SharedOpenings.Print(1, it + 1, 90.0, "AQ==") })
+    private fun shared(vararg files: SharedOpenings.File, songs: Int = 0) =
+        SharedOpenings(files.toList(), List(songs) { SharedOpenings.Learned(1, SharedOpenings.song(it + 1, 90.0, "AQ==")) })
 
     private fun file(size: Long? = 1000, duration: Double = 1440.0, names: List<String>? = null, opening: HeardOpening? = null, ending: HeardOpening? = null) =
         SharedOpenings.File(1, 2, size, duration, names, opening, ending)
@@ -75,7 +75,7 @@ class OpeningSharingTest {
         fun theme(type: String, episodes: String, sound: Int, group: String = "null") =
             """{"type":"$type","group":$group,"entries":[{"episodes":"$episodes","videos":{"nodes":[{"audio":null},{"audio":{"id":$sound}}]}}]}"""
         val themes = listOf(theme("OP", "2-12", 1), theme("OP", "13-", 2), theme("ED", "1-", 3), theme("OP", "1-", 4, """{"name":"English"}"""), theme("OP", "1-", 9))
-        val sounds = (1..4).joinToString(",") { """"$it":{"seconds":${80 + it},"print":"AQ=="}""" }
+        val sounds = (1..4).joinToString(",") { """"$it":{"seconds":${80 + it},"signature":"AQ=="}""" }
         val songs = OpeningJson.decodeFromString<AnimeSongs>("""{"format":1,"anime":{"name":"x","themes":[${themes.joinToString(",")}]},"sounds":{$sounds}}""")
         assertEquals("the first episode often has the second one's", listOf(81.0), songs.openings(1).map { it.seconds })
         assertEquals(listOf(82.0), songs.openings(13).map { it.seconds })
@@ -83,16 +83,19 @@ class OpeningSharingTest {
         assertTrue(songs.openings(13).single().let { it.isCertain && it.hasWholeOpening })
     }
 
-    /** What Nuvio for Apple TV writes there is read too, but for its own fingerprints. */
+    /** What Nuvio for Apple TV writes there is read too. */
     @Test
     fun `an Apple TV's file is read`() = runBlocking {
         val text = """{"format":2,"show":"tt1","ids":{"imdb":"tt1"},"files":[{"season":1,"episode":2,"size":1000,"duration":1440.02,
-            "opening":{"start":100.5,"end":190.5,"votes":2}}],"sounds":[{"season":1,"episode":2,"signature":"AQ=="}]}"""
+            "opening":{"start":100.5,"end":190.5,"votes":2}}],"openings":[{"season":1,"sound":{"episode":2,"pieces":[{"start":60,"duration":60,"signature":"AQ=="},{"start":120,"duration":71.5,"signature":"AQ=="}],
+            "opening":{"start":100.5,"end":190.5}},"language":"jpn"}]}"""
         val asked = mutableListOf<String>()
         val database = OpeningDatabase(folder.root) { path -> asked += path; text.takeIf { path == "data/shared/tt1.json" } }
         val shared = database.shared("tt1", SharedOpenings.Kind.ACCOUNTS)!!
         assertEquals(HeardOpening(100.5, 190.5), shared.file(1, 2, 1000, 1440.0, null)?.opening)
-        assertTrue(database.sounds("tt1", 1).isEmpty())
+        assertEquals(listOf(2), database.sounds("tt1", 1).map { it.episode })
+        assertTrue(database.sounds("tt1", 1).single().let { it.isCertain && it.hasWholeOpening })
+        assertTrue(database.sounds("tt1", 2).isEmpty())
         assertEquals(listOf("data/shared/tt1.json", "data/shared/tt1.json", "data/anonymous/tt1.json").distinct(), asked.distinct())
     }
 
@@ -128,9 +131,9 @@ class OpeningSharingTest {
         assertNull(finding.adding(known, shared(file(ending = HeardOpening(1300.0, 1390.0)))))
         assertEquals("another time is told", finding, finding.adding(shared(file(opening = HeardOpening(110.0, 200.0))), null))
         // A fingerprint goes with the opening's times, as long as the season has too few.
-        val withSound = finding.copy(olaf = "AQ==", ending = null)
+        val withSound = finding.copy(learned = SharedOpenings.song(1, 90.0, "AQ=="), ending = null)
         assertEquals(withSound, withSound.adding(known, null))
-        assertNull(withSound.adding(known.copy(prints = shared(prints = 4).prints), null))
+        assertNull(withSound.adding(known.copy(openings = shared(songs = 4).openings), null))
     }
 
     @Test
@@ -162,8 +165,9 @@ class OpeningSharingTest {
         val outbox = OpeningOutbox(folder.root)
         outbox.add(finding)
         val told = Json.parseToJsonElement(outbox.sent().single()).jsonObject
-        assertEquals(setOf("format", "app", "show", "season", "episode", "ids", "title", "size", "duration", "nameHash", "opening", "ending", "themes"), told.keys)
+        assertEquals(setOf("format", "app", "platform", "show", "season", "episode", "ids", "title", "size", "duration", "nameHash", "opening", "ending", "themes"), told.keys)
         assertEquals("1", told.getValue("format").jsonPrimitive.content)
+        assertEquals("android", told.getValue("platform").jsonPrimitive.content)
         assertTrue(told.getValue("themes").jsonArray.isEmpty())
         assertEquals(setOf("start", "end", "source"), told.getValue("opening").jsonObject.keys)
     }
@@ -182,6 +186,19 @@ class OpeningSharingTest {
         assertEquals("another time for the same file", 1, outbox.sent { REFUSED }.size)
         assertTrue("it never will be taken", outbox.sent().isEmpty())
         assertNotEquals(finding.key, finding.copy(size = 2).key)
+    }
+
+    /** Version 1.2.1 sent another fingerprint, which the database couldn't take. */
+    @Test
+    fun `the opening's sound is sent for a file whose times were told before`() {
+        val outbox = OpeningOutbox(folder.root)
+        fun key(what: String) = sha256("tt1:1:2:1000:1440:$what").take(24)
+        assertEquals(key("opening20,ending260"), finding.key)
+        java.io.File(folder.root, "sent").writeText(listOf("opening20", "opening20,sound", "opening20,ending260,sound").joinToString("\n", transform = ::key))
+        outbox.add(finding.onlyOpening)
+        assertTrue("these times were told", outbox.sent().isEmpty())
+        outbox.add(finding.onlyOpening.copy(learned = SharedOpenings.song(2, 90.0, "AQ==")))
+        assertEquals(1, outbox.sent().size)
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.nuvio.tv.ui.screens.player.openings
 
-import com.nuvio.tv.openings.Olaf
+import com.nuvio.tv.openings.SoundPrints
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import kotlin.math.PI
 import kotlin.math.exp
@@ -15,10 +15,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
-/** With real sound, so only where Olaf is built for the machine the tests run on. */
+/** With real sound, so only where the library is built for the machine the tests run on. */
 class OpeningListenerTest {
     @Before
-    fun olafIsHere() = assumeTrue(Olaf.isAvailable)
+    fun libraryIsHere() = assumeTrue(SoundPrints.isAvailable)
 
     /** Notes that never repeat, the same for the same seed. */
     private fun melody(seconds: Int, seed: Long): FloatArray {
@@ -27,12 +27,12 @@ class OpeningListenerTest {
             state = state * 6_364_136_223_846_793_005 + 1_442_695_040_888_963_407
             return ((state ushr 33) % limit).toInt()
         }
-        val note = Olaf.SAMPLE_RATE / 8
-        val samples = FloatArray(seconds * Olaf.SAMPLE_RATE)
+        val note = SoundPrints.SAMPLE_RATE / 8
+        val samples = FloatArray(seconds * SoundPrints.SAMPLE_RATE)
         for (start in samples.indices step note) repeat(4) {
             val frequency = 200 * 2.0.pow(next(48) / 12.0)
             for (index in start until min(start + note, samples.size)) {
-                val time = (index - start).toDouble() / Olaf.SAMPLE_RATE
+                val time = (index - start).toDouble() / SoundPrints.SAMPLE_RATE
                 samples[index] += (0.15 * exp(-6 * time) * sin(2 * PI * frequency * time)).toFloat()
             }
         }
@@ -40,11 +40,11 @@ class OpeningListenerTest {
     }
 
     private fun OpeningListener.play(sound: FloatArray, from: Int = 0, to: Int = Int.MAX_VALUE) {
-        var at = from * Olaf.SAMPLE_RATE
-        val end = min(sound.size.toLong(), to.toLong() * Olaf.SAMPLE_RATE).toInt()
+        var at = from * SoundPrints.SAMPLE_RATE
+        val end = min(sound.size.toLong(), to.toLong() * SoundPrints.SAMPLE_RATE).toInt()
         while (at < end) {
             val part = sound.copyOfRange(at, min(at + 1_600, end))
-            hear(part, part.size, at.toDouble() / Olaf.SAMPLE_RATE)
+            hear(part, part.size, at.toDouble() / SoundPrints.SAMPLE_RATE)
             at += part.size
         }
     }
@@ -127,21 +127,21 @@ class OpeningListenerTest {
         listener.play(sound, to = 60)
         listener.play(sound, from = 50)
         assertTimes(35.0, 75.0, listener.heard().opening)
-        assertEquals(sound.size.toDouble() / Olaf.SAMPLE_RATE, listener.heard().seconds, 0.01)
+        assertEquals(sound.size.toDouble() / SoundPrints.SAMPLE_RATE, listener.heard().seconds, 0.01)
     }
 
-    /** What is sent is the opening alone, and another device knows it by that. */
+    /** What is sent is the opening's part of the episode, and another device knows it by that. */
     @Test
     fun `an opening's fingerprint goes to another device`() {
         val song = melody(40, 7)
-        // Longer than one piece, so the fingerprint is put together again.
+        // Longer than one piece.
         val heard = listen(1, emptyList(), melody(35, 1) + song + melody(20, 2)).heard().copy(opening = HeardOpening(35.0, 75.0))
         assertEquals(2, heard.pieces.size)
-        val there = SharedOpenings.song(1, 40.0, OpeningContribution.print(heard)!!)
+        val there = OpeningContribution.learned(heard)!!
         val other = listen(4, listOf(there), melody(12, 8) + song + melody(20, 9))
         assertEquals(Basis.KNOWN, other.basis)
         assertTimes(12.0, 52.0, other.heard().opening, off = 0.5)
-        assertNull("not all of it was heard", OpeningContribution.print(heard.copy(pieces = heard.pieces.take(1))))
+        assertNull("not all of it was heard", OpeningContribution.learned(heard.copy(pieces = heard.pieces.take(1))))
     }
 
     @Test
@@ -154,7 +154,7 @@ class OpeningListenerTest {
         assertEquals(listOf(Basis.GUESSED, Basis.INHERITED), bases)
         assertTimes(35.0, 95.0, first.heard().opening, off = 0.5)
         // This season has a shorter cut of it.
-        val short = listen(1, listOf(last), melody(35, 3) + song.copyOf(40 * Olaf.SAMPLE_RATE) + melody(30, 4))
+        val short = listen(1, listOf(last), melody(35, 3) + song.copyOf(40 * SoundPrints.SAMPLE_RATE) + melody(30, 4))
         assertEquals(Basis.GUESSED, short.basis)
         assertTimes(35.0, 75.0, short.heard().opening)
     }

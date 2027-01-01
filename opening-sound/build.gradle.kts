@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Recognizes openings and endings by their sound with Olaf (AGPL-3.0, see src/main/cpp).
+// Recognizes openings and endings by their sound (see src/main/cpp).
 android {
     namespace = "com.nuvio.tv.openings"
     compileSdk = 36

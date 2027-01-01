@@ -57,7 +57,7 @@ internal class OpeningDatabase(
 
     /** An anime's ready-made songs. */
     suspend fun songs(malId: Int): AnimeSongs? =
-        kept("mal-$malId.olaf", "data/olaf/$malId.json", { decode(it, AnimeSongs()) }, { DAY })
+        kept("mal-$malId.sounds", "data/mal/$malId.json", { decode(it, AnimeSongs()) }, { DAY })
 
     private inline fun <reified T> decode(text: String, nothing: T): T = if (text.isEmpty()) nothing else OpeningJson.decodeFromString(text)
 

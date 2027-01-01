@@ -19,8 +19,8 @@ internal data class HeardOpening(val start: Double, val end: Double) {
 }
 
 /**
- * How the beginning of one episode sounded, to know the same opening in other episodes. Only Olaf's
- * fingerprints are kept (about 5 KB a minute); no sound can be made from them.
+ * How the beginning of one episode sounded, to know the same opening in other episodes. Only its
+ * fingerprints are kept (about 11 KB a minute); no sound can be made from them.
  */
 @Serializable
 internal data class HeardEpisode(
@@ -48,9 +48,9 @@ internal data class HeardEpisode(
      */
     val isInherited: Boolean = false,
 ) {
-    /** Sound without a gap, at most [OpeningListener.PIECE_SECONDS] of it. [print] is Olaf's fingerprint in Base64. */
+    /** Sound without a gap, at most [OpeningListener.PIECE_SECONDS] of it. [signature] is its fingerprint in Base64. */
     @Serializable
-    data class Piece(val start: Double, val duration: Double, val print: String) {
+    data class Piece(val start: Double, val duration: Double, val signature: String) {
         val end: Double get() = start + duration
     }
 

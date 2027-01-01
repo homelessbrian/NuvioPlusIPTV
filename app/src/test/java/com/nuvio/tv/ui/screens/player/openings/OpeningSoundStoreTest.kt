@@ -124,4 +124,16 @@ class OpeningSoundStoreTest {
         assertTrue(store.load("tt2", 2).isEmpty())
         assertEquals(listOf(3), store.load("tt1", listOf(1, 2)).map { it.episode })
     }
+
+    /** Version 1.2.1 kept another kind of fingerprint, which can't be compared with these. */
+    @Test
+    fun `a season kept by an older version is learned again`() {
+        val store = OpeningSoundStore(folder.root)
+        store.save(heardEpisode(1, opening = HeardOpening(10.0, 100.0)), emptyMap(), emptySet(), "tt1", 1)
+        val file = folder.root.listFiles()!!.single()
+        file.writeText(file.readText().replace("\"signature\"", "\"print\""))
+        assertTrue(store.load("tt1", 1).isEmpty())
+        store.save(heardEpisode(2, opening = HeardOpening(20.0, 110.0)), emptyMap(), emptySet(), "tt1", 1)
+        assertEquals(listOf(2), store.load("tt1", 1).map { it.episode })
+    }
 }

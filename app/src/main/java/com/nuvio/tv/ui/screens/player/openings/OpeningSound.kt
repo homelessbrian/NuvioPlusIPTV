@@ -13,7 +13,7 @@ import androidx.media3.extractor.ExtractorsFactory
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.repository.SkipInterval
-import com.nuvio.tv.openings.Olaf
+import com.nuvio.tv.openings.SoundPrints
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSampleSink
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncExtractorsFactory
@@ -62,7 +62,7 @@ internal object OpeningSound {
     @Volatile
     private var active: OpeningSession? = null
 
-    fun isEnabled(settings: PlayerSettings) = settings.skipIntroEnabled && settings.recognizeOpenings && Olaf.isAvailable
+    fun isEnabled(settings: PlayerSettings) = settings.skipIntroEnabled && settings.recognizeOpenings && SoundPrints.isAvailable
 
     fun wrapExtractors(factory: ExtractorsFactory): ExtractorsFactory = object : ExtractorsFactory {
         override fun createExtractors() = tapped().createExtractors()
@@ -515,11 +515,11 @@ private class OpeningSession(
             val heard = stored.firstOrNull { it.episode == episode }
             // An anime's own song is ready made, but a dub can have another one.
             val hasSong = place.malId?.let { library.database.songs(it) }?.openings(place.episode).orEmpty().isNotEmpty()
-            val print = heard?.takeIf { opening != null && it.hasSureOpening && (!hasSong || it.isNewSong) }?.let(OpeningContribution::print)
+            val learned = heard?.takeIf { opening != null && it.hasSureOpening && (!hasSong || it.isNewSong) }?.let(OpeningContribution::learned)
             val finding = OpeningContribution(
                 app = "Nuvio + IPTV ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,
                 ids = ids(place), title = title, size = size, duration = duration, nameHash = nameHash,
-                audioLanguage = language, opening = opening, ending = ending, olaf = print,
+                audioLanguage = language, opening = opening, ending = ending, learned = learned,
             )
             // Only two episodes told it so far: it may be a scene or a piece of music they share. And where another
             // season's opening ends in this one, its next episode tells.
@@ -530,7 +530,7 @@ private class OpeningSession(
                     val pair = if (inherited) listOf(episode) else heard?.sameIn ?: stored.firstNotNullOfOrNull { it.sameIn }
                     if (pair != null) outbox.hold(finding.onlyOpening, show, season, episode, pair)
                 }
-                val now = if (waits) finding.copy(opening = null, olaf = null) else if (heard?.isCertain != true) finding.copy(olaf = null) else finding
+                val now = if (waits) finding.copy(opening = null, learned = null) else if (heard?.isCertain != true) finding.copy(learned = null) else finding
                 library.news(now)?.let(outbox::add)
                 library.send(outbox)
             }
