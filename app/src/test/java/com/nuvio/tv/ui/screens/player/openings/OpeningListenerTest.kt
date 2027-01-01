@@ -158,4 +158,39 @@ class OpeningListenerTest {
         assertEquals(Basis.GUESSED, short.basis)
         assertTimes(35.0, 75.0, short.heard().opening)
     }
+
+    @Test
+    fun `a recap is found in another release`() {
+        val recap = melody(40, 7)
+        val story = melody(30, 8)
+        val sound = listen(2, emptyList(), recap + story).heard().recap(HeardOpening(0.0, 40.0))!!
+        assertNull("never heard", listen(2, emptyList(), recap + story).heard().recap(HeardOpening(300.0, 340.0)))
+        fun recaps(episode: Int, played: FloatArray, isLate: Boolean = false): List<HeardOpening> {
+            val found = mutableListOf<HeardOpening>()
+            val listener = OpeningListener(episode) { _, _ -> }
+            if (!isLate) listener.listenForRecap(listOf(sound)) { found += it }
+            listener.play(played)
+            if (isLate) listener.listenForRecap(listOf(sound)) { found += it }
+            listener.close()
+            return found
+        }
+        assertTimes(12.0, 52.0, recaps(2, melody(12, 1) + recap.copyOf(12 * SoundPrints.SAMPLE_RATE)).single())
+        // The sound came from the database only after it was played.
+        assertTimes(12.0, 52.0, recaps(2, melody(12, 1) + recap + story, isLate = true).single())
+        assertTrue("another episode has another one", recaps(3, melody(40, 11) + story).isEmpty())
+    }
+
+    @Test
+    fun `a song of other episodes is known as one until it is forgotten`() {
+        fun song(seed: Long) = listen(0, emptyList(), melody(30, seed)).heard().copy(opening = HeardOpening(0.0, 30.0))
+        val songs = listOf(song(31).copy(isOfOtherEpisodes = true), song(41))
+        val first = listen(1, songs, melody(5, 1) + melody(30, 31) + melody(5, 2))
+        assertEquals(Basis.PAIRED, first.basis)
+        assertTrue(first.isOfOtherEpisodes)
+        first.forgetOpening()
+        assertTrue(!first.isOfOtherEpisodes)
+        val second = listen(2, songs, melody(5, 3) + melody(30, 41) + melody(5, 4))
+        assertEquals(Basis.KNOWN, second.basis)
+        assertTrue(!second.isOfOtherEpisodes)
+    }
 }

@@ -35,32 +35,43 @@ internal data class OpeningContribution(
     val audioLanguage: String? = null,
     val opening: Times? = null,
     val ending: Times? = null,
+    val recap: Times? = null,
     /** How the opening sounds, when the database has no song for it. */
     val learned: HeardEpisode? = null,
+    /** How a part of the recap sounds: another release of the episode is known by it. */
+    val recapSound: HeardEpisode? = null,
     val themes: List<String> = emptyList(),
 ) {
     /** [source] is what told it: "sound" or "chapters". */
     @Serializable
     data class Times(val start: Double, val end: Double, val source: String)
 
-    /** Times say nothing without a way to tell the file, and a fingerprint nothing without the opening. */
-    val isEmpty: Boolean get() = opening == null && ending == null || (size ?: 0) <= 0 && nameHash == null
+    /** Times say nothing without a way to tell the file, and the opening's fingerprint nothing without its times. */
+    val isEmpty: Boolean
+        get() = recapSound == null && (opening == null && ending == null && recap == null || (size ?: 0) <= 0 && nameHash == null)
 
     /** What waits for a third episode; the rest goes at once. */
-    val onlyOpening: OpeningContribution get() = copy(ending = null)
+    val onlyOpening: OpeningContribution get() = copy(ending = null, recap = null, recapSound = null)
+
+    /** The inbox takes 65,536 characters at once, and each of the two fingerprints is up to a half of it. */
+    val parts: List<OpeningContribution>
+        get() = listOf(copy(recapSound = null), copy(opening = null, ending = null, recap = null, learned = null)).filterNot { it.isEmpty }
 
     /** Without what the database has already; null when nothing is left. [others] is what those who share the other way told. */
     fun adding(shared: SharedOpenings?, others: SharedOpenings?): OpeningContribution? {
         val files = listOfNotNull(shared, others).mapNotNull { it.file(season, episode, size, duration, nameHash) }
         fun isKnown(times: Times?, known: HeardOpening?) = times != null && known != null && HeardOpening(times.start, times.end).hasSameTimes(known)
         val known = listOfNotNull(shared, others).flatMap { it.openings }.count { it.season == season && it.language == audioLanguage }
+        val recaps = listOfNotNull(shared, others).flatMap { it.recaps }
         val missing = learned.takeIf { known < OpeningSoundStore.MOST_KNOWN }
         val new = copy(
             // The database takes a fingerprint only with the opening's times. Other times are sent: with
             // enough of them the database corrects itself.
             opening = opening.takeIf { missing != null || files.none { file -> isKnown(opening, file.opening) } },
             ending = ending.takeIf { files.none { file -> isKnown(ending, file.ending) } },
+            recap = recap.takeIf { files.none { file -> isKnown(recap, file.recap) } },
             learned = missing,
+            recapSound = recapSound.takeIf { SharedOpenings.Recap(season, episode, audioLanguage) !in recaps },
         )
         return new.takeUnless { it.isEmpty }
     }
@@ -69,7 +80,8 @@ internal data class OpeningContribution(
     val key: String
         get() {
             fun about(times: Times) = (times.start / 5).roundToInt()
-            val what = listOfNotNull(opening?.let { "opening${about(it)}" }, ending?.let { "ending${about(it)}" }, learned?.let { "learned" })
+            val what = listOfNotNull(opening?.let { "opening${about(it)}" }, ending?.let { "ending${about(it)}" }, learned?.let { "learned" },
+                recap?.let { "recap${about(it)}" }, recapSound?.let { "recap-sound" })
             return sha256("$show:$season:$episode:${size ?: 0}:${duration.toInt()}:${what.joinToString(",")}").take(24)
         }
 
@@ -79,6 +91,7 @@ internal data class OpeningContribution(
 
         fun times(interval: SkipInterval?, duration: Double): Times? {
             if (interval == null || interval.provider !in SOURCES || interval.startTime < 0 || interval.endTime > duration + 1) return null
+            if (OpeningRules.isRecap(interval) && OpeningRules.toldRecap(HeardOpening(interval.startTime, interval.endTime), duration, "") == null) return null
             if (interval.endTime - interval.startTime < OpeningRules.SHORTEST_SKIP) return null
             return Times(rounded(interval.startTime), rounded(min(interval.endTime, duration)), interval.provider)
         }
@@ -105,8 +118,8 @@ internal class OpeningOutbox(private val folder: File) {
     private val sentFile = File(folder, "sent")
 
     fun add(finding: OpeningContribution) {
-        if (finding.isEmpty || finding.key in sent()) return
-        File(folder, "${finding.key}.json").replaceText(json.encodeToString(finding))
+        val known = sent()
+        for (part in finding.parts) if (part.key !in known) File(folder, "${part.key}.json").replaceText(json.encodeToString(part))
         folder.pruneWaiting()
     }
 

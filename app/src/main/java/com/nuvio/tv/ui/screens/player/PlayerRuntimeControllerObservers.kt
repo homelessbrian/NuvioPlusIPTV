@@ -761,10 +761,18 @@ private fun PlayerRuntimeController.setApiSkipIntervals(api: List<SkipInterval>)
     recomputeMergedSkipIntervals()
 }
 
+/** The file's chapters, those without a telling name as well. */
+internal fun PlayerRuntimeController.allChapters(): List<SkipInterval> =
+    ChapterSkipIntervals.all(skipDetectionChapters, currentPlaybackDurationMs())
+
 /** Recompute the merged skipIntervals from chapters (priority) + API (gap-fill), and what was recognized by its sound. */
 internal fun PlayerRuntimeController.recomputeMergedSkipIntervals() {
     val isMovie = contentType.equals("movie", ignoreCase = true)
-    val merged = OpeningRules.merged(soundSkipIntervals, mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie))
+    val merged = OpeningRules.merged(
+        sound = soundSkipIntervals,
+        others = mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie),
+        chapters = allChapters(),
+    )
     if (merged == skipIntervals) return
     skipIntervals = merged
     OpeningSound.onSegments(merged)

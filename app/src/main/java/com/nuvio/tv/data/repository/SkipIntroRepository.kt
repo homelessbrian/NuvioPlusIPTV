@@ -139,6 +139,9 @@ class SkipIntroRepository @Inject constructor(
         return malId to number
     }
 
+    /** The MyAnimeList entry of an anime film; null for any other one. */
+    suspend fun malFilm(imdbId: String): Int? = simklResolver.resolveIds("imdb", imdbId)?.takeIf { it.type == "anime" }?.mal?.toIntOrNull()
+
     suspend fun getSkipIntervalsForMal(
         malId: String,
         episode: Int,

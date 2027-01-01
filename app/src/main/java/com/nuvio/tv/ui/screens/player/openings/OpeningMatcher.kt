@@ -35,6 +35,7 @@ internal class OpeningMatcher(
      * @property other the episode that tells it (an index).
      * @property taught set when the two episodes told it together: where it is in the other one.
      * @property isCorrection the same opening as before, heard further: it ends elsewhere than it seemed.
+     * @property isOfOtherEpisodes the song is listed for other episodes of the anime.
      */
     data class Finding(
         val opening: HeardOpening,
@@ -42,6 +43,7 @@ internal class OpeningMatcher(
         val other: Int,
         val taught: HeardOpening? = null,
         val isCorrection: Boolean = false,
+        val isOfOtherEpisodes: Boolean = false,
     )
 
     /**
@@ -52,6 +54,10 @@ internal class OpeningMatcher(
     private class Run(val episode: Int, val shift: Double, val first: Double, val isFirstHeard: Boolean) {
         var last = first
         var hits = 1
+
+        /** Of them, those in the opening the other episode knows, and those before it. */
+        var hitsInOpening = 0
+        var hitsBeforeOpening = 0
         var telling: Telling? = null
         val length get() = last - first
     }
@@ -96,13 +102,17 @@ internal class OpeningMatcher(
         found += otherSeasons.add(time, ofOthers, episodes)
         for (hit in ofSeason) {
             val shift = time - hit.time
-            val run = runs.firstOrNull { it.episode == hit.episode && abs(it.shift - shift) <= TOLERANCE && time - it.last <= PATIENCE }
+            var run = runs.firstOrNull { it.episode == hit.episode && abs(it.shift - shift) <= TOLERANCE && time - it.last <= PATIENCE }
             if (run == null) {
-                runs += Run(hit.episode, shift, time, isFirstHeard = isAfterGap)
+                run = Run(hit.episode, shift, time, isFirstHeard = isAfterGap).also(runs::add)
             } else if (run.last < time) {
                 run.last = time
                 run.hits++
+            } else {
+                continue
             }
+            val opening = episodes[hit.episode].opening ?: continue
+            if (hit.time <= opening.start - OVERLAP) run.hitsBeforeOpening++ else if (hit.time < opening.end - OVERLAP) run.hitsInOpening++
         }
         isAfterGap = false
 
@@ -127,24 +137,31 @@ internal class OpeningMatcher(
     private fun known(run: Run): Finding? {
         val other = episodes[run.episode]
         val opening = other.opening ?: return null
-        if (run.hits < HITS_TO_KNOW) return null
+        // Two episodes that go alike before it may share the whole scene, with the music in it.
+        val needed = if (run.hitsBeforeOpening >= HITS_TO_KNOW) opening.hitsToProve else HITS_TO_KNOW.toDouble()
+        if (run.hitsInOpening < needed) return null
         val there = run.last - run.shift
         val end = opening.end + run.shift
         if (there <= opening.start - OVERLAP || there >= opening.end - OVERLAP || end <= 0) return null
+        if (other.isToldByBeginning && there > opening.start + min(BEGINNING_SECONDS, BEGINNING_SHARE * opening.length)) return null
         val basis = when {
+            other.isOfOtherEpisodes -> Basis.PAIRED
             other.isInherited -> Basis.INHERITED
             other.isCertain -> Basis.KNOWN
             other.hasSureOpening -> Basis.PAIRED
             else -> Basis.UNSURE
         }
         fun finding(telling: Telling, basis: Basis, isCorrection: Boolean = false) =
-            Finding(HeardOpening(telling.start, telling.end), basis, run.episode, isCorrection = isCorrection)
+            Finding(
+                HeardOpening(telling.start, telling.end), basis, run.episode,
+                isCorrection = isCorrection, isOfOtherEpisodes = other.isOfOtherEpisodes,
+            )
 
         val telling = run.telling
         if (telling == null) {
             tellings.lastOrNull { it.episode == run.episode && abs(it.shift - run.shift) <= TOLERANCE }?.let { same ->
                 // The same place once more, after a pause.
-                same.hits += run.hits
+                same.hits += run.hitsInOpening
                 same.last = run.last
                 run.telling = same
                 return null
@@ -152,15 +169,18 @@ internal class OpeningMatcher(
             // A refrain tells places of its own for a few seconds; the opening is the one heard the longest.
             val before = tellings.filter { it.episode == run.episode }.maxByOrNull { it.hits }
             if (before != null && goesOn(before, run)) {
-                if (run.hits < HITS_TO_CORRECT) return null
-                before.hits += run.hits
+                if (run.hitsInOpening < HITS_TO_CORRECT) return null
+                before.hits += run.hitsInOpening
                 before.shift = run.shift
                 before.last = run.last
                 before.end = end
                 run.telling = before
                 return finding(before, if (before.isProven) Basis.KNOWN else basis, isCorrection = true)
             }
-            val new = Telling(run.episode, max(0.0, opening.start + run.shift), end, run.shift, run.last, run.hits)
+            val start = opening.start + run.shift
+            // A few notes of it in a scene at the very beginning: all of it wouldn't fit before them.
+            if (start < -LATE_START) return null
+            val new = Telling(run.episode, max(0.0, start), end, run.shift, run.last, run.hitsInOpening)
             tellings += new
             run.telling = new
             return finding(new, basis)
@@ -169,10 +189,12 @@ internal class OpeningMatcher(
         telling.hits++
         telling.last = run.last
         // Enough of what two other episodes told was heard here as well.
-        if (other.sameIn == null || telling.isProven || telling.hits < min(HITS_TO_PROVE, MOST_HITS * opening.length / HOP)) return null
+        if (other.sameIn == null || telling.isProven || telling.hits < opening.hitsToProve) return null
         telling.isProven = true
         return finding(telling, Basis.KNOWN)
     }
+
+    private val HeardOpening.hitsToProve get() = min(HITS_TO_PROVE, MOST_HITS * length / HOP)
 
     /**
      * The rest of an opening after a middle that is longer or shorter here. The part before it has to be
@@ -275,6 +297,10 @@ internal class OpeningMatcher(
 
         /** A longer silence between hits ends the stretch; speech over the music makes shorter ones. */
         const val PATIENCE = 6.0
+
+        /** So much of an ending is its beginning, in seconds and as a share of it: the jingles come after that. */
+        const val BEGINNING_SECONDS = 25.0
+        const val BEGINNING_SHARE = 0.6
 
         /**
          * The sound can arrive a few seconds late, so an opening right at the start is first heard from its

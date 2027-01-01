@@ -2102,6 +2102,7 @@ internal fun PlayerRuntimeController.preloadNextEpisodeSources() {
     nextEpisodePreloadJob?.cancel()
     nextEpisodePreloadJob = scope.launch {
         Log.d(PlayerRuntimeController.TAG, "Preloading sources for next episode: S${nextVideo.season}E${nextVideo.episode}")
+        com.nuvio.tv.ui.screens.player.openings.OpeningSound.prepare(nextVideo)
         // The plugin-only modes continue a plugin series. After an addon stream they would
         // narrow the search and keep it from being reused by the episode picker.
         val continuingPlugin = scraperIdFromPluginBingeGroup(currentStreamBingeGroup) != null

@@ -29,6 +29,9 @@ internal interface AudioSampleSink {
 
     /** The extractor was repositioned (seek or reload); sample times jump. */
     fun onDiscontinuity()
+
+    /** The size of the file the samples come from, as soon as its server tells. */
+    fun onLength(bytes: Long) = Unit
 }
 
 /**
@@ -53,6 +56,8 @@ private class AudioTapExtractor(
     private val delegate: Extractor,
     private val sink: AudioSampleSink,
 ) : RewrappableExtractor {
+    private var length = C.LENGTH_UNSET.toLong()
+
     override val wrappedExtractor: Extractor get() = delegate
     override fun rewrap(inner: Extractor): Extractor = AudioTapExtractor(inner, sink)
 
@@ -62,7 +67,13 @@ private class AudioTapExtractor(
 
     override fun init(output: ExtractorOutput) = delegate.init(AudioTapExtractorOutput(output, sink))
 
-    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = delegate.read(input, seekPosition)
+    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
+        if (input.length != length) {
+            length = input.length
+            if (length > 0) sink.onLength(length)
+        }
+        return delegate.read(input, seekPosition)
+    }
 
     override fun seek(position: Long, timeUs: Long) {
         sink.onDiscontinuity()

@@ -136,4 +136,34 @@ class OpeningSoundStoreTest {
         store.save(heardEpisode(2, opening = HeardOpening(20.0, 110.0)), emptyMap(), emptySet(), "tt1", 1)
         assertEquals(listOf(2), store.load("tt1", 1).map { it.episode })
     }
+
+    @Test
+    fun `an opening heard somewhere else now takes the old one's place`() {
+        val old = heardEpisode(1, 320.0, 400.0, HeardOpening(326.0, 386.0))
+        val new = heardEpisode(1, 266.0, 326.0, HeardOpening(266.0, 325.0)).copy(isUnsure = true)
+        assertEquals(listOf(new), merged(listOf(old), new))
+        assertEquals("nothing of it was heard", listOf(old), merged(listOf(old), heardEpisode(1, 0.0, 30.0, HeardOpening(266.0, 325.0)).copy(isUnsure = true)))
+    }
+
+    @Test
+    fun `an episode heard in two parts is known by both`() {
+        val both = merged(listOf(heardEpisode(1, 0.0, 250.0)), heardEpisode(1, 260.0, 320.0)).single()
+        assertTrue(both.covers(0.0, 250.0) && both.covers(260.0, 320.0))
+        assertEquals("heard again it isn't there twice", 1, merged(listOf(heardEpisode(1, 60.0, 120.0)), heardEpisode(1, 0.0, 250.0)).single().pieces.size)
+    }
+
+    @Test
+    fun `the endings of a show stand beside its openings`() {
+        val store = OpeningSoundStore(folder.root)
+        val ending = HeardOpening(1300.0, 1340.0)
+        store.save(heardEpisode(1, opening = HeardOpening(60.0, 90.0)), emptyMap(), emptySet(), "tt1", 2)
+        for ((season, episode) in listOf(1 to 10, 2 to 1, 2 to 2)) {
+            store.save(heardEpisode(episode, 1300.0, 1340.0, ending), emptyMap(), emptySet(), OpeningSoundStore.endings("tt1"), season)
+        }
+        store.save(heardEpisode(3, 1300.0, 1340.0, ending).copy(isUnsure = true), emptyMap(), emptySet(), OpeningSoundStore.endings("tt1"), 2)
+        val songs = store.loadEndings("tt1", 2, without = 2)
+        assertEquals(listOf(1, 10), songs.map { it.episode })
+        assertTrue(songs.all { it.isToldByBeginning })
+        assertEquals(1, store.load("tt1", 2).size)
+    }
 }

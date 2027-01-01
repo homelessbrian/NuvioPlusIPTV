@@ -32,6 +32,7 @@ internal class OpeningEar(
         private set
 
     val heardEnd: Double? get() = listener.heardEnd
+    val isOfOtherEpisodes: Boolean get() = listener.isOfOtherEpisodes
 
     /** With a little more than the part: the opening may end later than in the other episodes. */
     val hasHeardAll: Boolean get() = heardUntil >= part.endInclusive + MARGIN
@@ -62,6 +63,11 @@ internal class OpeningEar(
 
     fun add(others: List<HeardEpisode>, areReady: Boolean = false) {
         if (others.isNotEmpty() && !isFinished) decoder.afterwards { listener.add(others, areReady) }
+    }
+
+    /** [onFound] comes on the ear's thread. */
+    fun listenForRecap(sounds: List<HeardEpisode>, onFound: (HeardOpening) -> Unit) {
+        if (sounds.isNotEmpty() && !isFinished) decoder.afterwards { listener.listenForRecap(sounds, onFound) }
     }
 
     /** What was found isn't it. */

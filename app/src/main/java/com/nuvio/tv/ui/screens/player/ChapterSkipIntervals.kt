@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.data.repository.segmentCategory
+import com.nuvio.tv.ui.screens.player.openings.OpeningRules
 
 /**
  * Derive skip intervals from container chapters (MKV/Matroska).
@@ -32,6 +33,8 @@ internal object ChapterSkipIntervals {
     private val CREDITS_PATTERN = Regex("^\\s*(end|closing)?\\s*credits\\s*$", RegexOption.IGNORE_CASE)
     private val RECAP_PATTERN = Regex("^\\s*(recap|previously(\\s+on.*)?)\\s*$", RegexOption.IGNORE_CASE)
     private val INTRO_PATTERN = Regex("^\\s*intro\\s*$", RegexOption.IGNORE_CASE)
+
+    private val PREVIEW_PATTERN = Regex("^\\s*(next\\s+(time|episode)|(next\\s+episode\\s+)?preview|pv)(\\s+.*)?$", RegexOption.IGNORE_CASE)
 
     private val POST_CREDITS_PATTERN = Regex("(post|mid|after)[\\s-]credits", RegexOption.IGNORE_CASE)
 
@@ -83,6 +86,14 @@ internal object ChapterSkipIntervals {
                 provider = PROVIDER
             )
         }
+    }
+
+    /** Every chapter as a segment of the type its name says, or [OpeningRules.UNNAMED]. */
+    fun all(chapters: List<PlayerChapter>, durationMs: Long): List<SkipInterval> = chapters.mapIndexedNotNull { index, chapter ->
+        val endMs = chapters.getOrNull(index + 1)?.startMs ?: durationMs
+        if (endMs <= chapter.startMs) return@mapIndexedNotNull null
+        val type = classifyTitle(chapter.title)?.skipIntervalType ?: if (PREVIEW_PATTERN.matches(chapter.title.orEmpty())) "preview" else OpeningRules.UNNAMED
+        SkipInterval(chapter.startMs / 1000.0, endMs / 1000.0, type, PROVIDER)
     }
 
     fun isCreditsTitle(title: String?): Boolean = classifyTitle(title) == ChapterType.ENDING

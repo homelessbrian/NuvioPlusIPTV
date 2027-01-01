@@ -34,6 +34,11 @@ internal class OpeningListener(
     private var matcher = OpeningMatcher(others)
     private val finder = SoundFinder.create()
 
+    /** How this episode's recap sounded in other releases, until it is found. */
+    private var recap: RecapSearch? = null
+
+    private class RecapSearch(val matcher: RecapMatcher, val finder: SoundFinder, val onFound: (HeardOpening) -> Unit)
+
     /** The last one goes on; the ones before are kept to be compared again. */
     private val stretches = ArrayDeque<Stretch>()
 
@@ -46,6 +51,11 @@ internal class OpeningListener(
 
     /** What the opening stands on, once there is one. */
     var basis: Basis? = null
+        private set
+
+    /** What was found is a song listed for other episodes of the anime. */
+    @Volatile
+    var isOfOtherEpisodes = false
         private set
 
     /** Openings of other episodes this one gave away, by episode number. */
@@ -65,7 +75,7 @@ internal class OpeningListener(
         private set
 
     /** One of the season's own openings is certain. */
-    val knowsSeason: Boolean get() = others.any { it.isCertain && !it.isOfAnotherSeason }
+    val knowsSeason: Boolean get() = others.any { it.isCertain && !it.isOfAnotherSeason && !it.isOfOtherEpisodes }
 
     /** How far the sound was heard, in seconds of the episode. */
     val heardUntil: Double get() = stretches.lastOrNull()?.end ?: 0.0
@@ -78,13 +88,8 @@ internal class OpeningListener(
         val finder = finder ?: return
         if (more.isEmpty()) return
         hasReady = hasReady || areReady
-        for (other in more) {
-            for (piece in other.pieces) {
-                val print = runCatching { Base64.decode(piece.signature) }.getOrNull() ?: continue
-                finder.add(others.size, piece.start, print)
-            }
-            others += other
-        }
+        finder.add(more, first = others.size)
+        others += more
         matcher.episodes = others
         if (basis == Basis.KNOWN) return
         // From the beginning: an opening may go on from what was heard into what comes next.
@@ -97,6 +102,37 @@ internal class OpeningListener(
                 compare(stretch, time)
                 time += OpeningMatcher.HOP
             }
+        }
+    }
+
+    /** Looks for the recap as well, also in what was heard already. */
+    fun listenForRecap(sounds: List<HeardEpisode>, onFound: (HeardOpening) -> Unit) {
+        if (sounds.isEmpty() || recap != null) return
+        val finder = SoundFinder.create() ?: return
+        finder.add(sounds)
+        recap = RecapSearch(RecapMatcher(sounds), finder, onFound)
+        for (stretch in stretches) {
+            recap?.finder?.jump()
+            var time = 0.0
+            while (time < stretch.next) {
+                compareWithRecap(stretch, time)
+                time += OpeningMatcher.HOP
+            }
+        }
+    }
+
+    private fun compareWithRecap(stretch: Stretch, from: Double) {
+        val search = recap ?: return
+        val hits = search.finder.look(stretch.print, from, OpeningMatcher.WINDOW).map { Hit(it.sound, it.time) }
+        val found = search.matcher.add(stretch.start + from, hits) ?: return
+        recap = null
+        search.finder.close()
+        search.onFound(found)
+    }
+
+    private fun SoundFinder.add(sounds: List<HeardEpisode>, first: Int = 0) = sounds.forEachIndexed { index, sound ->
+        for (piece in sound.pieces) {
+            runCatching { Base64.decode(piece.signature) }.getOrNull()?.let { add(first + index, piece.start, it) }
         }
     }
 
@@ -115,6 +151,7 @@ internal class OpeningListener(
         stretch.samples += count - skipped
         while (stretch.next + OpeningMatcher.WINDOW + SETTLING <= stretch.seconds) {
             compare(stretch, stretch.next)
+            compareWithRecap(stretch, stretch.next)
             stretch.next += OpeningMatcher.HOP
         }
     }
@@ -128,6 +165,7 @@ internal class OpeningListener(
         }
         matcher.gap()
         finder?.jump()
+        recap?.finder?.jump()
         return Stretch(time, print).also(stretches::addLast)
     }
 
@@ -189,6 +227,7 @@ internal class OpeningListener(
         // One of the two watched again is no third episode.
         if (finding.basis == Basis.KNOWN && told.isNotEmpty() && together.size < 3) return
         basis = finding.basis
+        isOfOtherEpisodes = finding.isOfOtherEpisodes
         agreeing = together
         found = found.copy(
             opening = finding.opening,
@@ -206,6 +245,7 @@ internal class OpeningListener(
         basis = null
         taught = emptyMap()
         agreeing = emptySet()
+        isOfOtherEpisodes = false
         heardEnd = null
     }
 
@@ -213,6 +253,8 @@ internal class OpeningListener(
         stretches.forEach { it.print.close() }
         stretches.clear()
         finder?.close()
+        recap?.finder?.close()
+        recap = null
     }
 
     companion object {

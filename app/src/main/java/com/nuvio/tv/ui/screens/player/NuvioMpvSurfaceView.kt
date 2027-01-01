@@ -293,6 +293,10 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             .onFailure { Log.w(TAG, "Failed to record what is loaded: ${it.message}") }
     }
 
+    /** The file's own size in bytes; null while mpv is still at another one, or its server doesn't tell. */
+    fun fileLength(): Long? =
+        if (initialized && isPositionFromRequestedMedia()) mpv.getPropertyDouble("file-size")?.toLong()?.takeIf { it > 0 } else null
+
     /** How far the requested file is loaded; null while mpv is still at another one. */
     fun loadedUntilSec(): Double? =
         if (initialized && isPositionFromRequestedMedia()) mpv.getPropertyDouble("demuxer-cache-time") else null

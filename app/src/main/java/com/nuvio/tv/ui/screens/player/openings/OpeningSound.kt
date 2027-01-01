@@ -13,9 +13,11 @@ import androidx.media3.extractor.ExtractorsFactory
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.repository.SkipInterval
+import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.openings.SoundPrints
 import com.nuvio.tv.ui.screens.player.NuvioMpvSurfaceView
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
+import com.nuvio.tv.ui.screens.player.allChapters
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSampleSink
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncExtractorsFactory
 import com.nuvio.tv.ui.screens.player.audiosync.PlaybackAudioTap
@@ -86,6 +88,10 @@ internal object OpeningSound {
         override fun onDiscontinuity() {
             current()?.onDiscontinuity()
         }
+
+        override fun onLength(bytes: Long) {
+            current()?.onLength(bytes)
+        }
     }
 
     /** For what can't be heard as it is loaded: HLS and formats without a second decoder. */
@@ -100,22 +106,23 @@ internal object OpeningSound {
     /** Before the player loads anything. */
     fun start(runtime: PlayerRuntimeController, player: ExoPlayer, settings: PlayerSettings) {
         stop(runtime)
-        val show = runtime.contentId?.takeIf { it.isNotBlank() } ?: return
-        val season = runtime.currentSeason?.takeIf { it > 0 } ?: return
-        val episode = runtime.currentEpisode?.takeIf { it > 0 } ?: return
-        if (!isEnabled(settings)) return
-        active = OpeningSession(runtime, player, show, season, episode, settings.shareOpenings).also { it.start() }
+        active = session(runtime, player, settings)?.also { it.start() }
+    }
+
+    private fun session(runtime: PlayerRuntimeController, player: ExoPlayer?, settings: PlayerSettings): OpeningSession? {
+        if (!isEnabled(settings)) return null
+        val show = runtime.contentId?.takeIf { it.isNotBlank() } ?: return null
+        // A film is the only episode of its MyAnimeList entry.
+        if (runtime.contentType.equals("movie", ignoreCase = true)) return OpeningSession(runtime, player, show, 1, 1, true, settings.shareOpenings)
+        val season = runtime.currentSeason?.takeIf { it > 0 } ?: return null
+        val episode = runtime.currentEpisode?.takeIf { it > 0 } ?: return null
+        return OpeningSession(runtime, player, show, season, episode, false, settings.shareOpenings)
     }
 
     /** The same for mpv, before it loads the file. Returns where it has to record to for that. */
     fun start(runtime: PlayerRuntimeController, view: NuvioMpvSurfaceView, startsAtBeginning: Boolean): String? {
         stop(runtime)
-        val settings = runtime.mpvOpeningSettings ?: return null
-        val show = runtime.contentId?.takeIf { it.isNotBlank() } ?: return null
-        val season = runtime.currentSeason?.takeIf { it > 0 } ?: return null
-        val episode = runtime.currentEpisode?.takeIf { it > 0 } ?: return null
-        if (!isEnabled(settings)) return null
-        val session = OpeningSession(runtime, null, show, season, episode, settings.shareOpenings)
+        val session = session(runtime, null, runtime.mpvOpeningSettings ?: return null) ?: return null
         active = session
         session.start()
         return session.listenTo(view, startsAtBeginning)
@@ -138,6 +145,11 @@ internal object OpeningSound {
         runtime.soundSkipIntervals = emptyList()
     }
 
+    /** The episode that plays next: what the database has for it is here by then. */
+    fun prepare(next: Video) {
+        active?.prepare(next)
+    }
+
     /** What the player knows of the file's openings and endings has changed. */
     fun onSegments(segments: List<SkipInterval>) {
         active?.onSegments(segments)
@@ -149,8 +161,12 @@ internal object OpeningSound {
      */
     fun skippableEnd(interval: SkipInterval): Double = active?.skippableEnd(interval) ?: interval.endTime
 
-    /** Whether an automatic skip is worth it already: a moment later more of that opening will have been heard. */
+    /**
+     * Whether to skip it automatically at [position]. What isn't certain enough is only offered, and of another
+     * season's opening more will have been heard a moment later.
+     */
     fun isSkippable(interval: SkipInterval, position: Double): Boolean {
+        if (active?.isOnlyOffered(interval) == true) return false
         val end = skippableEnd(interval)
         return end >= interval.endTime || end - position >= OpeningRules.SHORTEST_SKIP
     }
@@ -167,6 +183,17 @@ private class OpeningLibrary(private val cache: File, private val own: File, pri
     /** The last episode being written: the next one waits for it, to be compared with it. */
     @Volatile
     var saving: Job = Job().apply { complete() }
+
+    /** An episode is going to be written: whoever waits for [saving] waits until this is completed as well. */
+    fun startSaving(): CompletableJob {
+        val before = saving
+        return Job().also { mine ->
+            saving = work.launch {
+                withTimeoutOrNull(SAVING_MS) { before.join() }
+                withTimeoutOrNull(SAVING_MS) { mine.join() }
+            }
+        }
+    }
 
     suspend fun <T> share(block: suspend (OpeningOutbox) -> T): T = sharing.withLock { block(OpeningOutbox(waiting)) }
 
@@ -190,6 +217,9 @@ private class OpeningLibrary(private val cache: File, private val own: File, pri
     }
 
     companion object {
+        /** How long the next episode waits for the last one to be written. */
+        const val SAVING_MS = 5_000L
+
         /** Goes on when the player is gone. */
         val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -214,6 +244,7 @@ private class OpeningSession(
     private val show: String,
     private val season: Int,
     private val episode: Int,
+    private val isFilm: Boolean,
     private val isSharing: Boolean,
 ) : Player.Listener {
     private val library = OpeningLibrary.of(runtime)
@@ -224,6 +255,9 @@ private class OpeningSession(
     private val title = runtime.contentName ?: runtime.title
     private val seasons = runtime.metaVideos.mapNotNull { it.season }.distinct()
     private var size: Long? = null
+
+    /** The file's own size. An add-on may tell that of the whole pack. */
+    @Volatile private var fileLength: Long? = null
     private var nameHash: String? = null
     private var language: String? = null
     private var duration = 0.0
@@ -236,8 +270,22 @@ private class OpeningSession(
     /** The episode in the database, null when it can't have it. */
     private val place = CompletableDeferred<OpeningEpisode?>()
 
-    private val opening = OpeningEar(episode, ::postFound, ::postHeard)
+    /** What is known of this very file was shown. */
+    private val told = CompletableDeferred<Unit>()
+
+    @Volatile private var opening = newEar()
     @Volatile private var ending: OpeningEar? = null
+
+    /** They bring what the two are compared with. */
+    private var listening: Job? = null
+    private var listeningForEnding: Job? = null
+
+    /** A film is listened to only with its songs to compare it with. */
+    private var hasOpenings = !isFilm
+    private var hasEndings = false
+
+    /** Nobody has its song ready made, so it is compared with the season's other episodes, and they learn from it. */
+    private var isEndingOfShow = false
     @Volatile private var selected: Format? = null
     @Volatile private var provisional: Format? = null
 
@@ -253,30 +301,82 @@ private class OpeningSession(
     /** Another season told all of it, and this one may play more: nobody else gets it yet. */
     private var isInherited = false
 
+    /** The song is listed for other episodes of the anime: good enough here, but nobody else is told. */
+    private var isOpeningOfOthers = false
+    private var isEndingOfOthers = false
+
+    /** How the recap the file's chapters mark sounded. */
+    private val recapSound = CompletableDeferred<HeardEpisode?>()
+
     private var mpv: MpvSound? = null
+    private var mpvFileLength: () -> Long? = { null }
+    private var mpvTrack = -1
+
+    private fun newEar() = OpeningEar(episode, ::postFound, ::postHeard)
 
     fun start() {
-        val previous = library.saving
         player?.addListener(this)
         updateListening()
+        listen()
+        // Only some films are anime, and the genres that tell which ones come a little later.
+        if (!isFilm) lookUpPlace()
+    }
+
+    private fun lookUpPlace() {
         scope.launch {
+            place.complete(withContext(Dispatchers.IO) { runCatching { databaseEpisode(videoId, season, episode) }.getOrNull() })
+        }
+    }
+
+    /** Compares the beginning with what is known of the opening, as that comes in. */
+    private fun listen() {
+        val ear = opening
+        val previous = library.saving
+        listening = scope.launch {
             val stored = withContext(Dispatchers.IO) {
-                withTimeoutOrNull(SAVING_MS) { previous.join() }
+                withTimeoutOrNull(OpeningLibrary.SAVING_MS) { previous.join() }
                 if (!isSharing) library.forgetShared()
-                library.sounds.load(show, season)
+                if (isFilm) emptyList() else library.sounds.load(show, season)
             }
             // This episode's own earlier sound helps too, once it knows the opening. What it told together with
             // another one, that one tells as well.
-            opening.add(stored.filter { it.episode != episode || it.opening != null && it.sameIn == null })
-            addShared()
+            ear.add(stored.filter { it.episode != episode || it.opening != null && it.sameIn == null })
+            if (isFilm) {
+                addSongs(ear)
+            } else {
+                launch { addRecaps(ear) }
+                addShared(ear)
+            }
         }
-        scope.launch {
-            place.complete(withContext(Dispatchers.IO) { runCatching { databaseEpisode() }.getOrNull() })
+    }
+
+    private suspend fun addSongs(ear: OpeningEar) {
+        val songs = place.await()?.let { songs(it) { episode -> openings(episode) } }.orEmpty()
+        if (songs.isEmpty()) return
+        hasOpenings = true
+        ear.add(songs, areReady = true)
+        updateListening()
+    }
+
+    /** An anime's ready-made songs. */
+    private suspend fun songs(place: OpeningEpisode, choose: AnimeSongs.(Int) -> List<HeardEpisode>): List<HeardEpisode> =
+        withContext(Dispatchers.IO) { place.malId?.let { library.database.songs(it) }?.choose(place.episode).orEmpty() }
+
+    /**
+     * The recap comes before the opening mostly, so whoever listens for that one hears it too. Another release of
+     * the episode tells where it is, unless this very file's is known.
+     */
+    private suspend fun addRecaps(ear: OpeningEar) {
+        val place = place.await() ?: return
+        told.await()
+        if (segments.any(OpeningRules::isRecap)) return
+        ear.listenForRecap(withContext(Dispatchers.IO) { library.database.recaps(place.show, place.season, place.episode) }) { found ->
+            scope.launch { OpeningRules.toldRecap(found, duration, OpeningRules.SOUND)?.let(::show) }
         }
     }
 
     /** The database's openings, and if nobody knows this season's, those the show had in the others. */
-    private suspend fun addShared() {
+    private suspend fun addShared(ear: OpeningEar) {
         // Most openings measured on this file are known by then, and those need nothing more. Others are
         // checked: the song may be somewhere else here.
         delay(2_000)
@@ -284,26 +384,23 @@ private class OpeningSession(
         val place = place.await()
         val database = library.database
         if (place != null) {
-            val (songs, sounds) = withContext(Dispatchers.IO) {
-                place.malId?.let { database.songs(it) }?.openings(place.episode).orEmpty() to database.sounds(place.show, place.season)
-            }
-            opening.add(songs, areReady = true)
-            opening.add(sounds)
+            ear.add(songs(place) { openings(it) }, areReady = true)
+            ear.add(withContext(Dispatchers.IO) { database.sounds(place.show, place.season) })
         }
-        if (opening.ask { it.knowsSeason }) return
+        if (ear.ask { it.knowsSeason }) return
         val others = OpeningRules.otherSeasons(season, seasons)
-        opening.add(withContext(Dispatchers.IO) {
+        ear.add(withContext(Dispatchers.IO) {
             // An anime's seasons have entries of their own in the database.
             library.sounds.load(show, others) + if (place == null || place.malId != null) emptyList() else database.sounds(place.show, others)
         })
     }
 
     /** By the anime's number at MyAnimeList, else by the show's own IMDb id. */
-    private suspend fun databaseEpisode(): OpeningEpisode? {
-        val ids = listOfNotNull(videoId, "$show:$season:$episode")
-        for (id in ids) {
+    private suspend fun databaseEpisode(videoId: String?, season: Int, episode: Int): OpeningEpisode? {
+        for (id in if (isFilm) listOfNotNull(videoId, show) else listOfNotNull(videoId, "$show:$season:$episode")) {
             val parts = id.trim().lowercase().split(':')
-            val number = (if (parts.size == 3) parts[2].toIntOrNull() else null) ?: continue
+            if (parts.size < 2) continue
+            val number = (if (isFilm) 1 else if (parts.size == 3) parts[2].toIntOrNull() else null) ?: continue
             val malId = when (parts[0]) {
                 "mal" -> parts[1].toIntOrNull()
                 "anilist", "kitsu", "anidb" -> library.database.malId(parts[0], parts[1])
@@ -312,8 +409,24 @@ private class OpeningSession(
             return OpeningEpisode.ofAnime(malId, number)
         }
         val imdb = imdbId() ?: return null
+        if (isFilm) {
+            if (!OpeningRules.mayBeAnime(runtime.metaGenres)) return null
+            return runtime.skipIntroRepository.malFilm(imdb)?.let { OpeningEpisode.ofAnime(it, 1) }
+        }
         runtime.skipIntroRepository.malEpisode(imdb, season, episode)?.let { (malId, number) -> return OpeningEpisode.ofAnime(malId, number) }
         return OpeningEpisode.ofShow(imdb, season, episode)
+    }
+
+    fun prepare(next: Video) {
+        val season = next.season?.takeIf { it > 0 } ?: return
+        val episode = next.episode?.takeIf { it > 0 } ?: return
+        OpeningLibrary.work.launch {
+            runCatching {
+                val place = databaseEpisode(next.id, season, episode) ?: return@launch
+                SharedOpenings.Kind.entries.forEach { library.database.shared(place.show, it) }
+                songs(place) { openings(it) }
+            }
+        }
     }
 
     private fun imdbId(): String? = listOfNotNull(show, videoId).map { it.substringBefore(':') }.firstOrNull { it.startsWith("tt") }
@@ -338,12 +451,18 @@ private class OpeningSession(
                 this@OpeningSession.onDiscontinuity()
             }
         }
+        mpvFileLength = view::fileLength
         val directory = File(runtime.context.cacheDir, "openings")
         return MpvSound(directory, recorder, scope, startsAtBeginning, sink) { from -> ears.any { it.wantsFrom(from) } }.also { mpv = it }.path
     }
 
     fun onMpvPlaying(seconds: Double) {
-        runtime.uiState.value.run { audioTracks.getOrNull(selectedAudioTrackIndex) }?.language?.let { language = it }
+        val state = runtime.uiState.value
+        val track = state.selectedAudioTrackIndex
+        state.audioTracks.getOrNull(track)?.language?.let { language = it }
+        val isOther = mpvTrack >= 0 && track >= 0 && track != mpvTrack
+        if (track >= 0) mpvTrack = track
+        if (isOther) listenAnew()
         lookUpFile(seconds)
     }
 
@@ -359,7 +478,33 @@ private class OpeningSession(
         if (selected?.let { isSame(it, format) } == true) return
         val isOther = provisional?.let { !isSame(it, format) } == true || selected != null
         selected = format
-        if (isOther) onDiscontinuity()
+        if (isOther) listenAnew()
+    }
+
+    /**
+     * Another audio track plays: a dub can have a song of its own, so what isn't certain yet is listened to with
+     * nothing of the track before.
+     */
+    private fun listenAnew() {
+        onDiscontinuity()
+        if (segments.filter(OpeningRules::isOpening).all(OpeningRules::isDoubtful)) {
+            listening?.cancel()
+            opening.finish()
+            opening = newEar()
+            openingEnd = null
+            isAgreed = false
+            isOpen = false
+            isInherited = false
+            isOpeningOfOthers = false
+            updateListening()
+            listen()
+        }
+        if (ending != null && segments.filter(OpeningRules::isEnding).all(OpeningRules::isDoubtful)) {
+            ending?.finish()
+            ending = null
+            isEndingOfOthers = false
+            listenForEnding()
+        }
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) = onPlayerChanged()
@@ -375,27 +520,33 @@ private class OpeningSession(
         if (isLookedUp || seconds < 60) return
         isLookedUp = true
         duration = seconds
-        size = runtime.currentVideoSize?.takeIf { it > 0 }
+        size = fileLength ?: mpvFileLength() ?: OpeningRules.fileSize(runtime.currentVideoSize, seconds)
         nameHash = SharedOpenings.nameHash(runtime.currentFilename)
+        if (isFilm) lookUpPlace()
         updateListening()
-        scope.launch { addEndings() }
-        if (size == null && nameHash == null) return
+        listenForEnding()
         scope.launch {
-            val own = withContext(Dispatchers.IO) { library.files.of(show).file(season, episode, size, seconds, nameHash) }
-            showTold(own, OpeningRules.KEPT)
-            if (own?.opening != null && own.ending != null) return@launch
-            val place = place.await() ?: return@launch
-            fun SharedOpenings.ofThisFile() = file(place.season, place.episode, size, seconds, nameHash)
-            for (kind in SharedOpenings.Kind.entries) {
-                val file = withContext(Dispatchers.IO) { library.database.shared(place.show, kind) { it.ofThisFile() != null } }?.ofThisFile()
-                showTold(file, kind.provider)
-            }
+            if (size != null || nameHash != null) showWhatIsKnown()
+            told.complete(Unit)
+        }
+    }
+
+    private suspend fun showWhatIsKnown() {
+        val own = withContext(Dispatchers.IO) { library.files.of(show).file(season, episode, size, duration, nameHash) }
+        showTold(own, OpeningRules.KEPT)
+        val place = place.await() ?: return
+        fun SharedOpenings.ofThisFile() = file(place.season, place.episode, size, duration, nameHash)
+        val isKnown = own?.opening != null && own.ending != null
+        for (kind in SharedOpenings.Kind.entries) {
+            val shared = withContext(Dispatchers.IO) { library.database.shared(place.show, kind) { isKnown || it.ofThisFile() != null } }
+            showTold(shared?.ofThisFile(), kind.provider)
         }
     }
 
     private fun showTold(file: SharedOpenings.File?, provider: String) {
         OpeningRules.told(file?.opening, isOpening = true, duration, provider)?.let(::show)
         OpeningRules.told(file?.ending, isOpening = false, duration, provider)?.let(::show)
+        OpeningRules.toldRecap(file?.recap, duration, provider)?.let(::show)
     }
 
     private fun show(found: SkipInterval) {
@@ -403,14 +554,22 @@ private class OpeningSession(
         runtime.recomputeMergedSkipIntervals()
     }
 
-    /** An ending is listened to only with the anime's songs to compare it with. */
-    private suspend fun addEndings() {
-        val place = place.await() ?: return
-        val malId = place.malId ?: return
-        val songs = withContext(Dispatchers.IO) { library.database.songs(malId) }?.endings(place.episode).orEmpty()
-        if (songs.isEmpty()) return
-        ending = OpeningEar(episode, ::postFound, ::postHeard).also { it.add(songs) }
-        updateListening()
+    /** An ending is compared with the anime's songs, else with how the season's other episodes ended. */
+    private fun listenForEnding() {
+        val previous = library.saving
+        listeningForEnding?.cancel()
+        listeningForEnding = scope.launch {
+            val songs = place.await()?.let { songs(it) { episode -> endings(episode) } }.orEmpty()
+            isEndingOfShow = songs.isEmpty() && !isFilm
+            val known = if (!isEndingOfShow) songs else withContext(Dispatchers.IO) {
+                withTimeoutOrNull(OpeningLibrary.SAVING_MS) { previous.join() }
+                library.sounds.loadEndings(show, season, without = episode)
+            }
+            hasEndings = known.isNotEmpty()
+            if (!hasEndings && !isEndingOfShow) return@launch
+            ending = newEar().also { it.add(known) }
+            updateListening()
+        }
     }
 
     // Samples
@@ -428,6 +587,10 @@ private class OpeningSession(
     }
 
     fun onDiscontinuity() = ears.forEach { it.onDiscontinuity() }
+
+    fun onLength(bytes: Long) {
+        fileLength = bytes
+    }
 
     fun wantsPlaybackPcm(timeUs: Long) = isLookedUp && ears.any { it.wants(timeUs) && it.needsPlayback(selected) }
 
@@ -454,39 +617,48 @@ private class OpeningSession(
     /** What there still is to listen for. */
     private fun updateListening() {
         val marked = OpeningRules.marked(segments)
-        opening.listen(0.0..min(OpeningRules.listeningEnd(marked), openingEnd ?: Double.MAX_VALUE))
-        val stretch = OpeningRules.endingStretch(duration)?.takeUnless { OpeningRules.hasMarkedEnding(segments) }
+        opening.listen(if (hasOpenings) 0.0..min(OpeningRules.listeningEnd(marked), openingEnd ?: Double.MAX_VALUE) else NOTHING)
+        val stretch = when {
+            !OpeningRules.hasMarkedEnding(segments) -> OpeningRules.endingStretch(duration).takeIf { hasEndings }
+            isEndingOfShow -> OpeningRules.measuredEnding(segments, duration)?.let(OpeningRules::learningStretch)
+            else -> null
+        }
         ending?.listen(stretch ?: NOTHING)
     }
 
     /** Called on the ears' threads. */
     private fun postFound(ear: OpeningEar, found: HeardOpening, basis: Basis) {
-        scope.launch { if (!ear.isFinished) if (ear === opening) foundOpening(found, basis) else foundEnding(found) }
+        val isOfOthers = ear.isOfOtherEpisodes
+        scope.launch { if (!ear.isFinished) if (ear === opening) foundOpening(found, basis, isOfOthers) else foundEnding(found, isOfOthers) }
     }
 
     private fun postHeard(ear: OpeningEar) {
-        scope.launch { if (!ear.isFinished && ear.hasHeardAll) if (ear === opening) finishOpening() else ear.finish() }
+        scope.launch { if (!ear.isFinished && ear.hasHeardAll) if (ear === opening) finishOpening() else finishEnding() }
     }
 
-    private fun foundEnding(heard: HeardOpening) {
-        val found = OpeningRules.ending(heard, duration)
+    private fun foundEnding(heard: HeardOpening, isOfOthers: Boolean) {
+        // Credits that are a little longer here than in the other episode are no scene after them.
+        val isLast = isEndingOfShow && duration - heard.end < OpeningRules.SHORTEST_SCENE
+        val found = OpeningRules.ending(if (isLast) heard.copy(end = duration) else heard, duration)
         if (found == null) {
             // The song plays somewhere in the story, and it may still come.
             ending?.forget()
             return
         }
+        isEndingOfOthers = isOfOthers
         show(found)
         keep(found)
-        ending?.finish()
+        finishEnding()
     }
 
-    private fun foundOpening(heard: HeardOpening, basis: Basis) {
+    private fun foundOpening(heard: HeardOpening, basis: Basis, isOfOthers: Boolean) {
         // A sound two episodes share can be a scene played again: it has to agree with a time somebody told.
         val agrees = OpeningRules.marked(segments)?.let { heard.isSamePlace(HeardOpening(it.startTime, it.endTime)) }
         if (basis == Basis.REPEATED && agrees == false) return
         isAgreed = agrees == true
         isOpen = basis in setOf(Basis.REPEATED, Basis.PAIRED, Basis.GUESSED) && !isAgreed
         isInherited = basis == Basis.INHERITED
+        isOpeningOfOthers = isOfOthers
         val start = max(0.0, heard.start)
         val found = SkipInterval(start, heard.end, "intro", if (basis <= Basis.UNSURE) OpeningRules.UNSURE else OpeningRules.SOUND)
         // Something better may still tell it.
@@ -507,9 +679,19 @@ private class OpeningSession(
         return min(interval.endTime, opening.heardEnd ?: interval.endTime)
     }
 
+    /**
+     * Two episodes can share a scene too, so until a third one has the opening only the button is offered. The same
+     * goes for an ending nobody has the song of.
+     */
+    fun isOnlyOffered(interval: SkipInterval): Boolean = when (interval.provider) {
+        OpeningRules.SOUND, OpeningRules.UNSURE -> if (OpeningRules.isOpening(interval)) isOpen else OpeningRules.isEnding(interval) && isEndingOfShow
+        else -> false
+    }
+
     /** The next time this file plays, what was found is there from the start. */
-    private fun keep(found: SkipInterval) {
+    private fun keep(new: SkipInterval) {
         if (duration < 60 || size == null && nameHash == null) return
+        val found = OpeningRules.aligned(new, runtime.allChapters())
         val times = HeardOpening(found.startTime, min(found.endTime, duration))
         val file = SharedOpenings.File(season, episode, size, duration, nameHash?.let(::listOf))
         val filled = if (OpeningRules.isOpening(found)) file.copy(opening = times) else file.copy(ending = times)
@@ -522,7 +704,7 @@ private class OpeningSession(
         player?.removeListener(this)
         mpv?.stop()
         finishOpening()
-        ending?.finish()
+        finishEnding()
         share()
         scope.cancel()
     }
@@ -530,12 +712,38 @@ private class OpeningSession(
     /** Stops listening, and keeps how the beginning sounded for the season's other episodes. */
     private fun finishOpening() {
         if (opening.isFinished) return
+        listening?.cancel()
+        // The file's own chapters know best what its recap is. Of one found by the sound, the database has the sound already.
+        val recap = OpeningContribution.times(segments.firstOrNull(OpeningRules::isRecap), duration)
+            ?.takeIf { it.source != OpeningRules.SOUND }?.let { HeardOpening(it.start, it.end) }
+        // A film has no other episodes to teach, and this isn't the season's own song.
+        if (isFilm || isOpeningOfOthers) {
+            opening.finish { listener -> recapSound.complete(recap?.let { listener.heard().recap(it) }) }
+            return
+        }
         val marked = OpeningRules.marked(segments)
         val isSure = marked?.let(OpeningRules::isSure) == true
         val isAgreed = isAgreed
-        val saved = Job()
-        library.saving = saved
-        opening.finish { listener -> save(listener, marked?.let { HeardOpening(it.startTime, it.endTime) }, isSure, isAgreed, saved) }
+        val saved = library.startSaving()
+        opening.finish { listener ->
+            recapSound.complete(recap?.let { listener.heard().recap(it) })
+            save(listener, marked?.let { HeardOpening(it.startTime, it.endTime) }, isSure, isAgreed, saved)
+        }
+    }
+
+    /** The same for an ending whose song nobody has: it was measured on this file, or another episode's told it. */
+    private fun finishEnding() {
+        val ear = ending?.takeUnless { it.isFinished } ?: return
+        if (!isEndingOfShow) return ear.finish()
+        val measured = OpeningRules.measuredEnding(segments, duration)
+        val saved = library.startSaving()
+        ear.finish { listener ->
+            val heard = OpeningRules.learned(listener.heard(), listener.basis, measured, isSure = true)
+            if (heard.isCertain && heard.heardOpeningSeconds >= OpeningListener.SHORTEST_PIECE) {
+                library.sounds.save(heard, emptyMap(), emptySet(), OpeningSoundStore.endings(show), season)
+            }
+            saved.complete()
+        }
     }
 
     /** On the ear's thread. */
@@ -569,22 +777,28 @@ private class OpeningSession(
 
     /** What this device found out about the file, for everybody else (Settings, off by default). */
     private fun share() {
-        if (!isSharing || duration < 60 || !place.isCompleted) return
-        val opening = OpeningContribution.times(segments.firstOrNull(OpeningRules::isOpening), duration)
-        val ending = OpeningContribution.times(segments.firstOrNull(OpeningRules::isEnding), duration)
+        if (!isSharing || duration < 60 || !place.isCompleted || isFilm && !hasOpenings && !hasEndings) return
+        val opening = OpeningContribution.times(
+            segments.firstOrNull(OpeningRules::isOpening)?.takeUnless { isOpeningOfOthers && it.provider == OpeningRules.SOUND }, duration,
+        )
+        val ending = OpeningContribution.times(
+            segments.firstOrNull(OpeningRules::isEnding)?.takeUnless { isEndingOfOthers && it.provider == OpeningRules.SOUND }, duration,
+        )
+        val recap = OpeningContribution.times(segments.firstOrNull(OpeningRules::isRecap), duration)
         val saved = library.saving
         OpeningLibrary.work.launch {
-            withTimeoutOrNull(SAVING_MS) { saved.join() }
+            withTimeoutOrNull(OpeningLibrary.SAVING_MS) { saved.join() }
             val place = place.await() ?: return@launch
             val stored = library.sounds.load(show, season)
             val heard = stored.firstOrNull { it.episode == episode }
             // An anime's own song is ready made, but a dub can have another one.
-            val hasSong = place.malId?.let { library.database.songs(it) }?.openings(place.episode).orEmpty().isNotEmpty()
+            val hasSong = songs(place) { openings(it) }.any { !it.isOfOtherEpisodes }
             val learned = heard?.takeIf { opening != null && it.hasSureOpening && (!hasSong || it.isNewSong) }?.let(OpeningContribution::learned)
             val finding = OpeningContribution(
                 app = "Nuvio + IPTV ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,
                 ids = ids(place), title = title, size = size, duration = duration, nameHash = nameHash,
-                audioLanguage = language, opening = opening, ending = ending, learned = learned,
+                audioLanguage = language, opening = opening, ending = ending, recap = recap, learned = learned,
+                recapSound = withTimeoutOrNull(OpeningLibrary.SAVING_MS) { recapSound.await() },
             )
             // Only two episodes told it so far: it may be a scene or a piece of music they share. And where another
             // season's opening ends in this one, its next episode tells.
@@ -614,9 +828,8 @@ private class OpeningSession(
     }
 
     private companion object {
-        /** How long the next episode waits for the last one to be written. */
-        const val SAVING_MS = 5_000L
-        val NOTHING = 0.0..-1.0
+        /** Before the file begins. */
+        val NOTHING = -1_000.0..-1_000.0
 
         /** One after another. */
         val files = Dispatchers.IO.limitedParallelism(1)

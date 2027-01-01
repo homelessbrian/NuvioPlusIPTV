@@ -77,10 +77,38 @@ class OpeningSharingTest {
         val themes = listOf(theme("OP", "2-12", 1), theme("OP", "13-", 2), theme("ED", "1-", 3), theme("OP", "1-", 4, """{"name":"English"}"""), theme("OP", "1-", 9))
         val sounds = (1..4).joinToString(",") { """"$it":{"seconds":${80 + it},"signature":"AQ=="}""" }
         val songs = OpeningJson.decodeFromString<AnimeSongs>("""{"format":1,"anime":{"name":"x","themes":[${themes.joinToString(",")}]},"sounds":{$sounds}}""")
-        assertEquals("the first episode often has the second one's", listOf(81.0), songs.openings(1).map { it.seconds })
-        assertEquals(listOf(82.0), songs.openings(13).map { it.seconds })
+        assertEquals("the first episode often has the second one's", listOf(81.0), songs.openings(1).filterNot { it.isOfOtherEpisodes }.map { it.seconds })
+        assertEquals("its own goes first", listOf(82.0 to false, 81.0 to true), songs.openings(13).map { it.seconds to it.isOfOtherEpisodes })
         assertEquals("the opening may be the ending", listOf(83.0, 81.0, 82.0), songs.endings(1).map { it.seconds })
-        assertTrue(songs.openings(13).single().let { it.isCertain && it.hasWholeOpening })
+        assertTrue(songs.openings(13).all { it.isCertain && it.hasWholeOpening })
+    }
+
+    /** Some add-ons number an anime's second half from one, or are an episode off. */
+    @Test
+    fun `the nearest songs of other episodes are tried too`() {
+        assertEquals(listOf(0, 3, 2, 0), listOf("1-", "8-12", "1-3, 9", null).map { AnimeSongs.distance(it, 5) })
+        val entries = (0 until 7).map { AnimeSongs.Theme("OP", entries = listOf(AnimeSongs.Entry("${it * 10 + 1}-${it * 10 + 10}", AnimeSongs.Videos(listOf(AnimeSongs.Video(AnimeSongs.Audio(it))))))) }
+        val songs = AnimeSongs(AnimeSongs.Anime(entries), (0 until 7).associate { "$it" to AnimeSongs.Sound(80.0 + it, "AQ==") })
+        assertEquals(listOf(83.0, 84.0, 82.0, 85.0, 81.0), songs.openings(36).map { it.seconds })
+        assertEquals(1, songs.openings(36).count { !it.isOfOtherEpisodes })
+        assertTrue("without one of its own there is no ending to know", songs.endings(36).isEmpty())
+    }
+
+    @Test
+    fun `a recap's sound is asked for only where there is one`() = runBlocking {
+        val asked = mutableListOf<String>()
+        val database = OpeningDatabase(folder.root) { path ->
+            asked += path
+            when (path) {
+                "data/shared/tt1.json" -> """{"format":1,"files":[{"season":1,"episode":2,"size":1000,"duration":1440.0,"recap":{"start":0,"end":60}}],"openings":[],"recaps":[{"season":1,"episode":2,"language":"en"}]}"""
+                "data/recaps/shared/tt1-1-2.json" -> """{"format":1,"sounds":[{"sound":{"episode":2,"pieces":[{"start":0,"duration":60,"signature":"AQ=="}],"opening":{"start":0,"end":60}},"language":"en"}]}"""
+                else -> null
+            }
+        }
+        assertTrue(database.recaps("tt1", 1, 3).isEmpty())
+        assertFalse(asked.any { "recaps" in it })
+        assertEquals(HeardOpening(0.0, 60.0), database.recaps("tt1", 1, 2).single().opening)
+        assertEquals(HeardOpening(0.0, 60.0), database.shared("tt1", SharedOpenings.Kind.ACCOUNTS)!!.file(1, 2, 1000, 1440.0, null)?.recap)
     }
 
     /** What Nuvio for Apple TV writes there is read too. */
@@ -134,6 +162,26 @@ class OpeningSharingTest {
         val withSound = finding.copy(learned = SharedOpenings.song(1, 90.0, "AQ=="), ending = null)
         assertEquals(withSound, withSound.adding(known, null))
         assertNull(withSound.adding(known.copy(openings = shared(songs = 4).openings), null))
+        val recap = OpeningContribution.Times(0.0, 60.0, "chapters")
+        val withRecap = finding.copy(recap = recap, recapSound = SharedOpenings.song(2, 60.0, "AQ=="), audioLanguage = "en")
+        val knowsRecap = SharedOpenings(listOf(file().copy(recap = HeardOpening(0.5, 60.0))), recaps = listOf(SharedOpenings.Recap(1, 2, "en")))
+        assertEquals(finding.copy(audioLanguage = "en"), withRecap.adding(knowsRecap, null))
+        assertEquals("another dub sounds different", withRecap.copy(recap = null, audioLanguage = "ja"), withRecap.copy(audioLanguage = "ja").adding(knowsRecap, null))
+    }
+
+    /** Together the two fingerprints can be more than the inbox takes. */
+    @Test
+    fun `a recap's sound is sent by itself`() {
+        val outbox = OpeningOutbox(folder.root)
+        val whole = finding.copy(recap = OpeningContribution.Times(0.0, 60.0, "chapters"), recapSound = SharedOpenings.song(2, 60.0, "AQ=="))
+        outbox.add(whole)
+        val sent = outbox.sent().map { Json.parseToJsonElement(it).jsonObject.keys }.sortedBy { it.size }
+        assertEquals(2, sent.size)
+        assertTrue("recapSound" in sent[0] && sent[0].none { it in setOf("opening", "ending", "recap") })
+        assertTrue("recapSound" !in sent[1] && sent[1].containsAll(listOf("opening", "ending", "recap")))
+        outbox.add(whole)
+        assertTrue("already told", outbox.sent().isEmpty())
+        assertNull("too long for a recap", OpeningContribution.times(SkipInterval(0.0, 400.0, "recap", "chapters"), 1440.0))
     }
 
     @Test

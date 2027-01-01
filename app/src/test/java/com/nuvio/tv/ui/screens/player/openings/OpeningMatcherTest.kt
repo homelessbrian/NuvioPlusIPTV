@@ -313,4 +313,55 @@ class OpeningMatcherTest {
         val recap = OpeningMatcher(listOf(inherited())).listen(Same(182, 195, 110), Same(200, 260, 100))
         assertTrue(recap.openings().all { it == opening(200, 260) })
     }
+
+    /** An add-on that numbers the anime's second half from one. */
+    @Test
+    fun `a song of other episodes is worth less than the episode's own`() {
+        val song = heardEpisode(0, 0.0, 40.0, opening(0, 40))
+        val other = song.copy(isOfOtherEpisodes = true)
+        val found = OpeningMatcher(listOf(other)).listen(Same(10, 50, 10), to = 100).single().finding
+        assertEquals(Basis.PAIRED, found.basis)
+        assertTrue(found.isOfOtherEpisodes)
+        val both = OpeningMatcher(listOf(other, song)).listen(Same(10, 50, 10), Same(10, 50, 10, episode = 1), to = 100).last().finding
+        assertEquals(Basis.KNOWN, both.basis)
+        assertFalse(both.isOfOtherEpisodes)
+    }
+
+    /** All of it wouldn't fit before that. */
+    @Test
+    fun `a few notes of the opening in the first scene don't make it begin there`() {
+        val known = listOf(heardEpisode(1, opening = opening(0, 90)))
+        val matcher = OpeningMatcher(known)
+        assertTrue(matcher.listen(Same(15, 23, -45), to = 30).isEmpty())
+        assertEquals(opening(53, 143), matcher.listen(Same(53, 143, 53), from = 31, to = 160).first().finding.opening)
+        // The sound may just have come a little late.
+        assertEquals(opening(0, 86), OpeningMatcher(known).listen(Same(0, 12, -4), to = 40).first().finding.opening)
+    }
+
+    @Test
+    fun `a scene both episodes have before the opening isn't the opening`() {
+        val known = listOf(heardEpisode(4, 480.0, 600.0, HeardOpening(526.27, 586.77)))
+        assertTrue("it ends where the opening begins there", OpeningMatcher(known).listen(Same(280.0, 327.0, -200.29), from = 280, to = 330).isEmpty())
+        assertTrue("and fades out in it", OpeningMatcher(known).listen(Same(280.0, 336.0, -200.29), from = 280, to = 340).isEmpty())
+        assertTimes(325.98, 386.48, OpeningMatcher(known).listen(Same(280.0, 377.0, -200.29), from = 280, to = 380).first().finding.opening, off = 0.1)
+        assertTimes(325.98, 386.48, OpeningMatcher(known).listen(Same(325.0, 332.0, -200.29), from = 320, to = 335).first().finding.opening, off = 0.1)
+    }
+
+    /** Every episode closes with the same jingle, and the credits before it can be longer or shorter. */
+    @Test
+    fun `an ending is told by its beginning only`() {
+        val known = listOf(heardEpisode(1, 1300.0, 1340.0, opening(1300, 1340)).copy(isToldByBeginning = true))
+        assertTrue(OpeningMatcher(known).listen(Same(1430, 1442, 100), from = 1350, to = 1500).isEmpty())
+        assertEquals(opening(1400, 1440), OpeningMatcher(known).listen(Same(1405, 1442, 100), from = 1350, to = 1500).single().finding.opening)
+    }
+
+    @Test
+    fun `a recap is where the same seconds of it are`() {
+        fun RecapMatcher.listen(from: Int, to: Int, shift: Double) =
+            (from..to).firstNotNullOfOrNull { add(it.toDouble(), listOf(Hit(0, it - shift))) }
+        val sound = heardEpisode(2, 0.0, 120.0, opening(20, 70))
+        assertEquals(opening(32, 82), RecapMatcher(listOf(sound)).listen(40, 50, 12.0))
+        assertNull("what is around it says nothing", RecapMatcher(listOf(sound)).listen(83, 120, 12.0))
+        assertNull("too little of it", RecapMatcher(listOf(sound)).listen(40, 42, 12.0))
+    }
 }

@@ -55,6 +55,13 @@ internal class OpeningDatabase(
         return emptyList()
     }
 
+    /** How the recap of this very episode sounds in the releases viewers played, in any language: another dub simply doesn't match. */
+    suspend fun recaps(show: String, season: Int, episode: Int): List<HeardEpisode> = SharedOpenings.Kind.entries.flatMap { kind ->
+        if (shared(show, kind)?.recaps.orEmpty().none { it.season == season && it.episode == episode }) return@flatMap emptyList()
+        val name = "$show-$season-$episode"
+        kept("$name.${kind.folder}", "data/recaps/${kind.folder}/$name.json", { decode(it, RecapSounds()) }, { DAY })?.sounds.orEmpty().map { it.sound }
+    }
+
     /** An anime's ready-made songs. */
     suspend fun songs(malId: Int): AnimeSongs? =
         kept("mal-$malId.sounds", "data/mal/$malId.json", { decode(it, AnimeSongs()) }, { DAY })

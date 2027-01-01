@@ -4,6 +4,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /** Where an opening is, in seconds of the episode. */
 @Serializable
@@ -47,6 +48,16 @@ internal data class HeardEpisode(
      * were compared past both ends.
      */
     val isInherited: Boolean = false,
+    /**
+     * Set only to compare with, for the ending of a show without ready-made songs: every episode closes with the
+     * same studio jingles, so only the ending's beginning tells where it begins.
+     */
+    @Transient val isToldByBeginning: Boolean = false,
+    /**
+     * Set only to compare with, for a ready-made song of other episodes of the same anime: add-ons number some
+     * of them differently. It is worth less than the episode's own, and nobody is told that it belongs here.
+     */
+    @Transient val isOfOtherEpisodes: Boolean = false,
 ) {
     /** Sound without a gap, at most [OpeningListener.PIECE_SECONDS] of it. [signature] is its fingerprint in Base64. */
     @Serializable
@@ -71,6 +82,13 @@ internal data class HeardEpisode(
     /** Without the pieces the opening has no part in, once it is known. */
     val trimmed: HeardEpisode
         get() = opening?.let { opening -> copy(pieces = pieces.filter { it.end > opening.start && it.start < opening.end }) } ?: this
+
+    /** How the recap at [times] sounded: a part of it tells another release where all of it is. Null when too little was heard. */
+    fun recap(times: HeardOpening): HeardEpisode? {
+        val recap = HeardEpisode(episode, pieces, times).trimmed
+            .let { it.copy(pieces = it.pieces.sortedBy(Piece::start).take(RecapMatcher.MOST_PIECES)) }
+        return recap.takeIf { it.heardOpeningSeconds >= min(RecapMatcher.LEAST_HEARD, times.length / 2) }
+    }
 
     /** Whether everything between the two times was heard. */
     fun covers(start: Double, end: Double): Boolean {
