@@ -582,6 +582,7 @@ private class OpeningSession(
 
     // Samples
 
+    /** In a short episode both listen to the same part. */
     private val ears get() = listOfNotNull(opening, ending)
 
     fun wantsSamples(format: Format): Boolean {
@@ -591,7 +592,7 @@ private class OpeningSession(
     }
 
     fun onSample(format: Format, timeUs: Long, data: ByteArray, offset: Int, size: Int) {
-        ears.firstOrNull { it.wants(timeUs) }?.offer(format, timeUs, data, offset, size)
+        ears.forEach { if (it.wants(timeUs)) it.offer(format, timeUs, data, offset, size) }
     }
 
     fun onDiscontinuity() = ears.forEach { it.onDiscontinuity() }
@@ -603,7 +604,7 @@ private class OpeningSession(
     fun wantsPlaybackPcm(timeUs: Long) = isLookedUp && ears.any { it.wants(timeUs) && it.needsPlayback(selected) }
 
     fun onPlaybackPcm(mono: FloatArray, frames: Int, sampleRate: Int, timeUs: Long) {
-        ears.firstOrNull { it.wants(timeUs) }?.offer(mono, frames, sampleRate, timeUs)
+        ears.forEach { if (it.wants(timeUs) && it.needsPlayback(selected)) it.offer(mono, frames, sampleRate, timeUs) }
     }
 
     private fun listenForOpeningAnew() {
