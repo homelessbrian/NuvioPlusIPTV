@@ -541,6 +541,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     updateMpvTracksOnTick()
                     updateMpvChaptersOnTick()
                     recomputeChapterSkipIntervalsIfNeeded()
+                    if (firstFrameReady && fromRequestedMedia) com.nuvio.tv.ui.screens.player.openings.OpeningSound.onMpvPlaying(playerDuration)
                     updateActiveSkipInterval(pos)
                     if (!_playbackTimeline.value.isLive) {
                         evaluatePostPlayOverlayVisibility(

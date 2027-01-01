@@ -42,6 +42,9 @@ internal class OpeningEar(
 
     fun wants(timeUs: Long): Boolean = !isFinished && timeUs / 1e6 >= part.start && timeUs / 1e6 < part.endInclusive + MARGIN + 1
 
+    /** Whether anything after that is still to be heard, soon. */
+    fun wantsFrom(seconds: Double): Boolean = !isFinished && seconds < part.endInclusive + MARGIN + 5 && seconds > part.start - AHEAD
+
     /** What the player has loaded. */
     fun offer(format: Format, timeUs: Long, data: ByteArray, offset: Int, size: Int) {
         if (!decoder.accepts(format)) return
@@ -157,6 +160,7 @@ internal class OpeningEar(
     private companion object {
         /** Seconds past the part's end. */
         const val MARGIN = 15.0
+        const val AHEAD = 60.0
         const val JUMP_US = 40_000L
     }
 }

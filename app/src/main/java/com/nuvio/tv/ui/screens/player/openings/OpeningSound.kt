@@ -14,6 +14,7 @@ import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.ui.screens.player.NuvioMpvSurfaceView
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSampleSink
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncExtractorsFactory
@@ -106,6 +107,30 @@ internal object OpeningSound {
         active = OpeningSession(runtime, player, show, season, episode, settings.shareOpenings).also { it.start() }
     }
 
+    /** The same for mpv, before it loads the file. Returns where it has to record to for that. */
+    fun start(runtime: PlayerRuntimeController, view: NuvioMpvSurfaceView, startsAtBeginning: Boolean): String? {
+        stop(runtime)
+        val settings = runtime.mpvOpeningSettings ?: return null
+        val show = runtime.contentId?.takeIf { it.isNotBlank() } ?: return null
+        val season = runtime.currentSeason?.takeIf { it > 0 } ?: return null
+        val episode = runtime.currentEpisode?.takeIf { it > 0 } ?: return null
+        if (!isEnabled(settings)) return null
+        val session = OpeningSession(runtime, null, show, season, episode, settings.shareOpenings)
+        active = session
+        session.start()
+        return session.listenTo(view, startsAtBeginning)
+    }
+
+    /** mpv plays the file. It has no listeners, so it is asked now and then. */
+    fun onMpvPlaying(durationMs: Long) {
+        active?.onMpvPlaying(durationMs / 1_000.0)
+    }
+
+    /** Before mpv goes there. */
+    fun onMpvSeek(positionMs: Long) {
+        active?.onMpvSeek(positionMs / 1_000.0)
+    }
+
     /** Another file, or the end of playback. What was heard is kept, and shared if that is turned on. */
     fun stop(runtime: PlayerRuntimeController) {
         active?.stop()
@@ -184,7 +209,8 @@ private class OpeningLibrary(private val cache: File, private val own: File, pri
 /** One episode being listened to. Everything but the samples' way belongs to the main thread. */
 private class OpeningSession(
     private val runtime: PlayerRuntimeController,
-    private val player: ExoPlayer,
+    /** Null when mpv plays. */
+    private val player: ExoPlayer?,
     private val show: String,
     private val season: Int,
     private val episode: Int,
@@ -227,9 +253,11 @@ private class OpeningSession(
     /** Another season told all of it, and this one may play more: nobody else gets it yet. */
     private var isInherited = false
 
+    private var mpv: MpvSound? = null
+
     fun start() {
         val previous = library.saving
-        player.addListener(this)
+        player?.addListener(this)
         updateListening()
         scope.launch {
             val stored = withContext(Dispatchers.IO) {
@@ -290,6 +318,39 @@ private class OpeningSession(
 
     private fun imdbId(): String? = listOfNotNull(show, videoId).map { it.substringBefore(':') }.firstOrNull { it.startsWith("tt") }
 
+    // mpv
+
+    fun listenTo(view: NuvioMpvSurfaceView, startsAtBeginning: Boolean): String? {
+        val recorder = object : MpvRecorder {
+            override fun recordTo(path: String?) = view.recordTo(path)
+            override fun loadedUntil() = view.loadedUntilSec()
+            override fun hasLoadedAll() = duration > 0 && (loadedUntil() ?: 0.0) > duration - 1
+            override fun position() = view.currentPositionMs() / 1_000.0
+        }
+        val sink = object : AudioSampleSink {
+            override fun wantsSamples(format: Format) = this@OpeningSession.wantsSamples(format)
+            override fun onSample(format: Format, timeUs: Long, data: ByteArray, offset: Int, size: Int) =
+                this@OpeningSession.onSample(format, timeUs, data, offset, size)
+
+            /** It can be another audio track. */
+            override fun onDiscontinuity() {
+                provisional = null
+                this@OpeningSession.onDiscontinuity()
+            }
+        }
+        val directory = File(runtime.context.cacheDir, "openings")
+        return MpvSound(directory, recorder, scope, startsAtBeginning, sink) { from -> ears.any { it.wantsFrom(from) } }.also { mpv = it }.path
+    }
+
+    fun onMpvPlaying(seconds: Double) {
+        runtime.uiState.value.run { audioTracks.getOrNull(selectedAudioTrackIndex) }?.language?.let { language = it }
+        lookUpFile(seconds)
+    }
+
+    fun onMpvSeek(seconds: Double) {
+        mpv?.onSeek(seconds)
+    }
+
     // Player.Listener
 
     override fun onTracksChanged(tracks: Tracks) {
@@ -301,14 +362,17 @@ private class OpeningSession(
         if (isOther) onDiscontinuity()
     }
 
-    override fun onPlaybackStateChanged(playbackState: Int) = lookUpFile()
+    override fun onPlaybackStateChanged(playbackState: Int) = onPlayerChanged()
 
-    override fun onTimelineChanged(timeline: Timeline, reason: Int) = lookUpFile()
+    override fun onTimelineChanged(timeline: Timeline, reason: Int) = onPlayerChanged()
+
+    private fun onPlayerChanged() {
+        if (player?.playbackState == Player.STATE_READY) lookUpFile(player.duration / 1_000.0)
+    }
 
     /** This very file may have been played here before, or somebody may have shared its times: then the button is right without listening. */
-    private fun lookUpFile() {
-        val seconds = player.duration / 1_000.0
-        if (isLookedUp || player.playbackState != Player.STATE_READY || seconds < 60) return
+    private fun lookUpFile(seconds: Double) {
+        if (isLookedUp || seconds < 60) return
         isLookedUp = true
         duration = seconds
         size = runtime.currentVideoSize?.takeIf { it > 0 }
@@ -455,7 +519,8 @@ private class OpeningSession(
     // The end
 
     fun stop() {
-        player.removeListener(this)
+        player?.removeListener(this)
+        mpv?.stop()
         finishOpening()
         ending?.finish()
         share()

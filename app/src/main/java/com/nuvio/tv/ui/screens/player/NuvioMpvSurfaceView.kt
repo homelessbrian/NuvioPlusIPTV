@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.SurfaceHolder
 import com.nuvio.tv.data.local.MpvHardwareDecodeMode
 import com.nuvio.tv.data.local.SubtitleStyleSettings
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
 import `is`.xyz.mpv.Utils
@@ -17,6 +18,7 @@ import kotlin.math.roundToLong
 
 internal const val MPV_TRACK_LIST_PROPERTY = "track-list"
 internal const val MPV_CHAPTER_LIST_PROPERTY = "chapter-list"
+private const val MPV_RECORD_PROPERTY = "stream-record"
 internal const val MPV_SID_PROPERTY = "sid"
 internal const val MPV_SUB_TEXT_PROPERTY = "sub-text"
 internal val MPV_WATCH_STATS_PLAYBACK_PROPERTIES = setOf("pause", "paused-for-cache", "core-idle")
@@ -102,7 +104,8 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         url: String,
         headers: Map<String, String>,
         startPositionMs: Long = 0L,
-        startPercent: Float? = null
+        startPercent: Float? = null,
+        recordTo: String? = null
     ) {
         playbackFailure.set(null)
         ensureInitialized()
@@ -120,14 +123,15 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             percentStart != null -> String.format(Locale.US, "%.4f%%", percentStart)
             else -> null
         }
-        val startOption = startValue
-            ?.let {
-                buildList {
-                    add("start=$it")
-                    // Avoid decoding forward from a distant keyframe before showing resumed Hi10P video.
-                    if (hi10pGnextSoftwareFallbackActive) add("hr-seek=no")
-                }.joinToString(",")
+        val startOption = buildList {
+            if (startValue != null) {
+                add("start=$startValue")
+                // Avoid decoding forward from a distant keyframe before showing resumed Hi10P video.
+                if (hi10pGnextSoftwareFallbackActive) add("hr-seek=no")
             }
+            // For this file only: the last one may still be loading.
+            if (recordTo != null) add("$MPV_RECORD_PROPERTY=$recordTo")
+        }.joinToString(",").ifEmpty { null }
         if (startOption != null && holder.surface?.isValid == true) {
             ensureSurfaceAttachedIfAlreadyAvailable()
             loadFileWithOptions(url, startOption)
@@ -282,8 +286,20 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         return mpv.getPropertyBoolean("eof-reached") == true
     }
 
+    /** What mpv loads is written there as well, until it is null. */
+    fun recordTo(path: String?) {
+        if (!initialized) return
+        runCatching { mpv.setPropertyString(MPV_RECORD_PROPERTY, path.orEmpty()) }
+            .onFailure { Log.w(TAG, "Failed to record what is loaded: ${it.message}") }
+    }
+
+    /** How far the requested file is loaded; null while mpv is still at another one. */
+    fun loadedUntilSec(): Double? =
+        if (initialized && isPositionFromRequestedMedia()) mpv.getPropertyDouble("demuxer-cache-time") else null
+
     fun seekToMs(positionMs: Long) {
         if (!initialized) return
+        OpeningSound.onMpvSeek(positionMs)
         val seconds = (positionMs.coerceAtLeast(0L) / 1000.0)
         mpv.setPropertyDouble("time-pos", seconds)
     }
@@ -291,6 +307,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     /** Exact even when the file was loaded with `hr-seek=no`, where [seekToMs] lands on a keyframe. */
     fun seekToMsExact(positionMs: Long) {
         if (!initialized) return
+        OpeningSound.onMpvSeek(positionMs)
         val seconds = String.format(Locale.US, "%.3f", positionMs.coerceAtLeast(0L) / 1000.0)
         runCatching { mpv.command("seek", seconds, "absolute+exact") }
             .onFailure { Log.w(TAG, "Exact seek failed: ${it.message}") }
