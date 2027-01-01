@@ -210,6 +210,8 @@ internal class OpeningMatcher(
         val other = episodes[run.episode]
         if (!other.isInherited && other.isCertain || run.telling?.isProven == true) return
         if (!other.isInherited && run.isFirstHeard && run.first > LATE_START) return
+        // A scene both play before it, with another one in between, is no part of an opening that is known.
+        if (other.isInherited && other.opening?.let { run.last - run.shift <= it.start } == true) return
         // Most windows in between have to agree, not just a few.
         if (run.length < SHORTEST_PART || run.hits < MOST_HITS * run.length / HOP) return
         val before = stretches.filter { goesOn(it, run) }.maxByOrNull { it.end - it.start }

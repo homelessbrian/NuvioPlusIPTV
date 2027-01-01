@@ -193,4 +193,24 @@ class OpeningListenerTest {
         assertEquals(Basis.KNOWN, second.basis)
         assertTrue(!second.isOfOtherEpisodes)
     }
+
+    /** At 25 frames a second instead of 23.976 everything is faster and higher. */
+    @Test
+    fun `a release that plays faster has the same opening`() {
+        val song = melody(40, 7)
+        fun FloatArray.at(speed: Double) = FloatArray((size / speed).toInt() - 1) { index ->
+            val place = index * speed
+            val before = place.toInt()
+            (this[before] + (this[before + 1] - this[before]) * (place - before)).toFloat()
+        }
+        val speed = 25 * 1001 / 24_000.0
+        val first = melody(20, 1) + song + melody(20, 2)
+        val second = melody(30, 3) + song + melody(20, 4)
+        for ((here, there) in listOf(speed to 1.0, 1.0 to speed)) {
+            val season = listOf(listen(1, emptyList(), first.at(there)).heard().copy(opening = HeardOpening(20 / there, 60 / there)))
+            val faster = listen(2, season, second.at(here))
+            assertEquals(Basis.KNOWN, faster.basis)
+            assertEquals(30 / here, faster.heard().opening!!.start, 1.5)
+        }
+    }
 }

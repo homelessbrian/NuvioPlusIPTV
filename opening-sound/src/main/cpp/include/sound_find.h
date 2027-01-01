@@ -27,6 +27,7 @@ bool sound_finder_add(Sound_Finder *finder, int sound, double start, const uint8
 /// Looks for `seconds` from `from` on of what `heard` has. Writes at most `room` hits: the best of each sound, others at least
 /// half as good, and the places of the last seconds, which go on with fewer points. So the calls have to come in the order of
 /// the time, or sound_finder_jump() in between.
+/// What isn't there as it was made is looked for at the speed of 25 frames a second instead of 23.976 (PAL) as well, and back.
 size_t sound_finder_look(Sound_Finder *finder, const Sound_Print *heard, double from, double seconds, Sound_Hit *hits, size_t room);
 void sound_finder_jump(Sound_Finder *finder);
 

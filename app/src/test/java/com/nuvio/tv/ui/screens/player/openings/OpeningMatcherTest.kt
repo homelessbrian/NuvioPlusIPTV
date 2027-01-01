@@ -312,6 +312,9 @@ class OpeningMatcherTest {
         assertTrue(OpeningMatcher(listOf(inherited())).listen(Same(302, 381, 20), to = 500).isEmpty())
         val recap = OpeningMatcher(listOf(inherited())).listen(Same(182, 195, 110), Same(200, 260, 100))
         assertTrue(recap.openings().all { it == opening(200, 260) })
+        // Nor does it keep the longer end from being heard.
+        val longer = OpeningMatcher(listOf(inherited())).listen(Same(160, 195, 95), Same(200, 290, 100))
+        assertEquals(opening(200, 290), longer.last().finding.opening)
     }
 
     /** An add-on that numbers the anime's second half from one. */

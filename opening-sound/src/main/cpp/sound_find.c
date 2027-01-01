@@ -20,6 +20,8 @@
 enum {
     SECOND = SOUND_PRINT_RATE / SOUND_PRINT_STEP,
     PITCHES = 4096,
+    /// The pitch of 0: 250 Hz, in quarters of a bin.
+    LOWEST = 128,
     /// What a pitch may be off, in quarters of a bin…
     NEAR = TOLERANCE,
     /// …and a time, in steps.
@@ -34,6 +36,9 @@ enum {
     PATIENCE = 6 * SECOND,
     MOST_PLACES = 32,
 };
+
+/// How much faster than the known sound it may play: as it is, and from 23.976 to 25 frames a second (PAL) or back.
+static const double SPEEDS[] = { 1, 25 * 1001 / 24000.0, 24000 / 1001.0 / 25 };
 
 typedef struct {
     int32_t time;
@@ -136,14 +141,18 @@ static void sort(Sound_Finder *finder) {
     finder->isSorted = true;
 }
 
-/// The points of the heard sound between these two times vote for every known one alike. A place is where in the sound `from` is.
-static bool ask(Sound_Finder *finder, const Sound_Print *heard, int32_t from, int32_t to) {
+/// How long this much of the heard sound is in the known ones.
+static int32_t stretched(int32_t length, double speed) { return (int32_t)ceil(length * speed); }
+
+/// The points of the heard sound in `length` after `from` vote for every known one alike. A place is where in the sound `from` is.
+static bool ask(Sound_Finder *finder, const Sound_Print *heard, int32_t from, int32_t length, double speed) {
+    int32_t span = stretched(length, speed);
     size_t all = 0;
     for (size_t i = 0; i < finder->sound_count; i++) {
         Sound *sound = &finder->sounds[i];
         sound->begin = all;
         // One more at each end, for the places next to it.
-        sound->count = sound->first > sound->last ? 0 : (size_t)(sound->last - sound->first + to - from) + 2;
+        sound->count = sound->first > sound->last ? 0 : (size_t)(sound->last - sound->first + span) + 2;
         sound->votes = 0;
         all += sound->count;
     }
@@ -161,8 +170,10 @@ static bool ask(Sound_Finder *finder, const Sound_Print *heard, int32_t from, in
     // The last ones are mostly what is asked for.
     size_t begin = count;
     while (begin > 0 && points[begin - 1].time >= from) begin--;
-    for (size_t i = begin; i < count && points[i].time < to; i++) {
-        int low = points[i].pitch - NEAR, high = points[i].pitch + NEAR + 1;
+    for (size_t i = begin; i < count && points[i].time < from + length; i++) {
+        int pitch = (int)lround((points[i].pitch + LOWEST) / speed) - LOWEST;
+        if (pitch < 0 || pitch >= PITCHES) continue;
+        int low = pitch - NEAR, high = pitch + NEAR + 1;
         uint32_t at = finder->first[low < 0 ? 0 : low], end = finder->first[high > PITCHES ? PITCHES : high];
         if (finder->count + (end - at) > finder->room) {
             size_t room = (finder->count + (end - at)) * 2;
@@ -171,10 +182,10 @@ static bool ask(Sound_Finder *finder, const Sound_Print *heard, int32_t from, in
             finder->votes = votes;
             finder->room = room;
         }
-        int32_t since = points[i].time - from;
+        int32_t since = (int32_t)((points[i].time - from) * speed);
         for (; at < end; at++) {
             Sound *sound = &finder->sounds[finder->known[at].sound];
-            size_t place = sound->begin + (size_t)(finder->known[at].time - sound->first + (to - from) - since);
+            size_t place = sound->begin + (size_t)(finder->known[at].time - sound->first + span - since);
             sound->votes++;
             if (finder->places[place] < UINT16_MAX) finder->places[place]++;
             finder->votes[finder->count++] = (Vote){ (int32_t)place, since };
@@ -229,21 +240,15 @@ static void follow(Sound_Finder *finder, Place place) {
     finder->last[at] = place;
 }
 
-size_t sound_finder_look(Sound_Finder *finder, const Sound_Print *heard, double from, double seconds, Sound_Hit *hits, size_t room) {
-    if (!isfinite(from) || !(seconds > 0 && seconds < 1000)) return 0;
-    int32_t begin = (int32_t)round(from * SECOND), length = (int32_t)round(seconds * SECOND);
-    size_t known = 0, kept = 0;
-    for (size_t at = 0; at < finder->last_count; at++) {
-        if (finder->last[at].at >= begin - PATIENCE) finder->last[known++] = finder->last[at];
-    }
-    finder->last_count = known;
-    if (!finder->known_count || !ask(finder, heard, begin, begin + length)) return 0;
+static size_t look(Sound_Finder *finder, const Sound_Print *heard, int32_t begin, int32_t length, double speed, Sound_Hit *hits, size_t room) {
+    size_t kept = 0;
+    if (!ask(finder, heard, begin, length, speed)) return 0;
     for (size_t i = 0; i < finder->sound_count && kept < room; i++) {
         const Sound *sound = &finder->sounds[i];
         if (!sound->votes) continue;
         const uint16_t *places = finder->places + sound->begin;
         // The place at 0 is the one where `from` is this much before the sound's first point.
-        int32_t zero = sound->first - length;
+        int32_t zero = sound->first - stretched(length, speed);
         double range = (double)sound->count, mean = (double)sound->votes * (2 * SAME + 1) / range;
         int least = fewest(mean, CHANCE / range);
         if (least < VOTES) least = VOTES;
@@ -263,9 +268,11 @@ size_t sound_finder_look(Sound_Finder *finder, const Sound_Print *heard, double 
         for (size_t k = 0; k < found; k++) {
             if (2 * hits[before + k].votes >= hits[before].votes) hits[kept++] = hits[before + k];
         }
+        // At another speed it is a little further on each time.
+        if (speed != 1) continue;
         least = fewest(mean, CHANCE_ON);
         if (least < MORE_VOTES) least = MORE_VOTES;
-        for (size_t at = 0; at < known && kept < room; at++) {
+        for (size_t at = 0; at < finder->last_count && kept < room; at++) {
             const Place *place = &finder->last[at];
             int64_t here = (int64_t)begin - place->shift - zero;
             if (place->number != sound->number || here < 1 || here + 1 >= (int64_t)sound->count) continue;
@@ -275,7 +282,21 @@ size_t sound_finder_look(Sound_Finder *finder, const Sound_Print *heard, double 
             if (!isThere && votes >= least && votes * LEFT >= place->votes) hits[kept++] = (Sound_Hit){ sound->number, (double)(begin - place->shift) / SECOND, votes };
         }
     }
+    return kept;
+}
+
+size_t sound_finder_look(Sound_Finder *finder, const Sound_Print *heard, double from, double seconds, Sound_Hit *hits, size_t room) {
+    if (!isfinite(from) || !(seconds > 0 && seconds < 1000)) return 0;
+    int32_t begin = (int32_t)round(from * SECOND), length = (int32_t)round(seconds * SECOND);
+    size_t known = 0;
+    for (size_t at = 0; at < finder->last_count; at++) {
+        if (finder->last[at].at >= begin - PATIENCE) finder->last[known++] = finder->last[at];
+    }
+    finder->last_count = known;
+    if (!finder->known_count) return 0;
+    size_t kept = look(finder, heard, begin, length, SPEEDS[0], hits, room);
     for (size_t i = 0; i < kept; i++) follow(finder, (Place){ hits[i].sound, begin - (int32_t)round(hits[i].time * SECOND), begin, hits[i].votes });
+    for (size_t i = 1; i < sizeof SPEEDS / sizeof *SPEEDS && !kept; i++) kept = look(finder, heard, begin, length, SPEEDS[i], hits, room);
     return kept;
 }
 
