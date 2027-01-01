@@ -3,13 +3,8 @@
 package com.nuvio.tv.ui.screens.player.openings
 
 import androidx.media3.common.Format
-import com.nuvio.tv.openings.SoundPrints
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncDecoder
-import com.nuvio.tv.ui.screens.player.audiosync.PcmAnalyzer
-import com.nuvio.tv.ui.screens.player.audiosync.ResampleKernel
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
-import kotlin.math.abs
-import kotlin.math.floor
 import kotlinx.coroutines.CompletableDeferred
 
 /** Listens to one part of an episode, on the background thread of a decoder of its own. */
@@ -20,7 +15,7 @@ internal class OpeningEar(
     private val onHeardAll: (OpeningEar) -> Unit,
 ) {
     private val listener = OpeningListener(episode) { opening, basis -> onFound(this, opening, basis) }
-    private val decoder = AudioSyncDecoder(Resampler(), Resampler(), favoursSpeech = false)
+    private val decoder = AudioSyncDecoder(SoundResampler(::hear), SoundResampler(::hear), favoursSpeech = false)
 
     /** In seconds of the episode. */
     @Volatile private var part = 0.0..-1.0
@@ -91,82 +86,17 @@ internal class OpeningEar(
         }
     }
 
-    private inner class Resampler : PcmAnalyzer {
-        private var isRunning = false
-        private var startUs = 0L
-        private var received = 0L
-        private var rate = 0
-        private var kernel: ResampleKernel? = null
-        private var history = FloatArray(0)
-        private var historyLength = 0
-        private var historyStart = 0L
-        private var nextOutput = 0.0
-        private var made = 0L
-        private val chunk = FloatArray(SoundPrints.SAMPLE_RATE / 10)
-
-        override var starts = 0L
-            private set
-        override val lastStartReason get() = "sound begins or jumps"
-
-        override fun reset() {
-            isRunning = false
-        }
-
-        override fun accept(samples: FloatArray, count: Int, sampleRate: Int, timeUs: Long) {
-            if (isFinished || count <= 0 || sampleRate <= 0) return
-            if (!isRunning || sampleRate != rate || abs(startUs + received * 1_000_000 / rate - timeUs) > JUMP_US) begin(sampleRate, timeUs)
-            if (history.size < historyLength + count) history = history.copyOf(maxOf(historyLength + count, history.size * 2, 8_192))
-            samples.copyInto(history, historyLength, 0, count)
-            historyLength += count
-            received += count
-            resample()
-            val hadAll = hasHeardAll
-            heardUntil = listener.heardUntil
-            if (!hadAll && hasHeardAll) onHeardAll(this@OpeningEar)
-        }
-
-        private fun begin(sampleRate: Int, timeUs: Long) {
-            starts++
-            if (rate != sampleRate || kernel == null) kernel = ResampleKernel.create(sampleRate, SoundPrints.SAMPLE_RATE)
-            rate = sampleRate
-            startUs = timeUs
-            received = 0
-            historyLength = 0
-            historyStart = 0
-            nextOutput = 0.0
-            made = 0
-            isRunning = true
-        }
-
-        private fun resample() {
-            val kernel = kernel ?: return
-            val step = rate.toDouble() / SoundPrints.SAMPLE_RATE
-            var filled = 0
-            fun hear() {
-                if (filled == 0) return
-                listener.hear(chunk, filled, startUs / 1e6 + made.toDouble() / SoundPrints.SAMPLE_RATE)
-                made += filled
-                filled = 0
-            }
-            while (floor(nextOutput).toLong() + kernel.halfWidth < historyStart + historyLength) {
-                chunk[filled++] = kernel.interpolate(history, historyStart, historyLength, nextOutput)
-                nextOutput += step
-                if (filled == chunk.size) hear()
-            }
-            hear()
-            val drop = (floor(nextOutput).toLong() - kernel.halfWidth - 1 - historyStart).coerceIn(0L, historyLength.toLong()).toInt()
-            if (drop > 0) {
-                history.copyInto(history, 0, drop, historyLength)
-                historyLength -= drop
-                historyStart += drop
-            }
-        }
+    private fun hear(samples: FloatArray, count: Int, seconds: Double) {
+        if (isFinished) return
+        listener.hear(samples, count, seconds)
+        val hadAll = hasHeardAll
+        heardUntil = listener.heardUntil
+        if (!hadAll && hasHeardAll) onHeardAll(this)
     }
 
     private companion object {
         /** Seconds past the part's end. */
         const val MARGIN = 15.0
         const val AHEAD = 60.0
-        const val JUMP_US = 40_000L
     }
 }

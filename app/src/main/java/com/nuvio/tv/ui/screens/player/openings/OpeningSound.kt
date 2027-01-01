@@ -176,6 +176,7 @@ internal object OpeningSound {
 private class OpeningLibrary(private val cache: File, private val own: File, private val client: OkHttpClient) {
     val sounds = OpeningSoundStore(File(cache, "sounds"))
     val database = OpeningDatabase(File(cache, "database"), client)
+    val animeThemes = AnimeThemes(File(cache, "animethemes"), client)
     val files = OpeningFiles(File(own, "files"))
     private val sharing = Mutex()
     private val waiting = File(own, "sharing")
@@ -351,7 +352,7 @@ private class OpeningSession(
     }
 
     private suspend fun addSongs(ear: OpeningEar) {
-        val songs = place.await()?.let { songs(it) { episode -> openings(episode) } }.orEmpty()
+        val songs = place.await()?.let { songs(it, AnimeSongs.OPENING) }.orEmpty()
         if (songs.isEmpty()) return
         hasOpenings = true
         ear.add(songs, areReady = true)
@@ -359,8 +360,10 @@ private class OpeningSession(
     }
 
     /** An anime's ready-made songs. */
-    private suspend fun songs(place: OpeningEpisode, choose: AnimeSongs.(Int) -> List<HeardEpisode>): List<HeardEpisode> =
-        withContext(Dispatchers.IO) { place.malId?.let { library.database.songs(it) }?.choose(place.episode).orEmpty() }
+    private suspend fun songs(place: OpeningEpisode, type: String): List<HeardEpisode> = withContext(Dispatchers.IO) {
+        val songs = place.malId?.let { library.animeThemes.songs(it, place.episode, type, ready = library.database.songs(it)) }
+        (if (type == AnimeSongs.OPENING) songs?.openings(place.episode) else songs?.endings(place.episode)).orEmpty()
+    }
 
     /**
      * The recap comes before the opening mostly, so whoever listens for that one hears it too. Another release of
@@ -384,7 +387,7 @@ private class OpeningSession(
         val place = place.await()
         val database = library.database
         if (place != null) {
-            ear.add(songs(place) { openings(it) }, areReady = true)
+            ear.add(songs(place, AnimeSongs.OPENING), areReady = true)
             ear.add(withContext(Dispatchers.IO) { database.sounds(place.show, place.season) })
         }
         if (ear.ask { it.knowsSeason }) return
@@ -424,7 +427,7 @@ private class OpeningSession(
             runCatching {
                 val place = databaseEpisode(next.id, season, episode) ?: return@launch
                 SharedOpenings.Kind.entries.forEach { library.database.shared(place.show, it) }
-                songs(place) { openings(it) }
+                songs(place, AnimeSongs.OPENING)
             }
         }
     }
@@ -559,7 +562,7 @@ private class OpeningSession(
         val previous = library.saving
         listeningForEnding?.cancel()
         listeningForEnding = scope.launch {
-            val songs = place.await()?.let { songs(it) { episode -> endings(episode) } }.orEmpty()
+            val songs = place.await()?.let { songs(it, AnimeSongs.ENDING) }.orEmpty()
             isEndingOfShow = songs.isEmpty() && !isFilm
             val known = if (!isEndingOfShow) songs else withContext(Dispatchers.IO) {
                 withTimeoutOrNull(OpeningLibrary.SAVING_MS) { previous.join() }
@@ -792,7 +795,8 @@ private class OpeningSession(
             val stored = library.sounds.load(show, season)
             val heard = stored.firstOrNull { it.episode == episode }
             // An anime's own song is ready made, but a dub can have another one.
-            val hasSong = songs(place) { openings(it) }.any { !it.isOfOtherEpisodes }
+            val songs = place.malId?.let { library.animeThemes.known(it, place.episode, ready = library.database.songs(it)) }
+            val hasSong = songs?.openings(place.episode).orEmpty().any { !it.isOfOtherEpisodes }
             val learned = heard?.takeIf { opening != null && it.hasSureOpening && (!hasSong || it.isNewSong) }?.let(OpeningContribution::learned)
             val finding = OpeningContribution(
                 app = "Nuvio + IPTV ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,

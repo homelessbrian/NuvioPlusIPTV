@@ -108,21 +108,25 @@ internal data class RecapSounds(val sounds: List<Sound> = emptyList()) {
  */
 @Serializable
 internal data class AnimeSongs(val anime: Anime = Anime(), val sounds: Map<String, Sound> = emptyMap()) {
-    @Serializable data class Anime(val themes: List<Theme> = emptyList())
+    @Serializable data class Anime(val themes: List<Theme> = emptyList()) {
+        /** Whether a song is listed for that episode. */
+        fun plays(episode: Int): Boolean = themes.any { theme -> theme.group == null && theme.entries.any { distance(it.episodes, episode) == 0 } }
+    }
+
     @Serializable data class Theme(val type: String, val group: Group? = null, val entries: List<Entry> = emptyList())
     @Serializable data class Group(val name: String? = null)
     @Serializable data class Entry(val episodes: String? = null, val videos: Videos = Videos())
     @Serializable data class Videos(val nodes: List<Video> = emptyList())
     @Serializable data class Video(val audio: Audio? = null)
-    @Serializable data class Audio(val id: Int? = null)
+    @Serializable data class Audio(val id: Int? = null, val link: String? = null, val size: Long? = null)
     @Serializable data class Sound(val seconds: Double, val signature: String)
 
-    fun openings(episode: Int): List<HeardEpisode> = songs("OP", episode, OpeningRules.LONGEST_OPENING)
+    fun openings(episode: Int): List<HeardEpisode> = songs(OPENING, episode, OpeningRules.LONGEST_OPENING)
 
     /** The first and the last episode often end with the opening. */
     fun endings(episode: Int): List<HeardEpisode> {
-        val endings = songs("ED", episode, OpeningRules.LONGEST_ENDING_OF_FILM)
-        return if (endings.isEmpty()) endings else endings + sounds("OP", OpeningRules.LONGEST_OPENING).keys.map { song(it) }
+        val endings = songs(ENDING, episode, OpeningRules.LONGEST_ENDING_OF_FILM)
+        return if (endings.isEmpty()) endings else endings + sounds(OPENING, OpeningRules.LONGEST_OPENING).keys.map { song(it) }
     }
 
     /**
@@ -131,16 +135,22 @@ internal data class AnimeSongs(val anime: Anime = Anime(), val sounds: Map<Strin
      */
     private fun songs(type: String, episode: Int, longest: Double): List<HeardEpisode> {
         val all = sounds(type, longest)
-        // An opening listed from the second episode on often plays somewhere in the first one too.
-        val listed = all.filterValues { distance(it, episode) == 0 || episode == 1 && distance(it, 2) == 0 }.keys
+        val listed = all.filterValues { ranges -> ranges.any { isListed(it, episode) } }.keys
         val others = (all - listed).entries.sortedBy { distance(it.value, episode) }.take(MOST_OF_OTHER_EPISODES)
         return listed.map { song(it) } + others.map { song(it.key).copy(isOfOtherEpisodes = true) }
     }
 
+    /** The songs of [type] listed for the episode whose sound isn't known. */
+    fun missing(type: String, episode: Int): List<Audio> = entries(type).filter { isListed(it.episodes, episode) }
+        .map { entry -> entry.videos.nodes.mapNotNull { it.audio } }
+        .filter { audios -> audios.none { "${it.id}" in sounds } }
+        .mapNotNull { it.firstOrNull() }.distinctBy { it.id }
+
+    /** A group is a dub's or a cinema's version, with a sound of its own. */
+    private fun entries(type: String) = anime.themes.filter { it.type == type && it.group == null }.flatMap { it.entries }
+
     /** The known songs of one type, and the episodes each of them is listed for. */
-    private fun sounds(type: String, longest: Double): Map<Sound, List<String?>> = anime.themes
-        // A group is a dub's or a cinema's version, with a sound of its own.
-        .filter { it.type == type && it.group == null }.flatMap { it.entries }
+    private fun sounds(type: String, longest: Double): Map<Sound, List<String?>> = entries(type)
         .mapNotNull { entry ->
             val sound = entry.videos.nodes.firstNotNullOfOrNull { video -> video.audio?.id?.let { sounds["$it"] } }
             sound?.takeIf { it.seconds in SHORTEST_SONG..longest }?.let { it to entry.episodes }
@@ -149,10 +159,16 @@ internal data class AnimeSongs(val anime: Anime = Anime(), val sounds: Map<Strin
     private fun song(sound: Sound) = SharedOpenings.song(0, sound.seconds, sound.signature)
 
     companion object {
+        const val OPENING = "OP"
+        const val ENDING = "ED"
         private const val SHORTEST_SONG = 15.0
 
         /** A long series has dozens of them. */
         private const val MOST_OF_OTHER_EPISODES = 4
+
+        /** An opening listed from the second episode on often plays somewhere in the first one too. */
+        private fun isListed(episodes: String?, episode: Int): Boolean =
+            distance(episodes, episode) == 0 || episode == 1 && distance(episodes, 2) == 0
 
         private fun distance(episodes: List<String?>, episode: Int): Int = episodes.minOf { distance(it, episode) }
 

@@ -299,9 +299,12 @@ internal class MpvSoundPipe(directory: File, private val sink: AudioSampleSink) 
 }
 
 /** Hands on the audio samples of a Matroska file that is still being written. */
-internal fun readMatroskaSound(stream: InputStream, sink: AudioSampleSink) {
-    val matroska = ExtractorsFactory { arrayOf(MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES)) }
-    val extractor = AudioSyncExtractorsFactory(matroska, sink).createExtractors().single()
+internal fun readMatroskaSound(stream: InputStream, sink: AudioSampleSink) =
+    readSound(stream, MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES), sink)
+
+/** Hands on the audio samples of a whole file, from its beginning to its end. */
+internal fun readSound(stream: InputStream, file: Extractor, sink: AudioSampleSink) {
+    val extractor = AudioSyncExtractorsFactory(ExtractorsFactory { arrayOf(file) }, sink).createExtractors().single()
     extractor.init(object : ExtractorOutput {
         override fun track(id: Int, type: Int) = DiscardingTrackOutput()
         override fun endTracks() = Unit
