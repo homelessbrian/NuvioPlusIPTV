@@ -272,4 +272,38 @@ class OpeningSharingTest {
         assertEquals(120.0, files.of("tt1").files.single().opening!!.start, 0.0)
         assertTrue(files.of("tt2").files.isEmpty())
     }
+
+    /** It is no voice about the right time: that is only told where somebody else's is there and nothing takes its place. */
+    @Test
+    fun `what doesn't fit is told`() {
+        val refusal = OpeningContribution.Refusal("opening", 100.0, 190.0, "shared-anonymous", at = 101.0, engine = "ExoPlayer")
+        val said = finding.copy(opening = null, ending = null, wrong = listOf("opening"), refused = listOf(refusal))
+        assertFalse(said.isEmpty)
+        assertEquals(said, said.adding(shared(file(opening = HeardOpening(100.0, 190.0))), null))
+        val put = said.adding(shared(file()), null)!!
+        assertNull("the database has none any more", put.wrong)
+        assertEquals(listOf(refusal), put.refused)
+        assertTrue("without a way to tell the file", said.copy(size = null, nameHash = null).isEmpty)
+        assertNotEquals(said.key, said.copy(refused = listOf(refusal.copy(start = 300.0))).key)
+        assertEquals("with the recap's sound it goes only once", listOf(said.refused, null), said.copy(recapSound = heardEpisode(2)).parts.map { it.refused })
+
+        val box = OpeningOutbox(folder.root)
+        box.add(said)
+        val sent = Json.parseToJsonElement(box.sent().single()).jsonObject
+        assertEquals("android", sent["platform"]!!.jsonPrimitive.content)
+        assertEquals(listOf("opening"), sent["wrong"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals("ExoPlayer", sent["refused"]!!.jsonArray.single().jsonObject["engine"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `what didn't fit a file is remembered with it`() {
+        val wrong = HeardOpening(100.0, 190.0)
+        val all = shared(file(opening = wrong, ending = HeardOpening(1300.0, 1390.0))).keeping(file().copy(wrongOpenings = listOf(wrong)), 10)
+        val kept = all.files.single()
+        assertNull(kept.opening)
+        assertEquals(HeardOpening(1300.0, 1390.0), kept.ending)
+        val better = all.keeping(file(opening = HeardOpening(300.0, 390.0)), 10).files.single()
+        assertEquals(HeardOpening(300.0, 390.0), better.opening)
+        assertEquals(listOf(wrong), better.wrongOpenings)
+    }
 }

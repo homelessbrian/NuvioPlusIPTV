@@ -1328,6 +1328,10 @@
     <string name="skip_intro">அறிமுகத்தை தவிர்</string>
     <string name="skip_ending">முடிவை தவிர்</string>
     <string name="skip_recap">மறுபார்வையை தவிர்</string>
+    <string name="skip_hold_to_refuse">பொருந்தவில்லை எனில் அழுத்திப் பிடி</string>
+    <string name="skip_opening_does_not_fit">அறிமுகம் பொருந்தவில்லை</string>
+    <string name="skip_ending_does_not_fit">முடிவு பொருந்தவில்லை</string>
+    <string name="skip_time_does_not_fit">பொருந்தவில்லை</string>
     <string name="skip_generic">தவிர்</string>
     <string name="display_mode_refresh">புதுப்பிப்பு</string>
     <string name="display_mode_resolution">தெளிவுத்திறன்</string>

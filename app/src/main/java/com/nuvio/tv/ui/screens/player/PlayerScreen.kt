@@ -10,6 +10,7 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
@@ -285,6 +286,7 @@ fun PlayerScreen(
     val postPlayRecommendationFocusRequester = remember { FocusRequester() }
     val postPlayRecommendationPlayerWindowFocusRequester = remember { FocusRequester() }
     var skipButtonActuallyVisible by remember { mutableStateOf(false) }
+    var skipButtonAsks by remember { mutableStateOf(false) }
     var restoreStreamInfoFocus by remember { mutableStateOf(false) }
     val controlFocus = remember { PlayerControlFocus() }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
@@ -784,7 +786,7 @@ fun PlayerScreen(
                     postPlayRecommendationState.isLoadingRecommendation ||
                     postPlayRecommendationState.isTrailerPlaying
                 if (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ESCAPE ||
-                    (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK && !postPlayHandlesBack)
+                    (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK && !postPlayHandlesBack && !skipButtonAsks)
                 ) {
                     return@onPreviewKeyEvent when (keyEvent.nativeKeyEvent.action) {
                         KeyEvent.ACTION_DOWN -> {
@@ -1550,6 +1552,12 @@ fun PlayerScreen(
                 viewModel.onEvent(PlayerEvent.OnSkipIntro)
             },
             onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissSkipIntro) },
+            onRefuse = if (OpeningSound.canRefuse(uiState.activeSkipInterval)) {
+                { viewModel.onEvent(PlayerEvent.OnRefuseSkip) }
+            } else {
+                null
+            },
+            onAskingChanged = { skipButtonAsks = it },
             onVisibilityChanged = { skipButtonActuallyVisible = it },
             onFocused = { viewModel.scheduleHideControls() },
             focusRequester = skipIntroFocusRequester,

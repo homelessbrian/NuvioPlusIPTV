@@ -46,6 +46,12 @@ internal class OpeningSoundStore(private val folder: File) {
         folder.prune(MOST_SEASONS)
     }
 
+    /** What was learned from an episode doesn't fit. When its sound told it, neither does what only two episodes told. */
+    fun forget(episode: Int, andPairs: Boolean, show: String, season: Int) {
+        val left = load(show, season).filter { it.episode != episode && !(andPairs && it.sameIn != null) }
+        if (left.isEmpty()) file(show, season).delete() else file(show, season).replaceText(OpeningJson.encodeToString(left))
+    }
+
     private fun file(show: String, season: Int) = File(folder, sha256("$show:$season").take(24) + ".json")
 
     companion object {

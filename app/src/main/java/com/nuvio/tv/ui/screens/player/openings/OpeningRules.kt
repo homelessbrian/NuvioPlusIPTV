@@ -96,6 +96,28 @@ internal object OpeningRules {
 
     fun isRecap(interval: SkipInterval) = segmentCategory(interval.type) == "recap"
 
+    /** What the database calls it; null for what it doesn't take. */
+    fun kind(interval: SkipInterval): String? = segmentCategory(interval.type)
+
+    fun hasSameTimes(a: SkipInterval, b: SkipInterval) =
+        isSameKind(a, b) && HeardOpening(a.startTime, a.endTime).hasSameTimes(HeardOpening(b.startTime, b.endTime))
+
+    /**
+     * Segments without those the viewer said don't fit: the next source that has one takes its place. [merge] puts
+     * the sources together, without the segments its argument refuses.
+     */
+    fun without(wrong: List<SkipInterval>, merge: ((SkipInterval) -> Boolean) -> List<SkipInterval>): List<SkipInterval> {
+        val refused = mutableListOf<SkipInterval>()
+        fun isRefused(one: SkipInterval) = refused.any { it.provider == one.provider && isSameKind(it, one) }
+        fun isWrong(one: SkipInterval) = wrong.any { hasSameTimes(it, one) }
+        while (true) {
+            val segments = merge(::isRefused)
+            val next = segments.firstOrNull(::isWrong) ?: return segments
+            if (isRefused(next)) return segments.filterNot(::isWrong)
+            refused += next
+        }
+    }
+
     private fun isSameKind(a: SkipInterval, b: SkipInterval) = segmentCategory(a.type).let { it != null && it == segmentCategory(b.type) }
 
     /**

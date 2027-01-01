@@ -2194,6 +2194,10 @@
     <string name="skip_intro">Pular Abertura</string>
     <string name="skip_ending">Pular Créditos</string>
     <string name="skip_recap">Pular Resumo</string>
+    <string name="skip_hold_to_refuse">Segure se não bater</string>
+    <string name="skip_opening_does_not_fit">A abertura não bate</string>
+    <string name="skip_ending_does_not_fit">O final não bate</string>
+    <string name="skip_time_does_not_fit">Não bate</string>
     <string name="skip_generic">Pular</string>
     <string name="display_mode_refresh">Taxa de atualização</string>
     <string name="display_mode_resolution">Resolução</string>

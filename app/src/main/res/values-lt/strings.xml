@@ -770,6 +770,10 @@
     <string name="skip_intro">Praleisti Intro</string>
     <string name="skip_ending">Praleisti pabaigą</string>
     <string name="skip_recap">Praleisti santrauką</string>
+    <string name="skip_hold_to_refuse">Palaikyk, jei nesutampa</string>
+    <string name="skip_opening_does_not_fit">Intro nesutampa</string>
+    <string name="skip_ending_does_not_fit">Pabaiga nesutampa</string>
+    <string name="skip_time_does_not_fit">Nesutampa</string>
     <string name="skip_generic">Praleisti</string>
     <string name="display_mode_refresh">Atnaujinimas (Refresh)</string>
     <string name="display_mode_resolution">Skiriamoji geba</string>

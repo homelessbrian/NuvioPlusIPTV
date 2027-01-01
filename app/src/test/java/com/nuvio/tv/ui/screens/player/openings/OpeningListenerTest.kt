@@ -21,13 +21,13 @@ class OpeningListenerTest {
     fun libraryIsHere() = assumeTrue(SoundPrints.isAvailable)
 
     /** Notes that never repeat, the same for the same seed. */
-    private fun melody(seconds: Int, seed: Long): FloatArray {
+    private fun melody(seconds: Int, seed: Long, notes: Int = 8): FloatArray {
         var state = seed
         fun next(limit: Int): Int {
             state = state * 6_364_136_223_846_793_005 + 1_442_695_040_888_963_407
             return ((state ushr 33) % limit).toInt()
         }
-        val note = SoundPrints.SAMPLE_RATE / 8
+        val note = SoundPrints.SAMPLE_RATE / notes
         val samples = FloatArray(seconds * SoundPrints.SAMPLE_RATE)
         for (start in samples.indices step note) repeat(4) {
             val frequency = 200 * 2.0.pow(next(48) / 12.0)
@@ -212,5 +212,25 @@ class OpeningListenerTest {
             assertEquals(Basis.KNOWN, faster.basis)
             assertEquals(30 / here, faster.heard().opening!!.start, 1.5)
         }
+    }
+
+    /** The viewer said it isn't there: what was heard is looked through again, and the listening goes on. */
+    @Test
+    fun `an opening that doesn't fit is looked for elsewhere`() {
+        // Its refrain comes twice, and heard alone that would tell a place 20 s beside it.
+        val scene = melody(10, 22) + melody(10, 21) + melody(10, 23) + melody(10, 21)
+        val song = melody(40, 7, notes = 7)
+        fun silence(seconds: Int) = FloatArray(seconds * SoundPrints.SAMPLE_RATE)
+        fun known(episode: Int, sound: FloatArray) =
+            listen(episode, emptyList(), silence(20) + sound + silence(20)).heard().copy(opening = HeardOpening(20.0, 60.0))
+        val others = listOf(known(1, scene), known(3, song))
+        val found = mutableListOf<HeardOpening>()
+        val listener = listen(2, others, silence(50) + scene + silence(20) + song + silence(20)) { opening, _ -> found += opening }
+        val wrong = listener.heard().opening!!
+        assertTimes(50.0, 90.0, wrong)
+        listener.refuse(listOf(wrong))
+        assertTimes(110.0, 150.0, listener.heard().opening)
+        listener.refuse(listOf(wrong, found.last()))
+        assertNull(listener.heard().opening)
     }
 }

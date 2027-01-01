@@ -1961,6 +1961,10 @@
     <string name="skip_intro">تخطي المقدمة</string>
     <string name="skip_ending">تخطي الخاتمة</string>
     <string name="skip_recap">تخطي الملخص</string>
+    <string name="skip_hold_to_refuse">اضغط مطولًا إن لم يكن مطابقًا</string>
+    <string name="skip_opening_does_not_fit">المقدمة غير مطابقة</string>
+    <string name="skip_ending_does_not_fit">النهاية غير مطابقة</string>
+    <string name="skip_time_does_not_fit">غير مطابق</string>
     <string name="skip_generic">تخطي</string>
     <string name="display_mode_refresh">تحديث</string>
     <string name="display_mode_resolution">الدقة</string>

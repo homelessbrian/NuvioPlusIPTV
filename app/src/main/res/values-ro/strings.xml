@@ -2151,6 +2151,10 @@
     <string name="skip_intro">Sari peste intro</string>
     <string name="skip_ending">Sari peste final</string>
     <string name="skip_recap">Sari peste recapitulare</string>
+    <string name="skip_hold_to_refuse">Ține apăsat dacă nu se potrivește</string>
+    <string name="skip_opening_does_not_fit">Intro-ul nu se potrivește</string>
+    <string name="skip_ending_does_not_fit">Finalul nu se potrivește</string>
+    <string name="skip_time_does_not_fit">Nu se potrivește</string>
     <string name="skip_generic">Sari peste</string>
     <string name="display_mode_refresh">Rată de refresh</string>
     <string name="display_mode_resolution">Rezoluție</string>

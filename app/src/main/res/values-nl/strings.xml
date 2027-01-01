@@ -2172,6 +2172,10 @@
     <string name="skip_intro">Intro overslaan</string>
     <string name="skip_ending">Einde overslaan</string>
     <string name="skip_recap">Samenvatting overslaan</string>
+    <string name="skip_hold_to_refuse">Houd ingedrukt als het niet klopt</string>
+    <string name="skip_opening_does_not_fit">Intro klopt niet</string>
+    <string name="skip_ending_does_not_fit">Einde klopt niet</string>
+    <string name="skip_time_does_not_fit">Klopt niet</string>
     <string name="skip_generic">Overslaan</string>
     <string name="display_mode_refresh">Vernieuwen</string>
     <string name="display_mode_resolution">Resolutie</string>

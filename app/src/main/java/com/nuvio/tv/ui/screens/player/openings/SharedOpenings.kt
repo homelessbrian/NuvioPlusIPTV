@@ -47,6 +47,9 @@ internal data class SharedOpenings(
         val opening: HeardOpening? = null,
         val ending: HeardOpening? = null,
         val recap: HeardOpening? = null,
+        /** What the viewer said doesn't fit this file, only for this device. */
+        val wrongOpenings: List<HeardOpening>? = null,
+        val wrongEndings: List<HeardOpening>? = null,
     )
 
     /** How a season's opening sounds. */
@@ -71,7 +74,12 @@ internal data class SharedOpenings(
     /** With a file's times, in place of its older ones. */
     fun keeping(new: File, most: Int): SharedOpenings {
         val old = file(new.season, new.episode, new.size, new.duration, new.names?.firstOrNull())
-        val kept = new.copy(opening = new.opening ?: old?.opening, ending = new.ending ?: old?.ending, names = new.names ?: old?.names)
+        fun HeardOpening?.unless(wrong: List<HeardOpening>?) = this?.takeUnless { one -> wrong.orEmpty().any(one::hasSameTimes) }
+        val kept = new.copy(
+            opening = new.opening ?: old?.opening.unless(new.wrongOpenings), ending = new.ending ?: old?.ending.unless(new.wrongEndings),
+            wrongOpenings = new.wrongOpenings ?: old?.wrongOpenings, wrongEndings = new.wrongEndings ?: old?.wrongEndings,
+            names = new.names ?: old?.names,
+        )
         return copy(files = (files - setOfNotNull(old) + kept).takeLast(most))
     }
 

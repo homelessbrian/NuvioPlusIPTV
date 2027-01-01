@@ -23,6 +23,7 @@ import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncExtractorsFactory
 import com.nuvio.tv.ui.screens.player.audiosync.PlaybackAudioTap
 import com.nuvio.tv.ui.screens.player.audiosync.PlaybackPcmListener
 import com.nuvio.tv.ui.screens.player.audiosync.selectedAudioFormat
+import com.nuvio.tv.ui.screens.player.currentPlaybackPositionMs
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.recomputeMergedSkipIntervals
 import dagger.hilt.EntryPoint
@@ -143,6 +144,15 @@ internal object OpeningSound {
         active?.stop()
         active = null
         runtime.soundSkipIntervals = emptyList()
+        runtime.refusedSkipIntervals = emptyList()
+    }
+
+    /** Whether the viewer can say of that time that it doesn't fit. */
+    fun canRefuse(interval: SkipInterval?): Boolean = active != null && interval != null && OpeningRules.kind(interval) != null
+
+    /** The viewer said it doesn't fit. Nothing is learned from it, and the listening goes on. */
+    fun refuse(interval: SkipInterval) {
+        active?.refuse(interval)
     }
 
     /** The episode that plays next: what the database has for it is here by then. */
@@ -305,6 +315,10 @@ private class OpeningSession(
     /** The song is listed for other episodes of the anime: good enough here, but nobody else is told. */
     private var isOpeningOfOthers = false
     private var isEndingOfOthers = false
+
+    /** What the viewer said doesn't fit, in this playback. */
+    private val refusals = mutableListOf<OpeningContribution.Refusal>()
+    private var openingBasis: Basis? = null
 
     /** How the recap the file's chapters mark sounded. */
     private val recapSound = CompletableDeferred<HeardEpisode?>()
@@ -490,18 +504,7 @@ private class OpeningSession(
      */
     private fun listenAnew() {
         onDiscontinuity()
-        if (segments.filter(OpeningRules::isOpening).all(OpeningRules::isDoubtful)) {
-            listening?.cancel()
-            opening.finish()
-            opening = newEar()
-            openingEnd = null
-            isAgreed = false
-            isOpen = false
-            isInherited = false
-            isOpeningOfOthers = false
-            updateListening()
-            listen()
-        }
+        if (segments.filter(OpeningRules::isOpening).all(OpeningRules::isDoubtful)) listenForOpeningAnew()
         if (ending != null && segments.filter(OpeningRules::isEnding).all(OpeningRules::isDoubtful)) {
             ending?.finish()
             ending = null
@@ -536,6 +539,7 @@ private class OpeningSession(
 
     private suspend fun showWhatIsKnown() {
         val own = withContext(Dispatchers.IO) { library.files.of(show).file(season, episode, size, duration, nameHash) }
+        takeRefused(own)
         showTold(own, OpeningRules.KEPT)
         val place = place.await() ?: return
         fun SharedOpenings.ofThisFile() = file(place.season, place.episode, size, duration, nameHash)
@@ -571,6 +575,7 @@ private class OpeningSession(
             hasEndings = known.isNotEmpty()
             if (!hasEndings && !isEndingOfShow) return@launch
             ending = newEar().also { it.add(known) }
+            listenWithoutRefused()
             updateListening()
         }
     }
@@ -599,6 +604,20 @@ private class OpeningSession(
 
     fun onPlaybackPcm(mono: FloatArray, frames: Int, sampleRate: Int, timeUs: Long) {
         ears.firstOrNull { it.wants(timeUs) }?.offer(mono, frames, sampleRate, timeUs)
+    }
+
+    private fun listenForOpeningAnew() {
+        listening?.cancel()
+        opening.finish()
+        opening = newEar()
+        openingEnd = null
+        isAgreed = false
+        isOpen = false
+        isInherited = false
+        isOpeningOfOthers = false
+        updateListening()
+        listen()
+        listenWithoutRefused()
     }
 
     private fun isSame(a: Format, b: Format): Boolean {
@@ -643,8 +662,8 @@ private class OpeningSession(
         // Credits that are a little longer here than in the other episode are no scene after them.
         val isLast = isEndingOfShow && duration - heard.end < OpeningRules.SHORTEST_SCENE
         val found = OpeningRules.ending(if (isLast) heard.copy(end = duration) else heard, duration)
-        if (found == null) {
-            // The song plays somewhere in the story, and it may still come.
+        if (found == null || isRefused(found)) {
+            // The song plays somewhere in the story, or the viewer said it isn't this, and it may still come.
             ending?.forget()
             return
         }
@@ -658,12 +677,19 @@ private class OpeningSession(
         // A sound two episodes share can be a scene played again: it has to agree with a time somebody told.
         val agrees = OpeningRules.marked(segments)?.let { heard.isSamePlace(HeardOpening(it.startTime, it.endTime)) }
         if (basis == Basis.REPEATED && agrees == false) return
+        // And an episode that isn't sure knows no better than what was refused.
+        if (basis <= Basis.UNSURE && refused(OpeningRules::isOpening).isNotEmpty()) return
+        openingBasis = basis
         isAgreed = agrees == true
         isOpen = basis in setOf(Basis.REPEATED, Basis.PAIRED, Basis.GUESSED) && !isAgreed
         isInherited = basis == Basis.INHERITED
         isOpeningOfOthers = isOfOthers
         val start = max(0.0, heard.start)
         val found = SkipInterval(start, heard.end, "intro", if (basis <= Basis.UNSURE) OpeningRules.UNSURE else OpeningRules.SOUND)
+        if (isRefused(found)) {
+            opening.forget()
+            return
+        }
         // Something better may still tell it.
         if (basis > Basis.UNSURE) {
             // What two episodes only just told can go on after a middle that isn't the same, and that is known once
@@ -693,12 +719,75 @@ private class OpeningSession(
 
     /** The next time this file plays, what was found is there from the start. */
     private fun keep(new: SkipInterval) {
-        if (duration < 60 || size == null && nameHash == null) return
         val found = OpeningRules.aligned(new, runtime.allChapters())
         val times = HeardOpening(found.startTime, min(found.endTime, duration))
-        val file = SharedOpenings.File(season, episode, size, duration, nameHash?.let(::listOf))
-        val filled = if (OpeningRules.isOpening(found)) file.copy(opening = times) else file.copy(ending = times)
-        OpeningLibrary.work.launch(files) { library.files.keep(filled, show) }
+        keep { if (OpeningRules.isOpening(found)) copy(opening = times) else copy(ending = times) }
+    }
+
+    private fun keep(what: SharedOpenings.File.() -> SharedOpenings.File) {
+        if (duration < 60 || size == null && nameHash == null) return
+        val file = SharedOpenings.File(season, episode, size, duration, nameHash?.let(::listOf)).what()
+        OpeningLibrary.work.launch(files) { library.files.keep(file, show) }
+    }
+
+    // What doesn't fit
+
+    private fun refused(isOfKind: (SkipInterval) -> Boolean): List<SkipInterval> = runtime.refusedSkipIntervals.filter(isOfKind)
+
+    private fun isRefused(found: SkipInterval): Boolean =
+        listOf(found, OpeningRules.aligned(found, runtime.allChapters())).any { one -> refused { OpeningRules.hasSameTimes(it, one) }.isNotEmpty() }
+
+    fun refuse(wrong: SkipInterval) {
+        val kind = OpeningRules.kind(wrong) ?: return
+        val isBySound = wrong.provider in setOf(OpeningRules.SOUND, OpeningRules.UNSURE, OpeningRules.KEPT)
+        refusals += OpeningContribution.Refusal(
+            kind, OpeningContribution.rounded(max(wrong.startTime, 0.0)), OpeningContribution.rounded(wrong.endTime), wrong.provider,
+            basis = openingBasis?.name?.lowercase()?.takeIf { isBySound && OpeningRules.isOpening(wrong) },
+            at = OpeningContribution.rounded((runtime.currentPlaybackPositionMs() ?: 0) / 1_000.0), engine = if (player == null) "MPV" else "ExoPlayer",
+        )
+        addRefused(listOf(wrong))
+        val before = library.saving
+        val saved = library.startSaving()
+        OpeningLibrary.work.launch {
+            before.join()
+            if (OpeningRules.isOpening(wrong)) {
+                library.sounds.forget(episode, andPairs = isBySound, show, season)
+                library.share { it.drop(show, season, episode.takeUnless { isBySound }) }
+            } else if (OpeningRules.isEnding(wrong)) {
+                // When its sound told a wrong one, some other episode had taught it, and nobody knows which.
+                val endings = OpeningSoundStore.endings(show)
+                val wrongOnes = if (isBySound) library.sounds.load(endings, season).map { it.episode } else listOf(episode)
+                wrongOnes.forEach { library.sounds.forget(it, andPairs = false, endings, season) }
+            }
+            saved.complete()
+        }
+        if (OpeningRules.isOpening(wrong)) {
+            keep { copy(wrongOpenings = refused(OpeningRules::isOpening).map { HeardOpening(it.startTime, it.endTime) }.takeLast(MOST_REFUSED)) }
+            if (opening.isFinished) listenForOpeningAnew()
+        } else if (OpeningRules.isEnding(wrong)) {
+            keep { copy(wrongEndings = refused(OpeningRules::isEnding).map { HeardOpening(it.startTime, it.endTime) }.takeLast(MOST_REFUSED)) }
+            if (ending?.isFinished == true) listenForEnding()
+        }
+    }
+
+    /** What was refused when this file played before. */
+    private fun takeRefused(own: SharedOpenings.File?) {
+        fun all(times: List<HeardOpening>?, type: String) = times.orEmpty().map { SkipInterval(it.start, it.end, type, OpeningRules.KEPT) }
+        val before = all(own?.wrongOpenings, "intro") + all(own?.wrongEndings, "outro")
+        if (before.isNotEmpty()) addRefused(before)
+    }
+
+    private fun addRefused(wrong: List<SkipInterval>) {
+        runtime.refusedSkipIntervals += wrong.filterNot { one -> refused { OpeningRules.hasSameTimes(it, one) }.isNotEmpty() }
+        runtime.recomputeMergedSkipIntervals()
+        listenWithoutRefused()
+    }
+
+    /** What was heard so far is looked through again. */
+    private fun listenWithoutRefused() {
+        fun places(isOfKind: (SkipInterval) -> Boolean) = refused(isOfKind).map { HeardOpening(it.startTime, it.endTime) }
+        places(OpeningRules::isOpening).let { if (it.isNotEmpty()) opening.refuse(it) }
+        places(OpeningRules::isEnding).let { if (it.isNotEmpty()) ending?.refuse(it) }
     }
 
     // The end
@@ -788,6 +877,10 @@ private class OpeningSession(
             segments.firstOrNull(OpeningRules::isEnding)?.takeUnless { isEndingOfOthers && it.provider == OpeningRules.SOUND }, duration,
         )
         val recap = OpeningContribution.times(segments.firstOrNull(OpeningRules::isRecap), duration)
+        val refused = refusals.toList()
+        // Another viewer's time that doesn't fit, with nothing to put in its place.
+        val wrong = listOf("opening" to opening, "ending" to ending, "recap" to recap)
+            .filter { (kind, times) -> times == null && refused.any { it.kind == kind && it.source == OpeningRules.ANONYMOUS } }.map { it.first }
         val saved = library.saving
         OpeningLibrary.work.launch {
             withTimeoutOrNull(OpeningLibrary.SAVING_MS) { saved.join() }
@@ -802,6 +895,7 @@ private class OpeningSession(
                 app = "Nuvio + IPTV ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,
                 ids = ids(place), title = title, size = size, duration = duration, nameHash = nameHash,
                 audioLanguage = language, opening = opening, ending = ending, recap = recap, learned = learned,
+                wrong = wrong.ifEmpty { null }, refused = refused.ifEmpty { null },
                 recapSound = withTimeoutOrNull(OpeningLibrary.SAVING_MS) { recapSound.await() },
             )
             // Only two episodes told it so far: it may be a scene or a piece of music they share. And where another
@@ -834,6 +928,9 @@ private class OpeningSession(
     private companion object {
         /** Before the file begins. */
         val NOTHING = -1_000.0..-1_000.0
+
+        /** Of one file. */
+        const val MOST_REFUSED = 10
 
         /** One after another. */
         val files = Dispatchers.IO.limitedParallelism(1)

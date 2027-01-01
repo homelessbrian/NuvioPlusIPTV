@@ -166,4 +166,19 @@ class OpeningSoundStoreTest {
         assertTrue(songs.all { it.isToldByBeginning })
         assertEquals(1, store.load("tt1", 2).size)
     }
+
+    /** What two episodes told falls with it: nobody knows which of them was wrong. */
+    @Test
+    fun `what doesn't fit is forgotten`() {
+        val store = OpeningSoundStore(folder.root)
+        fun known(episode: Int, sameIn: List<Int>? = null) = heardEpisode(episode, opening = HeardOpening(100.0, 190.0)).copy(sameIn = sameIn)
+        store.save(known(1, listOf(1, 2)), emptyMap(), emptySet(), "tt1", 1)
+        store.save(known(2, listOf(1, 2)), emptyMap(), emptySet(), "tt1", 1)
+        store.save(known(3), emptyMap(), emptySet(), "tt1", 1)
+        store.forget(2, andPairs = false, "tt1", 1)
+        assertEquals(listOf(1, 3), store.load("tt1", 1).map { it.episode })
+        store.forget(3, andPairs = true, "tt1", 1)
+        assertTrue(store.load("tt1", 1).isEmpty())
+        store.forget(1, andPairs = true, "tt1", 1)
+    }
 }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +58,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.data.repository.segmentCategory
 import com.nuvio.tv.ui.components.FixedMotionDurationScale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -75,6 +77,10 @@ fun SkipIntroButton(
     onSkip: () -> Unit,
     onDismiss: () -> Unit,
     onHideControls: (() -> Unit)? = null,
+    /** The viewer held the button and says the time doesn't fit. */
+    onRefuse: (() -> Unit)? = null,
+    /** Held, it waits for the next press, and Back is for the button. */
+    onAskingChanged: (Boolean) -> Unit = {},
     onVisibilityChanged: (Boolean) -> Unit = {},
     onFocused: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
@@ -94,6 +100,14 @@ fun SkipIntroButton(
     val internalFocusRequester = remember { FocusRequester() }
     val activeFocusRequester = focusRequester ?: internalFocusRequester
     var isFocused by remember { mutableStateOf(false) }
+
+    // Held: the next press says that the time doesn't fit.
+    var asksToRefuse by remember(interval?.type, interval?.provider) { mutableStateOf(false) }
+    LaunchedEffect(asksToRefuse) {
+        onAskingChanged(asksToRefuse)
+        delay(REFUSE_WAIT_MS)
+        asksToRefuse = false
+    }
     val progress = remember { Animatable(1f) }
 
     // Reset auto-hide and progress when interval category changes (opening/ending/recap),
@@ -117,8 +131,8 @@ fun SkipIntroButton(
     }
 
     // Auto-hide after 10 seconds — pause countdown while controls are visible
-    LaunchedEffect(shouldShow, autoHidden, controlsVisible) {
-        if (shouldShow && !autoHidden && !controlsVisible) {
+    LaunchedEffect(shouldShow, autoHidden, controlsVisible, asksToRefuse) {
+        if (shouldShow && !autoHidden && !controlsVisible && !asksToRefuse) {
             withContext(FixedMotionDurationScale) {
                 progress.animateTo(1f, animationSpec = tween(
                     durationMillis = skipIntroAutoHideRemainingMs(progress.value),
@@ -166,7 +180,15 @@ fun SkipIntroButton(
             label = "skipIntroAlpha"
         ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
         Card(
-            onClick = onSkip,
+            onClick = {
+                if (asksToRefuse) {
+                    asksToRefuse = false
+                    onRefuse?.invoke()
+                } else {
+                    onSkip()
+                }
+            },
+            onLongClick = { asksToRefuse = onRefuse != null },
             modifier = Modifier
                 .graphicsLayer {
                     alpha = contentAlpha
@@ -181,6 +203,10 @@ fun SkipIntroButton(
                 }
                 .onPreviewKeyEvent { keyEvent ->
                     if (!canFocus) return@onPreviewKeyEvent false
+                    if (asksToRefuse && keyEvent.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+                        if (keyEvent.nativeKeyEvent.action == android.view.KeyEvent.ACTION_UP) asksToRefuse = false
+                        return@onPreviewKeyEvent true
+                    }
                     if (keyEvent.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
                         when (keyEvent.nativeKeyEvent.keyCode) {
                             android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
@@ -211,6 +237,7 @@ fun SkipIntroButton(
                 }
                 .onFocusChanged {
                     isFocused = it.isFocused
+                    if (!it.isFocused) asksToRefuse = false
                     if (it.isFocused) onFocused?.invoke()
                 },
             colors = CardDefaults.colors(
@@ -227,17 +254,26 @@ fun SkipIntroButton(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.SkipNext,
+                        imageVector = if (asksToRefuse) Icons.Default.Close else Icons.Default.SkipNext,
                         contentDescription = null,
                         tint = if (isFocused) NuvioTheme.colors.OnSecondary else Color.White,
                         modifier = Modifier.size(20.dp)
                     )
-                    Text(
-                        text = getSkipLabel(lastType, targetsPostCredits),
-                        color = if (isFocused) NuvioTheme.colors.OnSecondary else Color.White,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
-                    )
+                    androidx.compose.foundation.layout.Column(modifier = Modifier.padding(start = NuvioTheme.spacing.sm)) {
+                        Text(
+                            text = if (asksToRefuse) getRefusalLabel(lastType) else getSkipLabel(lastType, targetsPostCredits),
+                            color = if (isFocused) NuvioTheme.colors.OnSecondary else Color.White,
+                            fontSize = 14.sp
+                        )
+                        if (onRefuse != null && !asksToRefuse) {
+                            Text(
+                                text = stringResource(R.string.skip_hold_to_refuse),
+                                color = (if (isFocused) NuvioTheme.colors.OnSecondary else Color.White).copy(alpha = 0.7f),
+                                fontSize = 10.sp,
+                                lineHeight = 12.sp
+                            )
+                        }
+                    }
                 }
                 val showProgressBar = !(controlsVisible || autoHidden || dismissed)
                 val trackColor = Color.White.copy(alpha = 0.15f)
@@ -264,6 +300,17 @@ fun SkipIntroButton(
         }
     }
 }
+
+private const val REFUSE_WAIT_MS = 6_000L
+
+@Composable
+private fun getRefusalLabel(type: String?): String = stringResource(
+    when (type?.let(::segmentCategory)) {
+        "opening" -> R.string.skip_opening_does_not_fit
+        "ending" -> R.string.skip_ending_does_not_fit
+        else -> R.string.skip_time_does_not_fit
+    }
+)
 
 @Composable
 private fun getSkipLabel(type: String?, targetsPostCredits: Boolean): String = when (type?.trim()?.lowercase()) {

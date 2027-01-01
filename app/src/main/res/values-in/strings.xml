@@ -1486,6 +1486,10 @@
     <string name="skip_intro">Lewati Intro</string>
     <string name="skip_ending">Lewati Penutup</string>
     <string name="skip_recap">Lewati Rekap</string>
+    <string name="skip_hold_to_refuse">Tahan jika tidak cocok</string>
+    <string name="skip_opening_does_not_fit">Intro Tidak Cocok</string>
+    <string name="skip_ending_does_not_fit">Penutup Tidak Cocok</string>
+    <string name="skip_time_does_not_fit">Tidak Cocok</string>
     <string name="skip_generic">Lewati</string>
     <string name="display_mode_refresh">Perbarui</string>
     <string name="display_mode_resolution">Resolusi</string>

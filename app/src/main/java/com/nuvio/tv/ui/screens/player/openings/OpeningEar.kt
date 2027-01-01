@@ -65,6 +65,11 @@ internal class OpeningEar(
         if (sounds.isNotEmpty() && !isFinished) decoder.afterwards { listener.listenForRecap(sounds, onFound) }
     }
 
+    /** The viewer said it's none of these. */
+    fun refuse(places: List<HeardOpening>) {
+        if (!isFinished) decoder.afterwards { listener.refuse(places) }
+    }
+
     /** What was found isn't it. */
     fun forget() = decoder.afterwards { listener.forgetOpening() }
 

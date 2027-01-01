@@ -1671,6 +1671,10 @@
     <string name="skip_intro">Kapërce hyrjen</string>
     <string name="skip_ending">Kapërce fundin</string>
     <string name="skip_recap">Kapërce përmbledhjen</string>
+    <string name="skip_hold_to_refuse">Mbaje shtypur nëse nuk përputhet</string>
+    <string name="skip_opening_does_not_fit">Hyrja nuk përputhet</string>
+    <string name="skip_ending_does_not_fit">Fundi nuk përputhet</string>
+    <string name="skip_time_does_not_fit">Nuk përputhet</string>
     <string name="skip_generic">Kapërce</string>
     <string name="display_mode_refresh">Rifresko</string>
     <string name="display_mode_resolution">Rezolucioni</string>

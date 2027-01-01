@@ -2194,6 +2194,10 @@
     <string name="skip_intro">イントロをスキップ</string>
     <string name="skip_ending">エンディングをスキップ</string>
     <string name="skip_recap">リキャップをスキップ</string>
+    <string name="skip_hold_to_refuse">合わないときは長押し</string>
+    <string name="skip_opening_does_not_fit">イントロの時間が合わない</string>
+    <string name="skip_ending_does_not_fit">エンディングの時間が合わない</string>
+    <string name="skip_time_does_not_fit">時間が合わない</string>
     <string name="skip_generic">スキップ</string>
     <string name="display_mode_refresh">更新</string>
     <string name="display_mode_resolution">解像度</string>

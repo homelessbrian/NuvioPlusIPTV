@@ -1898,6 +1898,10 @@
     <string name="skip_intro">ইন্ট্রো স্কিপ করুন</string>
     <string name="skip_ending">এন্ডিং এড়িয়ে যান</string>
     <string name="skip_recap">রিক্যাপ স্কিপ করুন</string>
+    <string name="skip_hold_to_refuse">না মিললে চেপে ধরুন</string>
+    <string name="skip_opening_does_not_fit">ইন্ট্রোর সময় মিলছে না</string>
+    <string name="skip_ending_does_not_fit">এন্ডিং-এর সময় মিলছে না</string>
+    <string name="skip_time_does_not_fit">মিলছে না</string>
     <string name="skip_generic">স্কিপ</string>
     <string name="display_mode_refresh">রিফ্রেশ</string>
     <string name="display_mode_resolution">রেজোলিউশন</string>

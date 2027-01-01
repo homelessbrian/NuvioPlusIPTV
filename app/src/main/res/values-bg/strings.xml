@@ -2020,6 +2020,10 @@
     <string name="skip_intro">Пропускане на въведението</string>
     <string name="skip_ending">Пропускане на края</string>
     <string name="skip_recap">Пропускане на обобщението</string>
+    <string name="skip_hold_to_refuse">Задръж, ако не съвпада</string>
+    <string name="skip_opening_does_not_fit">Въведението не съвпада</string>
+    <string name="skip_ending_does_not_fit">Краят не съвпада</string>
+    <string name="skip_time_does_not_fit">Не съвпада</string>
     <string name="skip_generic">Пропускане</string>
     <string name="display_mode_refresh">Обновяване</string>
     <string name="display_mode_resolution">Разделителна способност</string>

@@ -997,6 +997,10 @@
     <string name="skip_intro">Pomiń czołówkę</string>
     <string name="skip_ending">Pomiń zakończenie</string>
     <string name="skip_recap">Pomiń podsumowanie</string>
+    <string name="skip_hold_to_refuse">Przytrzymaj, jeśli nie pasuje</string>
+    <string name="skip_opening_does_not_fit">Czołówka nie pasuje</string>
+    <string name="skip_ending_does_not_fit">Zakończenie nie pasuje</string>
+    <string name="skip_time_does_not_fit">Nie pasuje</string>
     <string name="skip_generic">Pomiń</string>
     <string name="skip_movie_credits">Pomiń napisy końcowe</string>
     <string name="skip_to_post_credits">Do sceny po napisach</string>

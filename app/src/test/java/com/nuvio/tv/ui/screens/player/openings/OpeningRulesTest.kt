@@ -213,4 +213,23 @@ class OpeningRulesTest {
         assertEquals(marked, learned(far, Basis.PAIRED, isSure = true).opening)
         assertTrue(learned(far, Basis.PAIRED, isSure = true).isCertain)
     }
+
+    /** The viewer held the button: the next source that has the segment takes its place, and the same times don't come back. */
+    @Test
+    fun `what doesn't fit gives its place to the next source`() {
+        val sound = intro(200, 290, OpeningRules.SOUND)
+        val database = intro(90, 180, "introdb")
+        val credits = outro(1300, 1390, "introdb")
+        fun segments(wrong: List<SkipInterval>, sounds: List<SkipInterval> = listOf(sound), others: List<SkipInterval> = listOf(database, credits)) =
+            OpeningRules.without(wrong) { isRefused -> OpeningRules.merged(sounds.filterNot(isRefused), others.filterNot(isRefused)) }
+        assertEquals(listOf(sound, credits), segments(emptyList()))
+        assertEquals(listOf(database, credits), segments(listOf(sound)))
+        assertEquals("the same time by another source", listOf(credits), segments(listOf(sound), others = listOf(intro(201, 291, "introdb"), credits)))
+        assertEquals(listOf(credits), segments(listOf(sound, database)))
+        assertEquals("an ending at that place is something else", listOf(sound, credits), segments(listOf(outro(200, 290, OpeningRules.SOUND))))
+        val better = intro(250, 340, OpeningRules.SOUND)
+        assertEquals("found somewhere else", listOf(better, credits), segments(listOf(sound), sounds = listOf(better)))
+        // What is taken out by its times after all sources were put together is gone as well.
+        assertEquals(listOf(credits), OpeningRules.without(listOf(sound)) { listOf(sound, credits) })
+    }
 }

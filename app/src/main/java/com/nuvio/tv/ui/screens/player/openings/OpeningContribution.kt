@@ -40,22 +40,37 @@ internal data class OpeningContribution(
     val learned: HeardEpisode? = null,
     /** How a part of the recap sounds: another release of the episode is known by it. */
     val recapSound: HeardEpisode? = null,
+    /** "opening", "ending" and "recap": what another viewer told doesn't fit, and nothing else is there. */
+    val wrong: List<String>? = null,
+    val refused: List<Refusal>? = null,
     val themes: List<String> = emptyList(),
 ) {
+    /**
+     * A time the viewer said doesn't fit, as it was: with it the mistake can be looked into. It is no voice about
+     * the right time, that's what [wrong] is for. [basis] is what the sound went by, [at] where the viewer was.
+     */
+    @Serializable
+    data class Refusal(
+        val kind: String, val start: Double, val end: Double, val source: String, val basis: String? = null, val at: Double, val engine: String,
+    )
+
     /** [source] is what told it: "sound" or "chapters". */
     @Serializable
     data class Times(val start: Double, val end: Double, val source: String)
 
     /** Times say nothing without a way to tell the file, and the opening's fingerprint nothing without its times. */
     val isEmpty: Boolean
-        get() = recapSound == null && (opening == null && ending == null && recap == null || (size ?: 0) <= 0 && nameHash == null)
+        get() = recapSound == null &&
+            (opening == null && ending == null && recap == null && wrong == null && refused == null || (size ?: 0) <= 0 && nameHash == null)
 
     /** What waits for a third episode; the rest goes at once. */
-    val onlyOpening: OpeningContribution get() = copy(ending = null, recap = null, recapSound = null)
+    val onlyOpening: OpeningContribution get() = copy(ending = null, recap = null, recapSound = null, wrong = null, refused = null)
 
     /** The inbox takes 65,536 characters at once, and each of the two fingerprints is up to a half of it. */
     val parts: List<OpeningContribution>
-        get() = listOf(copy(recapSound = null), copy(opening = null, ending = null, recap = null, learned = null)).filterNot { it.isEmpty }
+        get() = listOf(
+            copy(recapSound = null), copy(opening = null, ending = null, recap = null, learned = null, wrong = null, refused = null),
+        ).filterNot { it.isEmpty }
 
     /** Without what the database has already; null when nothing is left. [others] is what those who share the other way told. */
     fun adding(shared: SharedOpenings?, others: SharedOpenings?): OpeningContribution? {
@@ -64,6 +79,9 @@ internal data class OpeningContribution(
         val known = listOfNotNull(shared, others).flatMap { it.openings }.count { it.season == season && it.language == audioLanguage }
         val recaps = listOfNotNull(shared, others).flatMap { it.recaps }
         val missing = learned.takeIf { known < OpeningSoundStore.MOST_KNOWN }
+        // Somebody may have put it right by now.
+        val there = shared?.file(season, episode, size, duration, nameHash)
+        val stillWrong = wrong?.filter { kind -> (if (kind == "opening") there?.opening else if (kind == "recap") there?.recap else there?.ending) != null }
         val new = copy(
             // The database takes a fingerprint only with the opening's times. Other times are sent: with
             // enough of them the database corrects itself.
@@ -72,6 +90,7 @@ internal data class OpeningContribution(
             recap = recap.takeIf { files.none { file -> isKnown(recap, file.recap) } },
             learned = missing,
             recapSound = recapSound.takeIf { SharedOpenings.Recap(season, episode, audioLanguage) !in recaps },
+            wrong = stillWrong?.ifEmpty { null },
         )
         return new.takeUnless { it.isEmpty }
     }
@@ -81,7 +100,8 @@ internal data class OpeningContribution(
         get() {
             fun about(times: Times) = (times.start / 5).roundToInt()
             val what = listOfNotNull(opening?.let { "opening${about(it)}" }, ending?.let { "ending${about(it)}" }, learned?.let { "learned" },
-                recap?.let { "recap${about(it)}" }, recapSound?.let { "recap-sound" })
+                recap?.let { "recap${about(it)}" }, recapSound?.let { "recap-sound" }) +
+                wrong.orEmpty().map { "wrong-$it" } + refused.orEmpty().map { "refused-${it.kind}${it.start.roundToInt()}" }
             return sha256("$show:$season:$episode:${size ?: 0}:${duration.toInt()}:${what.joinToString(",")}").take(24)
         }
 
@@ -146,8 +166,9 @@ internal class OpeningOutbox(private val folder: File) {
             one.finding
         }
 
-    /** The episode's opening is another one. */
-    fun drop(show: String, season: Int, episode: Int) = held(show, season).forEach { (file, one) -> if (one.episode == episode) file.delete() }
+    /** The episode's opening is another one; without an [episode] all of the season's. */
+    fun drop(show: String, season: Int, episode: Int?) =
+        held(show, season).forEach { (file, one) -> if (episode == null || one.episode == episode) file.delete() }
 
     private fun held(show: String, season: Int): List<Pair<File, Held>> = held.waiting().mapNotNull { file ->
         runCatching { file to json.decodeFromString<Held>(file.readText()) }.getOrNull()

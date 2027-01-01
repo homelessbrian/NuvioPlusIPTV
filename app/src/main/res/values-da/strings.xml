@@ -1548,6 +1548,10 @@
     <string name="skip_intro">Spring intro over</string>
     <string name="skip_ending">Spring slutning over</string>
     <string name="skip_recap">Spring resumé over</string>
+    <string name="skip_hold_to_refuse">Hold nede, hvis det ikke passer</string>
+    <string name="skip_opening_does_not_fit">Introen passer ikke</string>
+    <string name="skip_ending_does_not_fit">Slutningen passer ikke</string>
+    <string name="skip_time_does_not_fit">Passer ikke</string>
     <string name="skip_generic">Spring over</string>
     <string name="display_mode_refresh">Opdater</string>
     <string name="display_mode_resolution">Opløsning</string>

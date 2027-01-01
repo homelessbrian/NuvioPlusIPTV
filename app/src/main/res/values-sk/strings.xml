@@ -1499,6 +1499,10 @@
     <string name="skip_intro">Preskočiť intro</string>
     <string name="skip_ending">Preskočiť záver</string>
     <string name="skip_recap">Preskočiť rekapituláciu</string>
+    <string name="skip_hold_to_refuse">Podrž, ak nesedí</string>
+    <string name="skip_opening_does_not_fit">Intro nesedí</string>
+    <string name="skip_ending_does_not_fit">Záver nesedí</string>
+    <string name="skip_time_does_not_fit">Nesedí</string>
     <string name="skip_generic">Preskočiť</string>
     <string name="display_mode_refresh">Obnovovacia frekvencia</string>
     <string name="display_mode_resolution">Rozlíšenie</string>

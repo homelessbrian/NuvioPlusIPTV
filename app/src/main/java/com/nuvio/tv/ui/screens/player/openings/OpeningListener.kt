@@ -46,6 +46,12 @@ internal class OpeningListener(
     private val oldPieces = mutableListOf<HeardEpisode.Piece>()
     private var found = HeardEpisode(episode)
 
+    /** The viewer said it's none of these. */
+    private var refused = emptyList<HeardOpening>()
+
+    /** The same, by the episode (an index) that told each. */
+    private val refusedOf = mutableListOf<Pair<Int, HeardOpening>>()
+
     /** Ready-made openings are among the others. */
     private var hasReady = false
 
@@ -91,8 +97,20 @@ internal class OpeningListener(
         finder.add(more, first = others.size)
         others += more
         matcher.episodes = others
-        if (basis == Basis.KNOWN) return
-        // From the beginning: an opening may go on from what was heard into what comes next.
+        if (basis != Basis.KNOWN) compareAgain()
+    }
+
+    /** Looks once more for an opening at none of these places. */
+    fun refuse(places: List<HeardOpening>) {
+        refused = places
+        refusedOf.clear()
+        forgetOpening()
+        compareAgain()
+    }
+
+    /** From the beginning: an opening may go on from what was heard into what comes next. */
+    private fun compareAgain() {
+        val finder = finder ?: return
         matcher = OpeningMatcher(others)
         for (stretch in stretches) {
             matcher.gap()
@@ -171,7 +189,7 @@ internal class OpeningListener(
 
     private fun compare(stretch: Stretch, from: Double) {
         val hits = finder?.look(stretch.print, from, OpeningMatcher.WINDOW).orEmpty()
-        matcher.add(stretch.start + from, hits.map { Hit(it.sound, it.time) })?.let(::take)
+        matcher.add(stretch.start + from, hits.map { Hit(it.sound, it.time) })?.let { take(it, stretch.start + from) }
         // Nobody knows where another season's opening ends here while it goes on.
         heardEnd = found.opening?.takeIf { basis == Basis.GUESSED }?.let(matcher::heardEnd)
     }
@@ -196,7 +214,15 @@ internal class OpeningListener(
         return pieces
     }
 
-    private fun take(finding: Finding) {
+    private fun take(finding: Finding, time: Double) {
+        // Where another season's opening ends is put right later, so its beginning is what was refused.
+        val isRefused = refused.any {
+            it.hasSameTimes(finding.opening) || finding.basis == Basis.GUESSED && abs(it.start - finding.opening.start) < OpeningRules.SAME_TIMES
+        }
+        if (isRefused && finding.taught == null) refusedOf += finding.other to finding.opening
+        if (isRefused) return
+        // The same song, and its refrain tells another place.
+        if (finding.taught == null && refusedOf.any { (other, opening) -> other == finding.other && time in opening.start..opening.end }) return
         val other = others[finding.other]
         val known = found.opening
         // Its own sound from last time goes on just like it, wherever the opening ends.
