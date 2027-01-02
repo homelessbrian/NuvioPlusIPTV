@@ -130,6 +130,17 @@ class OpeningListenerTest {
         assertEquals(sound.size.toDouble() / Themeprint.SAMPLE_RATE, listener.heard().seconds, 0.01)
     }
 
+    /** Somebody looking for where a song begins jumps back again and again, and hears the same each time. */
+    @Test
+    fun `what was heard again is kept once`() {
+        val sound = melody(240, 7)
+        val listener = OpeningListener(1) { _, _ -> }
+        for ((from, to) in listOf(60 to 240, 40 to 200, 30 to 190, 20 to 190)) listener.play(sound, from, to)
+        val heard = listener.heard()
+        assertTrue(heard.covers(20.0, 239.0))
+        assertEquals(listOf(20.0, 60.0, 120.0, 180.0), heard.pieces.map { it.start })
+    }
+
     /** A song can play in a scene as well, and the first seconds of it say little about how well it agrees. */
     @Test
     fun `the same song later doesn't take its place`() {

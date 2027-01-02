@@ -408,6 +408,22 @@ class OpeningMatcherTest {
         assertEquals(opening(1400, 1440), OpeningMatcher(known).listen(Same(1405, 1442, 100), from = 1350, to = 1500).single().finding.opening)
     }
 
+    /** The first card comes seven seconds into the song, and the other episode knows the ending from the card. */
+    @Test
+    fun `an ending is found where its music began before the first card`() {
+        val known = listOf(heardEpisode(1, 1280.0, 1390.0, opening(1300, 1385)).copy(isToldByBeginning = true))
+        fun found(strength: Double) = OpeningMatcher(known).let { matcher ->
+            (1380..1500).mapNotNull { second ->
+                val time = second.toDouble()
+                matcher.add(time, if (second in 1393..1485) listOf(Hit(0, time - 100, strength)) else emptyList())
+            }
+        }
+        val finding = found(0.6).single()
+        assertEquals(opening(1400, 1485), finding.opening)
+        assertEquals(Basis.KNOWN, finding.basis)
+        assertTrue("the same beat under a scene agrees less", found(0.24).isEmpty())
+    }
+
     @Test
     fun `a recap is where the same seconds of it are`() {
         fun RecapMatcher.listen(from: Int, to: Int, shift: Double) =

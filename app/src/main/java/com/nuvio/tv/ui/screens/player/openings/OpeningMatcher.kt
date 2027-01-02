@@ -244,8 +244,14 @@ internal class OpeningMatcher(
     private fun known(run: Run): Finding? {
         val other = episodes[run.episode]
         val opening = other.opening ?: return null
-        // Two episodes that go alike before it may share the whole scene, with the music in it.
-        val needed = if (run.hitsBeforeOpening >= HITS_TO_KNOW) opening.hitsToProve else HITS_TO_KNOW.toDouble()
+        // Two episodes that go alike before it may share the whole scene, with the music in it. But the music of an ending often
+        // plays a few seconds before the first card, and only its beginning may tell it: where that is surely the same recording,
+        // it is enough.
+        val needed = when {
+            run.hitsBeforeOpening < HITS_TO_KNOW -> HITS_TO_KNOW.toDouble()
+            other.isToldByBeginning && run.strength >= SURE -> min(opening.hitsToProve, MOST_HITS * opening.beginning / HOP)
+            else -> opening.hitsToProve
+        }
         if (run.hitsInOpening < needed) return null
         if (run.telling == null && run.strength < LEAST_STRENGTH) return null
         // A beat comes back a few seconds later: of two places at once it is the one that agrees better.
@@ -254,7 +260,7 @@ internal class OpeningMatcher(
         val there = run.last - run.shift
         val end = run.here(opening.end)
         if (there <= opening.start - OVERLAP || there >= opening.end - OVERLAP || end <= 0) return null
-        if (run.telling == null && other.isToldByBeginning && there > opening.start + min(BEGINNING_SECONDS, BEGINNING_SHARE * opening.length)) return null
+        if (run.telling == null && other.isToldByBeginning && there > opening.start + opening.beginning) return null
         val basis = when {
             other.isOfOtherEpisodes -> Basis.PAIRED
             other.isInherited -> Basis.INHERITED
@@ -314,6 +320,9 @@ internal class OpeningMatcher(
     }
 
     private val HeardOpening.hitsToProve get() = min(HITS_TO_PROVE, MOST_HITS * length / HOP)
+
+    /** The part of an ending that tells it. */
+    private val HeardOpening.beginning get() = min(BEGINNING_SECONDS, BEGINNING_SHARE * length)
 
     /**
      * The rest of an opening after a middle that is longer or shorter here. The part before it has to be
@@ -454,6 +463,9 @@ internal class OpeningMatcher(
         /** The share of what was heard that has to agree, and the one that leaves no doubt. */
         const val LEAST_STRENGTH = 0.11
         const val CLEAR = 0.2
+
+        /** The same recording without much over it. Music that only repeats a beat agrees less. */
+        const val SURE = 0.4
 
         /** One that agrees so many times better than the one found before takes its place. */
         const val MUCH_STRONGER = 1.5

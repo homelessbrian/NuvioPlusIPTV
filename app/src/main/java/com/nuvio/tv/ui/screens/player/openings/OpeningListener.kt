@@ -210,11 +210,12 @@ internal class OpeningListener(
 
     /** How the episode sounded so far. */
     fun heard(): HeardEpisode {
-        val pieces = (oldPieces + stretches.flatMap(::pieces)).sortedBy { it.start }
-        // Heard before a step back: once is enough.
-        return found.copy(duration = duration, pieces = pieces.fold(emptyList()) { kept, piece ->
+        // Heard before a step back: once is enough. The longest first, they leave the least to add.
+        val pieces = oldPieces + stretches.sortedByDescending { it.seconds }.flatMap(::pieces)
+        val kept = pieces.fold(emptyList<HeardEpisode.Piece>()) { kept, piece ->
             if (found.copy(pieces = kept).covers(piece.start, piece.end)) kept else kept + piece
-        })
+        }
+        return found.copy(duration = duration, pieces = kept.sortedBy { it.start })
     }
 
     private fun pieces(stretch: Stretch): List<HeardEpisode.Piece> {
