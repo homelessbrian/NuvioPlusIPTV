@@ -8,7 +8,7 @@ import kotlin.math.max
  * one end to the other, so a few seconds of the recap in the same place say where all of it is.
  */
 internal class RecapMatcher(sounds: List<HeardEpisode>) {
-    private class Run(val recap: Int, val shift: Double, var last: Double) {
+    private class Run(val recap: Int, val shift: Double, var last: Double, var strengthOfAll: Double) {
         var hits = 1
     }
 
@@ -24,14 +24,15 @@ internal class RecapMatcher(sounds: List<HeardEpisode>) {
             val shift = time - hit.time
             val run = runs.firstOrNull { it.recap == hit.episode && abs(it.shift - shift) <= OpeningMatcher.TOLERANCE }
             if (run == null) {
-                runs += Run(hit.episode, shift, time)
+                runs += Run(hit.episode, shift, time, hit.strength)
                 continue
             }
             if (run.last < time) {
                 run.last = time
                 run.hits++
+                run.strengthOfAll += hit.strength
             }
-            if (run.hits >= HITS_TO_KNOW) return HeardOpening(max(0.0, recap.start + shift), recap.end + shift)
+            if (run.hits >= HITS_TO_KNOW && run.strengthOfAll >= OpeningMatcher.LEAST_STRENGTH * run.hits) return HeardOpening(max(0.0, recap.start + shift), recap.end + shift)
         }
         return null
     }

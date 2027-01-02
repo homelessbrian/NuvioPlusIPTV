@@ -1,32 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "sound_print.h"
+#include "themeprint.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "pffft.h"
-#include "shazam_file.h"
-
-#ifndef NEAR_PITCH
-#define NEAR_PITCH 10
-#define NEAR_TIME 12
-#define FAR_PITCH 10
-#define FAR_TIME 45
-#endif
+#include "pffft/pffft.h"
 
 enum {
     BLOCK = 2048,
-    STEP = SOUND_PRINT_STEP,
+    STEP = THEMEPRINT_STEP,
     /// 250 to 5500 Hz: what every release and every speaker has.
     FIRST = 32,
     BINS = 672,
     /// A point is the loudest place within these many bins and steps to each side…
-    PITCH = NEAR_PITCH,
-    TIME = NEAR_TIME,
-    /// …and a main one within these.
-    MAIN_PITCH = FAR_PITCH,
-    MAIN_TIME = FAR_TIME,
+    PITCH = 12,
+    TIME = 5,
+    /// …and a main one within these. They are close to each other in time, which tells more in noise than the loudest places of a
+    /// whole second.
+    MAIN_PITCH = 24,
+    MAIN_TIME = 5,
     ROWS = 2 * MAIN_TIME + 1,
     HEAD = 8,
     LONGEST_GAP = 15,
@@ -36,11 +29,11 @@ enum {
 static const float SILENCE = 1e-9f;
 
 typedef struct {
-    Sound_Point *all;
+    Themeprint_Point *all;
     size_t count, room;
 } Points;
 
-struct Sound_Print {
+struct Themeprint {
     PFFFT_Setup *fft;
     float *windowed, *spectrum;
     float window[BLOCK], sound[BLOCK];
@@ -51,10 +44,10 @@ struct Sound_Print {
     Points points;
 };
 
-static bool add(Points *points, Sound_Point point) {
+static bool add(Points *points, Themeprint_Point point) {
     if (points->count == points->room) {
         size_t room = points->room ? points->room * 2 : 2048;
-        Sound_Point *all = realloc(points->all, room * sizeof *all);
+        Themeprint_Point *all = realloc(points->all, room * sizeof *all);
         if (!all) return false;
         points->all = all;
         points->room = room;
@@ -63,14 +56,14 @@ static bool add(Points *points, Sound_Point point) {
     return true;
 }
 
-Sound_Print *sound_print_new(void) {
-    Sound_Print *print = calloc(1, sizeof *print);
+Themeprint *themeprint_new(void) {
+    Themeprint *print = calloc(1, sizeof *print);
     if (!print) return NULL;
     print->fft = pffft_new_setup(BLOCK, PFFFT_REAL);
     print->windowed = pffft_aligned_malloc(BLOCK * sizeof(float));
     print->spectrum = pffft_aligned_malloc(BLOCK * sizeof(float));
     if (!print->fft || !print->windowed || !print->spectrum) {
-        sound_print_free(print);
+        themeprint_free(print);
         return NULL;
     }
     for (int i = 0; i < BLOCK; i++) print->window[i] = (float)((0.5 - 0.5 * cos(2 * M_PI * i / BLOCK)) * 2 / BLOCK);
@@ -79,7 +72,7 @@ Sound_Print *sound_print_new(void) {
     return print;
 }
 
-void sound_print_free(Sound_Print *print) {
+void themeprint_free(Themeprint *print) {
     if (!print) return;
     if (print->fft) pffft_destroy_setup(print->fft);
     pffft_aligned_free(print->windowed);
@@ -101,7 +94,7 @@ static void loudest(const float *row, float *out, int reach) {
 }
 
 /// The points of the step MAIN_TIME ago.
-static bool tell(Sound_Print *print) {
+static bool tell(Themeprint *print) {
     int32_t time = print->steps - 1 - MAIN_TIME;
     if (time < 0) return true;
     const float *row = print->power[time % ROWS] + 1, *near = print->near[time % ROWS];
@@ -120,13 +113,12 @@ static bool tell(Sound_Print *print) {
         float low = logf(row[bin - 1] + 1e-20f), high = logf(row[bin + 1] + 1e-20f), curve = 2 * logf(power) - low - high;
         int pitch = 4 * bin + (int)roundf(curve > 0 ? 2 * (high - low) / curve : 0);
         pitch = pitch < 0 ? 0 : pitch >= 4 * BINS ? 4 * BINS - 1 : pitch;
-        int loud = (int)(1477.3f * logf(power) + 39936);
-        if (!add(&print->points, (Sound_Point){ time, (uint16_t)pitch, (uint16_t)(loud < 1 ? 1 : loud > UINT16_MAX ? UINT16_MAX : loud), isMain })) return false;
+        if (!add(&print->points, (Themeprint_Point){ time, (uint16_t)pitch, isMain })) return false;
     }
     return true;
 }
 
-static bool step(Sound_Print *print) {
+static bool step(Themeprint *print) {
     for (int i = 0; i < BLOCK; i++) print->windowed[i] = print->sound[i] * print->window[i];
     pffft_transform_ordered(print->fft, print->windowed, print->spectrum, NULL, PFFFT_FORWARD);
     int at = print->steps++ % ROWS;
@@ -139,7 +131,7 @@ static bool step(Sound_Print *print) {
     return tell(print);
 }
 
-bool sound_print_hear(Sound_Print *print, const float *samples, size_t count) {
+bool themeprint_hear(Themeprint *print, const float *samples, size_t count) {
     while (count) {
         size_t some = BLOCK - print->filled < count ? BLOCK - print->filled : count;
         memcpy(print->sound + print->filled, samples, some * sizeof(float));
@@ -154,7 +146,7 @@ bool sound_print_hear(Sound_Print *print, const float *samples, size_t count) {
     return true;
 }
 
-const Sound_Point *sound_print_points(const Sound_Print *print, size_t *count) {
+const Themeprint_Point *themeprint_points(const Themeprint *print, size_t *count) {
     *count = print->points.count;
     return print->points.all;
 }
@@ -171,89 +163,53 @@ static uint8_t *pack(const Points *points, size_t *bytes) {
     if (!print) return NULL;
     int32_t time = 0;
     for (size_t i = 0; i < points->count; i++) {
-        for (; points->all[i].time - time >= LONGEST_GAP; time += LONGEST_GAP, at += 2) put(print + at, SOUND_PRINT_PAUSE);
+        for (; points->all[i].time - time >= LONGEST_GAP; time += LONGEST_GAP, at += 2) put(print + at, THEMEPRINT_PAUSE);
         put(print + at, (uint16_t)((points->all[i].time - time) << 12 | points->all[i].pitch));
         time = points->all[i].time;
         at += 2;
     }
-    memcpy(print, "NSP\1", 4);
+    memcpy(print, "TPR\1", 4);
     for (int i = 0; i < 4; i++) print[4 + i] = (uint8_t)((at - HEAD) / 2 >> 8 * i);
     *bytes = at;
     return print;
 }
 
-Sound_Point *sound_print_read(const uint8_t *print, size_t bytes, size_t *count) {
-    if (bytes < HEAD + 2 || memcmp(print, "NSP\1", 4)) return NULL;
+Themeprint_Point *themeprint_read(const uint8_t *print, size_t bytes, size_t *count) {
+    if (bytes < HEAD + 2 || memcmp(print, "TPR\1", 4)) return NULL;
     size_t words = 0;
     for (int i = 0; i < 4; i++) words |= (size_t)print[4 + i] << 8 * i;
     if (words != (bytes - HEAD) / 2 || bytes % 2) return NULL;
-    Sound_Point *points = malloc(words * sizeof *points);
+    Themeprint_Point *points = malloc(words * sizeof *points);
     if (!points) return NULL;
     int32_t time = 0;
     *count = 0;
     for (size_t i = 0; i < words; i++) {
         uint16_t word = (uint16_t)(print[HEAD + 2 * i] | print[HEAD + 2 * i + 1] << 8);
         time += word >> 12;
-        if (word == SOUND_PRINT_PAUSE) continue;
+        if (word == THEMEPRINT_PAUSE) continue;
         if ((word & 4095) >= 4 * BINS || word >> 12 == LONGEST_GAP) {
             free(points);
             return NULL;
         }
-        points[(*count)++] = (Sound_Point){ time, word & 4095, 0, true };
+        points[(*count)++] = (Themeprint_Point){ time, word & 4095, true };
     }
     return points;
 }
 
-static uint8_t *cut(const Sound_Print *print, double from, double seconds, bool isFile, size_t *bytes) {
+uint8_t *themeprint_cut(const Themeprint *print, double from, double seconds, size_t *bytes) {
     if (!isfinite(from) || !isfinite(seconds)) return NULL;
-    const double each = (double)STEP / SOUND_PRINT_RATE;
+    const double each = (double)STEP / THEMEPRINT_RATE;
     Points points = { 0 };
     uint8_t *part = NULL;
     for (size_t i = 0; i < print->points.count; i++) {
-        Sound_Point point = print->points.all[i];
+        Themeprint_Point point = print->points.all[i];
         double time = round(point.time - from / each);
         if (!point.isMain || time < 0 || time * each >= seconds) continue;
         point.time = (int32_t)time;
         if (!add(&points, point)) goto done;
     }
-    part = isFile ? shazam_file_write(points.all, points.count, seconds, bytes) : pack(&points, bytes);
+    part = pack(&points, bytes);
 done:
     free(points.all);
     return part;
-}
-
-uint8_t *sound_print_cut(const Sound_Print *print, double from, double seconds, size_t *bytes) { return cut(print, from, seconds, false, bytes); }
-
-uint8_t *sound_print_file(const Sound_Print *print, double from, double seconds, size_t *bytes) { return cut(print, from, seconds, true, bytes); }
-
-static int by_time(const void *a, const void *b) {
-    const Sound_Point *x = a, *y = b;
-    return x->time != y->time ? (x->time > y->time) - (x->time < y->time) : (x->pitch > y->pitch) - (x->pitch < y->pitch);
-}
-
-uint8_t *sound_print_join(const Sound_Part *parts, size_t count, double seconds, size_t *bytes) {
-    if (!isfinite(seconds)) return NULL;
-    const double each = (double)STEP / SOUND_PRINT_RATE;
-    Points points = { 0 };
-    uint8_t *whole = NULL;
-    for (size_t i = 0; i < count; i++) {
-        size_t some;
-        Sound_Point *part = isfinite(parts[i].start) ? sound_print_read(parts[i].print, parts[i].bytes, &some) : NULL;
-        if (!part) goto done;
-        for (size_t k = 0; k < some; k++) {
-            double time = round(part[k].time + parts[i].start / each);
-            if (time < 0 || time * each >= seconds) continue;
-            part[k].time = (int32_t)time;
-            if (!add(&points, part[k])) {
-                free(part);
-                goto done;
-            }
-        }
-        free(part);
-    }
-    if (points.count) qsort(points.all, points.count, sizeof *points.all, by_time);
-    whole = pack(&points, bytes);
-done:
-    free(points.all);
-    return whole;
 }

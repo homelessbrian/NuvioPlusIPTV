@@ -34,10 +34,13 @@ internal class OpeningSoundStore(private val folder: File) {
     /** The other seasons' certain openings, the nearest season first. */
     fun load(show: String, otherSeasons: List<Int>): List<HeardEpisode> = ofOtherSeasons(otherSeasons) { load(show, it) }
 
-    /** What the endings of this season and of the one before sounded like, for another episode to be compared with. */
-    fun loadEndings(show: String, season: Int, without: Int): List<HeardEpisode> = listOf(season, season - 1).filter { it > 0 }
-        .flatMap { one -> load(endings(show), one).filter { it.isCertain && (one != season || it.episode != without) } }
-        .map { it.trimmed.copy(isToldByBeginning = true) }
+    /**
+     * What the endings of this season and of the one before sounded like, for another episode to be compared with. Where nobody
+     * knows the ending of an episode of this season, how all of its last minutes sounded.
+     */
+    fun loadEndings(show: String, season: Int, without: Int): List<HeardEpisode> =
+        load(endings(show), season).filter { it.episode != without }.plus(if (season > 1) load(endings(show), season - 1).filter { it.isCertain } else emptyList())
+            .map { (if (it.isCertain) it.trimmed else it).copy(isToldByBeginning = it.opening != null) }
 
     fun save(heard: HeardEpisode, taught: Map<Int, HeardOpening>, proven: Set<Int>, show: String, season: Int) {
         val episodes = merged(load(show, season), heard, taught, proven)

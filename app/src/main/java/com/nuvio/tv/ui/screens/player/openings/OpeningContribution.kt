@@ -76,7 +76,7 @@ internal data class OpeningContribution(
     fun adding(shared: SharedOpenings?, others: SharedOpenings?): OpeningContribution? {
         val files = listOfNotNull(shared, others).mapNotNull { it.file(season, episode, size, duration, nameHash) }
         fun isKnown(times: Times?, known: HeardOpening?) = times != null && known != null && HeardOpening(times.start, times.end).hasSameTimes(known)
-        val known = listOfNotNull(shared, others).flatMap { it.openings }.count { it.season == season && it.language == audioLanguage }
+        val known = listOfNotNull(shared, others).flatMap { it.known }.count { it.season == season && it.language == audioLanguage }
         val recaps = listOfNotNull(shared, others).flatMap { it.recaps }
         val missing = learned.takeIf { known < OpeningSoundStore.MOST_KNOWN }
         // Somebody may have put it right by now.

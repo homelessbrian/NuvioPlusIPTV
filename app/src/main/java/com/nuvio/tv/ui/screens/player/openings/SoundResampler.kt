@@ -1,6 +1,6 @@
 package com.nuvio.tv.ui.screens.player.openings
 
-import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.themeprint.Themeprint
 import com.nuvio.tv.ui.screens.player.audiosync.PcmAnalyzer
 import com.nuvio.tv.ui.screens.player.audiosync.ResampleKernel
 import kotlin.math.abs
@@ -18,7 +18,7 @@ internal class SoundResampler(private val onSound: (samples: FloatArray, count: 
     private var historyStart = 0L
     private var nextOutput = 0.0
     private var made = 0L
-    private val chunk = FloatArray(SoundPrints.SAMPLE_RATE / 10)
+    private val chunk = FloatArray(Themeprint.SAMPLE_RATE / 10)
 
     override var starts = 0L
         private set
@@ -40,7 +40,7 @@ internal class SoundResampler(private val onSound: (samples: FloatArray, count: 
 
     private fun begin(sampleRate: Int, timeUs: Long) {
         starts++
-        if (rate != sampleRate || kernel == null) kernel = ResampleKernel.create(sampleRate, SoundPrints.SAMPLE_RATE)
+        if (rate != sampleRate || kernel == null) kernel = ResampleKernel.create(sampleRate, Themeprint.SAMPLE_RATE)
         rate = sampleRate
         startUs = timeUs
         received = 0
@@ -53,11 +53,11 @@ internal class SoundResampler(private val onSound: (samples: FloatArray, count: 
 
     private fun resample() {
         val kernel = kernel ?: return
-        val step = rate.toDouble() / SoundPrints.SAMPLE_RATE
+        val step = rate.toDouble() / Themeprint.SAMPLE_RATE
         var filled = 0
         fun handOn() {
             if (filled == 0) return
-            onSound(chunk, filled, startUs / 1e6 + made.toDouble() / SoundPrints.SAMPLE_RATE)
+            onSound(chunk, filled, startUs / 1e6 + made.toDouble() / Themeprint.SAMPLE_RATE)
             made += filled
             filled = 0
         }

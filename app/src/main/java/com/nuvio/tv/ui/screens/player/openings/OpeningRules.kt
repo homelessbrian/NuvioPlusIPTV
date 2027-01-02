@@ -33,8 +33,9 @@ internal object OpeningRules {
     /** Less of the opening than this isn't worth a skip. */
     const val SHORTEST_SKIP = 5.0
 
-    /** Two episodes that only sound the same for a shorter time may share something else. */
+    /** Two episodes that only sound the same for a shorter time may share something else, or a little less when they agree without a doubt. */
     const val SHORTEST_REPEAT = 30.0
+    const val SHORTEST_CLEAR_REPEAT = 25.0
 
     /** Times closer than this are the same. */
     const val SAME_TIMES = 2.0

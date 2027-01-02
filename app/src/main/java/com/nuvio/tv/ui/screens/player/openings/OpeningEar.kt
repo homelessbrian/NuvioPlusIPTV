@@ -13,6 +13,8 @@ internal class OpeningEar(
     onFound: (OpeningEar, HeardOpening, Basis) -> Unit,
     /** Everything there was to hear was heard. */
     private val onHeardAll: (OpeningEar) -> Unit,
+    /** The file's last seconds were heard; some of them may still come. Called once. */
+    private val onNearEnd: (OpeningEar) -> Unit,
 ) {
     private val listener = OpeningListener(episode) { opening, basis -> onFound(this, opening, basis) }
     private val decoder = AudioSyncDecoder(SoundResampler(::hear), SoundResampler(::hear), favoursSpeech = false)
@@ -21,6 +23,11 @@ internal class OpeningEar(
     @Volatile private var part = 0.0..-1.0
     @Volatile private var heardUntil = 0.0
     @Volatile private var hearsLoaded = false
+
+    /** How long the episode is, once that is known. */
+    @Volatile var duration = 0.0
+    private val isNearEnd get() = duration > 0 && heardUntil >= duration - OpeningMatcher.NEAR_END
+    private var wasNearEnd = false
 
     @Volatile
     var isFinished = false
@@ -70,6 +77,11 @@ internal class OpeningEar(
         if (!isFinished) decoder.afterwards { listener.refuse(places) }
     }
 
+    /** The file is over: what goes on until then ends with it. */
+    fun over() {
+        if (!isFinished) decoder.afterwards { listener.over() }
+    }
+
     /** What was found isn't it. */
     fun forget() = decoder.afterwards { listener.forgetOpening() }
 
@@ -85,6 +97,8 @@ internal class OpeningEar(
         isFinished = true
         decoder.discontinuity()
         decoder.afterwards {
+            if (isNearEnd) listener.over()
+            listener.duration = duration.takeIf { it > 0 }
             then(listener)
             listener.close()
             decoder.release()
@@ -97,6 +111,10 @@ internal class OpeningEar(
         val hadAll = hasHeardAll
         heardUntil = listener.heardUntil
         if (!hadAll && hasHeardAll) onHeardAll(this)
+        if (isNearEnd && !wasNearEnd) {
+            wasNearEnd = true
+            onNearEnd(this)
+        }
     }
 
     private companion object {

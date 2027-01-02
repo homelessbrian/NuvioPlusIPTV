@@ -14,7 +14,7 @@ import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.domain.model.Video
-import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.themeprint.Themeprint
 import com.nuvio.tv.ui.screens.player.NuvioMpvSurfaceView
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
 import com.nuvio.tv.ui.screens.player.allChapters
@@ -66,7 +66,7 @@ internal object OpeningSound {
     @Volatile
     private var active: OpeningSession? = null
 
-    fun isEnabled(settings: PlayerSettings) = settings.skipIntroEnabled && settings.recognizeOpenings && SoundPrints.isAvailable
+    fun isEnabled(settings: PlayerSettings) = settings.skipIntroEnabled && settings.recognizeOpenings && Themeprint.isAvailable
 
     fun wrapExtractors(factory: ExtractorsFactory): ExtractorsFactory = object : ExtractorsFactory {
         override fun createExtractors() = tapped().createExtractors()
@@ -316,6 +316,9 @@ private class OpeningSession(
     private var isOpeningOfOthers = false
     private var isEndingOfOthers = false
 
+    /** Only two episodes told the ending so far. They can share a scene near the end too, and the credits come after it. */
+    private var isEndingOpen = false
+
     /** What the viewer said doesn't fit, in this playback. */
     private val refusals = mutableListOf<OpeningContribution.Refusal>()
     private var openingBasis: Basis? = null
@@ -327,7 +330,7 @@ private class OpeningSession(
     private var mpvFileLength: () -> Long? = { null }
     private var mpvTrack = -1
 
-    private fun newEar() = OpeningEar(episode, ::postFound, ::postHeard)
+    private fun newEar() = OpeningEar(episode, ::postFound, ::postHeard, ::postNearEnd).also { it.duration = duration }
 
     fun start() {
         player?.addListener(this)
@@ -509,6 +512,7 @@ private class OpeningSession(
             ending?.finish()
             ending = null
             isEndingOfOthers = false
+            isEndingOpen = false
             listenForEnding()
         }
     }
@@ -526,6 +530,7 @@ private class OpeningSession(
         if (isLookedUp || seconds < 60) return
         isLookedUp = true
         duration = seconds
+        ears.forEach { it.duration = seconds }
         size = fileLength ?: mpvFileLength() ?: OpeningRules.fileSize(runtime.currentVideoSize, seconds)
         nameHash = SharedOpenings.nameHash(runtime.currentFilename)
         if (isFilm) lookUpPlace()
@@ -561,7 +566,7 @@ private class OpeningSession(
         runtime.recomputeMergedSkipIntervals()
     }
 
-    /** An ending is compared with the anime's songs, else with how the season's other episodes ended. */
+    /** An ending is compared with the anime's songs, else with how the season's other episodes end. */
     private fun listenForEnding() {
         val previous = library.saving
         listeningForEnding?.cancel()
@@ -642,7 +647,8 @@ private class OpeningSession(
         val marked = OpeningRules.marked(segments)
         opening.listen(if (hasOpenings) 0.0..min(OpeningRules.listeningEnd(marked), openingEnd ?: Double.MAX_VALUE) else NOTHING)
         val stretch = when {
-            !OpeningRules.hasMarkedEnding(segments) -> OpeningRules.endingStretch(duration).takeIf { hasEndings }
+            // Without anything to compare it with, it is kept for the next episode.
+            !OpeningRules.hasMarkedEnding(segments) -> OpeningRules.endingStretch(duration).takeIf { hasEndings || isEndingOfShow }
             isEndingOfShow -> OpeningRules.measuredEnding(segments, duration)?.let(OpeningRules::learningStretch)
             else -> null
         }
@@ -652,14 +658,22 @@ private class OpeningSession(
     /** Called on the ears' threads. */
     private fun postFound(ear: OpeningEar, found: HeardOpening, basis: Basis) {
         val isOfOthers = ear.isOfOtherEpisodes
-        scope.launch { if (!ear.isFinished) if (ear === opening) foundOpening(found, basis, isOfOthers) else foundEnding(found, isOfOthers) }
+        scope.launch { if (!ear.isFinished) if (ear === opening) foundOpening(found, basis, isOfOthers) else foundEnding(found, basis, isOfOthers) }
     }
 
     private fun postHeard(ear: OpeningEar) {
         scope.launch { if (!ear.isFinished && ear.hasHeardAll) if (ear === opening) finishOpening() else finishEnding() }
     }
 
-    private fun foundEnding(heard: HeardOpening, isOfOthers: Boolean) {
+    /** The loader and the decoder may still be at the last seconds. */
+    private fun postNearEnd(ear: OpeningEar) {
+        scope.launch {
+            delay(3_000)
+            ear.over()
+        }
+    }
+
+    private fun foundEnding(heard: HeardOpening, basis: Basis, isOfOthers: Boolean) {
         // Credits that are a little longer here than in the other episode are no scene after them.
         val isLast = isEndingOfShow && duration - heard.end < OpeningRules.SHORTEST_SCENE
         val found = OpeningRules.ending(if (isLast) heard.copy(end = duration) else heard, duration)
@@ -669,7 +683,10 @@ private class OpeningSession(
             return
         }
         isEndingOfOthers = isOfOthers
+        isEndingOpen = isEndingOfShow && basis != Basis.KNOWN
         show(found)
+        // The rest tells whether it stays so.
+        if (isEndingOpen) return
         keep(found)
         finishEnding()
     }
@@ -824,16 +841,24 @@ private class OpeningSession(
         }
     }
 
-    /** The same for an ending whose song nobody has: it was measured on this file, or another episode's told it. */
+    /**
+     * The same for an ending whose song nobody has: it was measured on this file, or another episode told it. While
+     * nobody knows it, how the last minutes sounded: the next episode ends like that too.
+     */
     private fun finishEnding() {
         val ear = ending?.takeUnless { it.isFinished } ?: return
         if (!isEndingOfShow) return ear.finish()
         val measured = OpeningRules.measuredEnding(segments, duration)
         val saved = library.startSaving()
         ear.finish { listener ->
-            val heard = OpeningRules.learned(listener.heard(), listener.basis, measured, isSure = true)
-            if (heard.isCertain && heard.heardOpeningSeconds >= OpeningListener.SHORTEST_PIECE) {
-                library.sounds.save(heard, emptyMap(), emptySet(), OpeningSoundStore.endings(show), season)
+            val sound = listener.heard()
+            val heard = OpeningRules.learned(sound, listener.basis, measured, isSure = true)
+            if (if (heard.opening == null) heard.isHeardToEnd else heard.heardOpeningSeconds >= OpeningListener.SHORTEST_PIECE) {
+                val isFound = sound.opening != null && heard.opening?.isSamePlace(sound.opening) == true
+                library.sounds.save(
+                    heard, if (isFound) listener.taught else emptyMap(), if (isFound && heard.isCertain) listener.agreeing else emptySet(),
+                    OpeningSoundStore.endings(show), season,
+                )
             }
             saved.complete()
         }
@@ -875,7 +900,7 @@ private class OpeningSession(
             segments.firstOrNull(OpeningRules::isOpening)?.takeUnless { isOpeningOfOthers && it.provider == OpeningRules.SOUND }, duration,
         )
         val ending = OpeningContribution.times(
-            segments.firstOrNull(OpeningRules::isEnding)?.takeUnless { isEndingOfOthers && it.provider == OpeningRules.SOUND }, duration,
+            segments.firstOrNull(OpeningRules::isEnding)?.takeUnless { (isEndingOfOthers || isEndingOpen) && it.provider == OpeningRules.SOUND }, duration,
         )
         val recap = OpeningContribution.times(segments.firstOrNull(OpeningRules::isRecap), duration)
         val refused = refusals.toList()

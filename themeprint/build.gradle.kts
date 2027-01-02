@@ -3,9 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Recognizes openings and endings by their sound (see src/main/cpp).
+// Themeprint recognizes openings and endings by their sound (see src/main/cpp).
 android {
-    namespace = "com.nuvio.tv.openings"
+    namespace = "com.nuvio.tv.themeprint"
     compileSdk = 36
     ndkVersion = "29.0.14206865"
 

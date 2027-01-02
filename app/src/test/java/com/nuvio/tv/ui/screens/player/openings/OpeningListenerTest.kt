@@ -1,6 +1,6 @@
 package com.nuvio.tv.ui.screens.player.openings
 
-import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.themeprint.Themeprint
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import kotlin.math.PI
 import kotlin.math.exp
@@ -18,7 +18,7 @@ import org.junit.Test
 /** With real sound, so only where the library is built for the machine the tests run on. */
 class OpeningListenerTest {
     @Before
-    fun libraryIsHere() = assumeTrue(SoundPrints.isAvailable)
+    fun libraryIsHere() = assumeTrue(Themeprint.isAvailable)
 
     /** Notes that never repeat, the same for the same seed. */
     private fun melody(seconds: Int, seed: Long, notes: Int = 8): FloatArray {
@@ -27,12 +27,12 @@ class OpeningListenerTest {
             state = state * 6_364_136_223_846_793_005 + 1_442_695_040_888_963_407
             return ((state ushr 33) % limit).toInt()
         }
-        val note = SoundPrints.SAMPLE_RATE / notes
-        val samples = FloatArray(seconds * SoundPrints.SAMPLE_RATE)
+        val note = Themeprint.SAMPLE_RATE / notes
+        val samples = FloatArray(seconds * Themeprint.SAMPLE_RATE)
         for (start in samples.indices step note) repeat(4) {
-            val frequency = 200 * 2.0.pow(next(48) / 12.0)
+            val frequency = 200 * 2.0.pow(next(4_800) / 1_200.0)
             for (index in start until min(start + note, samples.size)) {
-                val time = (index - start).toDouble() / SoundPrints.SAMPLE_RATE
+                val time = (index - start).toDouble() / Themeprint.SAMPLE_RATE
                 samples[index] += (0.15 * exp(-6 * time) * sin(2 * PI * frequency * time)).toFloat()
             }
         }
@@ -40,11 +40,11 @@ class OpeningListenerTest {
     }
 
     private fun OpeningListener.play(sound: FloatArray, from: Int = 0, to: Int = Int.MAX_VALUE) {
-        var at = from * SoundPrints.SAMPLE_RATE
-        val end = min(sound.size.toLong(), to.toLong() * SoundPrints.SAMPLE_RATE).toInt()
+        var at = from * Themeprint.SAMPLE_RATE
+        val end = min(sound.size.toLong(), to.toLong() * Themeprint.SAMPLE_RATE).toInt()
         while (at < end) {
             val part = sound.copyOfRange(at, min(at + 1_600, end))
-            hear(part, part.size, at.toDouble() / SoundPrints.SAMPLE_RATE)
+            hear(part, part.size, at.toDouble() / Themeprint.SAMPLE_RATE)
             at += part.size
         }
     }
@@ -127,7 +127,19 @@ class OpeningListenerTest {
         listener.play(sound, to = 60)
         listener.play(sound, from = 50)
         assertTimes(35.0, 75.0, listener.heard().opening)
-        assertEquals(sound.size.toDouble() / SoundPrints.SAMPLE_RATE, listener.heard().seconds, 0.01)
+        assertEquals(sound.size.toDouble() / Themeprint.SAMPLE_RATE, listener.heard().seconds, 0.01)
+    }
+
+    /** A song can play in a scene as well, and the first seconds of it say little about how well it agrees. */
+    @Test
+    fun `the same song later doesn't take its place`() {
+        val song = melody(40, 7)
+        val known = listen(1, emptyList(), melody(20, 1) + song + melody(20, 2)).heard().copy(opening = HeardOpening(20.0, 60.0))
+        val loud = melody(10, 11)
+        val first = FloatArray(song.size) { song[it] + if (it < loud.size) 4f * loud[it] else 0f }
+        val listener = listen(2, listOf(known), melody(35, 3) + first + melody(30, 4) + song + melody(20, 5))
+        assertEquals(Basis.KNOWN, listener.basis)
+        assertTimes(35.0, 75.0, listener.heard().opening)
     }
 
     /** What is sent is the opening's part of the episode, and another device knows it by that. */
@@ -154,7 +166,7 @@ class OpeningListenerTest {
         assertEquals(listOf(Basis.GUESSED, Basis.INHERITED), bases)
         assertTimes(35.0, 95.0, first.heard().opening, off = 0.5)
         // This season has a shorter cut of it.
-        val short = listen(1, listOf(last), melody(35, 3) + song.copyOf(40 * SoundPrints.SAMPLE_RATE) + melody(30, 4))
+        val short = listen(1, listOf(last), melody(35, 3) + song.copyOf(40 * Themeprint.SAMPLE_RATE) + melody(30, 4))
         assertEquals(Basis.GUESSED, short.basis)
         assertTimes(35.0, 75.0, short.heard().opening)
     }
@@ -174,7 +186,7 @@ class OpeningListenerTest {
             listener.close()
             return found
         }
-        assertTimes(12.0, 52.0, recaps(2, melody(12, 1) + recap.copyOf(12 * SoundPrints.SAMPLE_RATE)).single())
+        assertTimes(12.0, 52.0, recaps(2, melody(12, 1) + recap.copyOf(12 * Themeprint.SAMPLE_RATE)).single())
         // The sound came from the database only after it was played.
         assertTimes(12.0, 52.0, recaps(2, melody(12, 1) + recap + story, isLate = true).single())
         assertTrue("another episode has another one", recaps(3, melody(40, 11) + story).isEmpty())
@@ -220,7 +232,7 @@ class OpeningListenerTest {
         // Its refrain comes twice, and heard alone that would tell a place 20 s beside it.
         val scene = melody(10, 22) + melody(10, 21) + melody(10, 23) + melody(10, 21)
         val song = melody(40, 7, notes = 7)
-        fun silence(seconds: Int) = FloatArray(seconds * SoundPrints.SAMPLE_RATE)
+        fun silence(seconds: Int) = FloatArray(seconds * Themeprint.SAMPLE_RATE)
         fun known(episode: Int, sound: FloatArray) =
             listen(episode, emptyList(), silence(20) + sound + silence(20)).heard().copy(opening = HeardOpening(20.0, 60.0))
         val others = listOf(known(1, scene), known(3, song))

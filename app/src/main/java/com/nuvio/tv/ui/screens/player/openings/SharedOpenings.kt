@@ -24,13 +24,19 @@ internal data class OpeningEpisode(val show: String, val season: Int, val episod
 /**
  * What viewers shared about a show: `data/shared/<show>.json`, and `data/anonymous/<show>.json` for those
  * without an account. Nuvio for Apple TV reads and writes the same files.
+ *
+ * @property openings how the openings sound, in the format of ShazamKit: for those who can't read another one.
+ * @property prints the same ones in this app's own format, and what is known only in it. Null in an older file.
  */
 @Serializable
 internal data class SharedOpenings(
     val files: List<File> = emptyList(),
     val openings: List<Learned> = emptyList(),
+    val prints: List<Learned>? = null,
     val recaps: List<Recap> = emptyList(),
 ) {
+    val known: List<Learned> get() = prints ?: openings
+
     enum class Kind(val folder: String, val provider: String) {
         ACCOUNTS("shared", OpeningRules.SHARED),
         ANONYMOUS("anonymous", OpeningRules.ANONYMOUS),
@@ -84,7 +90,7 @@ internal data class SharedOpenings(
     }
 
     /** Openings to compare the season with. Only whole ones: these know where they are. */
-    fun sounds(season: Int): List<HeardEpisode> = openings.filter { it.season == season }.map { it.sound }
+    fun sounds(season: Int): List<HeardEpisode> = known.filter { it.season == season }.map { it.sound }
         .filter { it.hasWholeOpening && it.opening!!.length <= OpeningRules.LONGEST_OPENING }
 
     companion object {
@@ -105,7 +111,9 @@ internal data class SharedOpenings(
 
 /** How one episode's recap sounds in the releases viewers played: `data/recaps/shared/<show>-<season>-<episode>.json`. */
 @Serializable
-internal data class RecapSounds(val sounds: List<Sound> = emptyList()) {
+internal data class RecapSounds(val sounds: List<Sound> = emptyList(), val prints: List<Sound>? = null) {
+    val known: List<Sound> get() = prints ?: sounds
+
     @Serializable
     data class Sound(val sound: HeardEpisode, val language: String? = null)
 }

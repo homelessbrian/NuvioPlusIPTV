@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player.openings
 
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
+import kotlin.math.max
+import kotlin.math.min
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -63,7 +65,8 @@ class OpeningSoundStoreTest {
 
         fun told(other: HeardEpisode): List<OpeningMatcher.Finding> {
             val matcher = OpeningMatcher(listOf(other))
-            return (0..200).mapNotNull { matcher.add(it.toDouble(), if (it in 52..144) listOf(Hit(0, it + 7.0)) else emptyList()) }
+            fun strength(time: Int) = (min(time + 3.0, 146.0) - max(time.toDouble(), 53.2)) / 3
+            return (0..200).mapNotNull { matcher.add(it.toDouble(), if (it in 52..144) listOf(Hit(0, it + 7.0, strength(it))) else emptyList()) }
         }
         assertEquals(listOf(Basis.UNSURE), told(first.trimmed).map { it.basis })
         assertEquals(listOf(Basis.UNSURE, Basis.REPEATED), told(kept).map { it.basis })
@@ -162,7 +165,7 @@ class OpeningSoundStoreTest {
         }
         store.save(heardEpisode(3, 1300.0, 1340.0, ending).copy(isUnsure = true), emptyMap(), emptySet(), OpeningSoundStore.endings("tt1"), 2)
         val songs = store.loadEndings("tt1", 2, without = 2)
-        assertEquals(listOf(1, 10), songs.map { it.episode })
+        assertEquals("one that isn't certain helps in its own season", listOf(1, 3, 10), songs.map { it.episode })
         assertTrue(songs.all { it.isToldByBeginning })
         assertEquals(1, store.load("tt1", 2).size)
     }

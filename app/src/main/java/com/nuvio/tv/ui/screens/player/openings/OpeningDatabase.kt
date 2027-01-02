@@ -59,7 +59,7 @@ internal class OpeningDatabase(
     suspend fun recaps(show: String, season: Int, episode: Int): List<HeardEpisode> = SharedOpenings.Kind.entries.flatMap { kind ->
         if (shared(show, kind)?.recaps.orEmpty().none { it.season == season && it.episode == episode }) return@flatMap emptyList()
         val name = "$show-$season-$episode"
-        kept("$name.${kind.folder}", "data/recaps/${kind.folder}/$name.json", { decode(it, RecapSounds()) }, { DAY })?.sounds.orEmpty().map { it.sound }
+        kept("$name.${kind.folder}", "data/recaps/${kind.folder}/$name.json", { decode(it, RecapSounds()) }, { DAY })?.known.orEmpty().map { it.sound }
     }
 
     /** An anime's ready-made songs. */

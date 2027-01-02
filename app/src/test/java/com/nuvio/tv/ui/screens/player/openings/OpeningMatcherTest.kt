@@ -4,6 +4,7 @@ import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Finding
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
 import kotlin.math.max
+import kotlin.math.min
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,13 +21,14 @@ class OpeningMatcherTest {
 
         /** Enough of it is in the window that begins at [time]. */
         fun isIn(time: Double) = time >= from - (OpeningMatcher.WINDOW - OpeningMatcher.OVERLAP) && time <= to - OpeningMatcher.OVERLAP
+        fun strength(time: Double) = (min(time + OpeningMatcher.WINDOW, to) - max(time, from)) / OpeningMatcher.WINDOW
     }
 
     private class Told(val at: Double, val finding: Finding)
 
     private fun OpeningMatcher.listen(vararg same: Same, from: Int = 0, to: Int = 400): List<Told> = (from..to).mapNotNull { second ->
         val time = second.toDouble()
-        add(time, same.filter { it.isIn(time) }.map { Hit(it.episode, time - it.shift) })?.let { Told(time, it) }
+        add(time, same.filter { it.isIn(time) }.map { Hit(it.episode, time - it.shift, it.strength(time)) })?.let { Told(time, it) }
     }
 
     private fun List<Told>.openings() = map { it.finding.opening }
@@ -80,7 +82,7 @@ class OpeningMatcherTest {
     @Test
     fun `an opening with a longer middle ends later`() {
         val known = heardEpisode(1, opening = opening(75, 141))
-        val parts = arrayOf(Same(91, 118, 14.5), Same(128, 159, 17.8))
+        val parts = arrayOf(Same(94, 118, 14.5), Same(128, 159, 17.8))
         var found = OpeningMatcher(listOf(known)).listen(*parts)
         assertEquals(listOf(opening(89.5, 155.5), opening(89.5, 158.8)), found.openings())
         assertEquals(listOf(false, true), found.map { it.finding.isCorrection })
@@ -97,9 +99,9 @@ class OpeningMatcherTest {
     @Test
     fun `two episodes tell an opening with another middle`() {
         fun listen(vararg same: Same, to: Int = 400) = OpeningMatcher(listOf(heardEpisode(1))).listen(*same, to = to)
-        var found = listen(Same(91, 118, 14.5), Same(128, 159, 17.8))
-        assertTimes(91.0, 159.0, found.single().finding.opening)
-        assertTimes(76.5, 141.2, found.single().finding.taught)
+        var found = listen(Same(94, 118, 14.5), Same(128, 159, 17.8))
+        assertTimes(94.0, 159.0, found.single().finding.opening)
+        assertTimes(79.5, 141.2, found.single().finding.taught)
         // The first part is long enough on its own, but its end isn't the opening's: the rest is waited for.
         found = listen(Same(52, 101, 10), Same(106, 161, 14))
         assertEquals(listOf(opening(52, 161)), found.openings())
@@ -147,6 +149,54 @@ class OpeningMatcherTest {
         assertEquals(156.0, found.last().finding.opening.end, 0.1)
         found = OpeningMatcher(listOf(heardEpisode(1))).listen(*parts)
         assertEquals(listOf(opening(67, 156)), found.openings())
+    }
+
+    /** As the night's shows had it: a beat that is alike, wind, and a scene told again. */
+    @Test
+    fun `what agrees a little is no opening`() {
+        fun listen(strength: Double, shift: Double, other: HeardEpisode = heardEpisode(1, to = 2_000.0)) =
+            OpeningMatcher(listOf(other)).let { matcher ->
+                (0..1_300).mapNotNull { matcher.add(it.toDouble(), if (it in 1_200..1_260) listOf(Hit(0, it - shift, strength)) else emptyList()) }
+            }
+        assertEquals(1, listen(0.5, shift = 100.0).size)
+        assertTrue(listen(0.06, shift = 100.0).isEmpty())
+        assertTrue("known, but not here", listen(0.06, 100.0, heardEpisode(1, to = 2_000.0, opening = opening(1_100, 1_160))).isEmpty())
+        val early = OpeningMatcher(listOf(heardEpisode(1, to = 2_000.0)))
+        assertTrue("a recap of a later scene", early.listen(Same(20, 80, -780), to = 100).isEmpty())
+    }
+
+    /** The edge windows are only partly in it, and agree that much less. */
+    @Test
+    fun `the edges are told by how much agrees there`() {
+        for (off in listOf(0.0, 0.3, 0.5, 0.8)) {
+            val found = OpeningMatcher(listOf(heardEpisode(1))).listen(Same(200 + off, 290 - off, 100.0)).single().finding
+            assertTimes(200 + off, 290 - off, found.opening, off = 0.35)
+        }
+    }
+
+    @Test
+    fun `an ending goes on until both episodes are over`() {
+        val other = heardEpisode(1, 1_000.0, 1_400.0)
+        fun heard(other: HeardEpisode) = OpeningMatcher(listOf(other)).let { matcher ->
+            matcher.listen(Same(1_450, 1_500, 100), from = 1_100, to = 1_497) to matcher.finish()
+        }
+        assertEquals("somebody left there", emptyList<Finding>(), heard(other).second)
+        val (before, after) = heard(other.copy(duration = 1_400.0))
+        assertTrue(before.isEmpty())
+        assertTimes(1_450.0, 1_500.0, after.single().opening)
+        assertTimes(1_350.0, 1_400.0, after.single().taught)
+    }
+
+    /** A film plays at 24 frames a second here and at 25 there. */
+    @Test
+    fun `an opening at another speed ends where it does`() {
+        val speed = 25 * 1001 / 24_000.0
+        val matcher = OpeningMatcher(listOf(heardEpisode(1, opening = opening(100, 190))))
+        val found = (0..400).mapNotNull { second ->
+            val there = 100 + (second - 200) * speed
+            matcher.add(second.toDouble(), if (there in 98.0..189.0) listOf(Hit(0, there, 0.8, speed)) else emptyList())
+        }
+        assertTimes(200.0, 200 + 90 / speed, found.last().opening, off = 0.3)
     }
 
     @Test

@@ -1,1 +1,0 @@
--keep class com.nuvio.tv.openings.SoundNative { *; }

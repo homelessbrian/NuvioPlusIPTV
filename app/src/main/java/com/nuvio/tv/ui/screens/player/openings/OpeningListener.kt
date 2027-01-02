@@ -1,13 +1,14 @@
 package com.nuvio.tv.ui.screens.player.openings
 
-import com.nuvio.tv.openings.SoundPrints
-import com.nuvio.tv.openings.SoundFinder
-import com.nuvio.tv.openings.SoundPrint
+import com.nuvio.tv.themeprint.SoundFinder
+import com.nuvio.tv.themeprint.SoundPrint
+import com.nuvio.tv.themeprint.Themeprint
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Finding
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
 import kotlin.io.encoding.Base64
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -26,7 +27,7 @@ internal class OpeningListener(
 
         /** Where the next window to compare begins. */
         var next = 0.0
-        val seconds get() = samples.toDouble() / SoundPrints.SAMPLE_RATE
+        val seconds get() = samples.toDouble() / Themeprint.SAMPLE_RATE
         val end get() = start + seconds
     }
 
@@ -58,6 +59,12 @@ internal class OpeningListener(
     /** What the opening stands on, once there is one. */
     var basis: Basis? = null
         private set
+
+    /** How well the episodes that told it agree there. */
+    private var strength = 1.0
+
+    /** How long the episode is, once that is known. */
+    var duration: Double? = null
 
     /** What was found is a song listed for other episodes of the anime. */
     @Volatile
@@ -141,7 +148,7 @@ internal class OpeningListener(
 
     private fun compareWithRecap(stretch: Stretch, from: Double) {
         val search = recap ?: return
-        val hits = search.finder.look(stretch.print, from, OpeningMatcher.WINDOW).map { Hit(it.sound, it.time) }
+        val hits = search.finder.hits(stretch, from)
         val found = search.matcher.add(stretch.start + from, hits) ?: return
         recap = null
         search.finder.close()
@@ -154,7 +161,7 @@ internal class OpeningListener(
         }
     }
 
-    /** [count] samples at [SoundPrints.SAMPLE_RATE] that begin at [time], in seconds of the episode. */
+    /** [count] samples at [Themeprint.SAMPLE_RATE] that begin at [time], in seconds of the episode. */
     fun hear(samples: FloatArray, count: Int, time: Double) {
         var stretch = stretches.lastOrNull()
         var skipped = 0
@@ -162,7 +169,7 @@ internal class OpeningListener(
             stretch = begin(time) ?: return
         } else if (time < stretch.end - GAP) {
             // A step back mostly lands in what was heard ahead, and the sound goes on from there.
-            skipped = ((stretch.end - time) * SoundPrints.SAMPLE_RATE).roundToInt()
+            skipped = ((stretch.end - time) * Themeprint.SAMPLE_RATE).roundToInt()
             if (skipped >= count) return
         }
         stretch.print.hear(samples, skipped, count - skipped)
@@ -188,17 +195,24 @@ internal class OpeningListener(
     }
 
     private fun compare(stretch: Stretch, from: Double) {
-        val hits = finder?.look(stretch.print, from, OpeningMatcher.WINDOW).orEmpty()
-        matcher.add(stretch.start + from, hits.map { Hit(it.sound, it.time) })?.let { take(it, stretch.start + from) }
+        matcher.add(stretch.start + from, finder?.hits(stretch, from).orEmpty())?.let { take(it, stretch.start + from) }
         // Nobody knows where another season's opening ends here while it goes on.
         heardEnd = found.opening?.takeIf { basis == Basis.GUESSED }?.let(matcher::heardEnd)
+    }
+
+    private fun SoundFinder.hits(stretch: Stretch, from: Double) =
+        look(stretch.print, from, OpeningMatcher.WINDOW).map { Hit(it.sound, it.time, it.strength, it.speed) }
+
+    /** The file is over, not only left. */
+    fun over() {
+        if (basis != Basis.KNOWN) matcher.finish().forEach { take(it, heardUntil) }
     }
 
     /** How the episode sounded so far. */
     fun heard(): HeardEpisode {
         val pieces = (oldPieces + stretches.flatMap(::pieces)).sortedBy { it.start }
         // Heard before a step back: once is enough.
-        return found.copy(pieces = pieces.fold(emptyList()) { kept, piece ->
+        return found.copy(duration = duration, pieces = pieces.fold(emptyList()) { kept, piece ->
             if (found.copy(pieces = kept).covers(piece.start, piece.end)) kept else kept + piece
         })
     }
@@ -207,9 +221,10 @@ internal class OpeningListener(
         val pieces = mutableListOf<HeardEpisode.Piece>()
         var from = 0.0
         while (stretch.seconds - from >= SHORTEST_PIECE) {
-            val seconds = min(PIECE_SECONDS, stretch.seconds - from)
+            val left = stretch.seconds - from
+            val seconds = if (left < PIECE_SECONDS + SHORTEST_PIECE) left else PIECE_SECONDS
             stretch.print.cut(from, seconds)?.let { pieces += HeardEpisode.Piece(stretch.start + from, seconds, Base64.encode(it)) }
-            from += PIECE_SECONDS
+            from += seconds
         }
         return pieces
     }
@@ -243,8 +258,11 @@ internal class OpeningListener(
             return onFound(finding.opening, finding.basis)
         }
         // The weaker one is good until a better one comes.
-        val isBetter = basis?.let { it < finding.basis } ?: true
         val isElsewhere = found.opening?.isSamePlace(finding.opening) == false
+        // A scene told again is in both episodes as well, under other sounds: the opening itself agrees far better.
+        val isStronger = basis == finding.basis && (isElsewhere || basis == Basis.REPEATED) &&
+            finding.strength >= OpeningMatcher.MUCH_STRONGER * max(strength, known?.let(matcher::strength) ?: 0.0)
+        val isBetter = isStronger || basis?.let { it < finding.basis } ?: true
         if (isBetter && isElsewhere) taught = emptyMap()
         if (finding.taught != null && (isBetter || !isElsewhere)) taught = taught + (other.episode to finding.taught)
         if (!isBetter) return
@@ -253,6 +271,7 @@ internal class OpeningListener(
         // One of the two watched again is no third episode.
         if (finding.basis == Basis.KNOWN && told.isNotEmpty() && together.size < 3) return
         basis = finding.basis
+        strength = finding.strength
         isOfOtherEpisodes = finding.isOfOtherEpisodes
         agreeing = together
         found = found.copy(
@@ -290,7 +309,7 @@ internal class OpeningListener(
         const val SHORTEST_PIECE = 5.0
 
         /** A point is told once it is heard what comes after it. */
-        const val SETTLING = 0.5
+        const val SETTLING = 0.2
 
         /** What the sound's times may be off, in seconds. */
         private const val GAP = 0.05

@@ -127,6 +127,20 @@ class OpeningSharingTest {
         assertEquals(listOf("data/shared/tt1.json", "data/shared/tt1.json", "data/anonymous/tt1.json").distinct(), asked.distinct())
     }
 
+    /** Those in the other format stay for those who can read no other, and the same ones are there in this app's. */
+    @Test
+    fun `this app's own fingerprints go before the same ones of ShazamKit`() = runBlocking {
+        fun learned(episode: Int, signature: String) =
+            """{"season":1,"sound":{"episode":$episode,"pieces":[{"start":60,"duration":131.5,"signature":"$signature"}],"opening":{"start":100.5,"end":190.5}}}"""
+        val both = """{"files":[],"openings":[${learned(2, "AQ==")}],"prints":[${learned(2, "Ag==")},${learned(3, "Aw==")}]}"""
+        val sounds = OpeningDatabase(folder.root) { path -> both.takeIf { path == "data/shared/tt1.json" } }.sounds("tt1", 1)
+        assertEquals(listOf(2 to "Ag==", 3 to "Aw=="), sounds.map { it.episode to it.pieces.single().signature })
+        val withSound = finding.copy(learned = SharedOpenings.song(1, 90.0, "AQ=="), ending = null)
+        val many = shared(songs = 4).openings
+        assertEquals("nobody has it in this format", withSound, withSound.adding(SharedOpenings(openings = many, prints = emptyList()), null))
+        assertNull(withSound.adding(SharedOpenings(prints = many), null)?.learned)
+    }
+
     @Test
     fun `a day passes before a file is asked for again, and an old one is better than none`() = runBlocking {
         var asked = 0

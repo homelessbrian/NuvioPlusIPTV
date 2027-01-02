@@ -21,7 +21,7 @@ internal data class HeardOpening(val start: Double, val end: Double) {
 
 /**
  * How the beginning of one episode sounded, to know the same opening in other episodes. Only its
- * fingerprints are kept (about 11 KB a minute); no sound can be made from them.
+ * fingerprints are kept (about 10 KB a minute); no sound can be made from them.
  */
 @Serializable
 internal data class HeardEpisode(
@@ -29,6 +29,8 @@ internal data class HeardEpisode(
     val pieces: List<Piece> = emptyList(),
     /** Null while nothing has told where it is. */
     val opening: HeardOpening? = null,
+    /** How long the episode is, when that is known: what it ends with may be over because the episode is. */
+    val duration: Double? = null,
     /** Only a community database or another viewer told where it is, or an episode like that did. */
     val isUnsure: Boolean = false,
     /** Two episodes told it together, and it's none of the season's ready-made ones: a dub's own song. */
@@ -71,6 +73,9 @@ internal data class HeardEpisode(
     val isCertain: Boolean get() = hasSureOpening && sameIn == null
 
     val seconds: Double get() = pieces.sumOf { it.duration }
+
+    /** Its sound is over because the episode is, and not because somebody left. */
+    val isHeardToEnd: Boolean get() = duration?.let { end -> pieces.any { it.end >= end - OpeningMatcher.NEAR_END } } == true
 
     /** Seconds of the opening that were heard: what the next episodes are compared with. */
     val heardOpeningSeconds: Double

@@ -5,8 +5,8 @@ package com.nuvio.tv.ui.screens.player.openings
 import androidx.media3.common.Format
 import androidx.media3.extractor.ogg.OggExtractor
 import com.nuvio.tv.BuildConfig
-import com.nuvio.tv.openings.SoundPrint
-import com.nuvio.tv.openings.SoundPrints
+import com.nuvio.tv.themeprint.SoundPrint
+import com.nuvio.tv.themeprint.Themeprint
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSampleSink
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncDecoder
 import java.io.File
@@ -135,7 +135,7 @@ internal class AnimeThemes(
             var seconds = 0.0
             val resampler = SoundResampler { samples, count, _ ->
                 print.hear(samples, 0, count)
-                seconds += count.toDouble() / SoundPrints.SAMPLE_RATE
+                seconds += count.toDouble() / Themeprint.SAMPLE_RATE
             }
             val decoder = AudioSyncDecoder(resampler, resampler, favoursSpeech = false)
             val made = CompletableDeferred<AnimeSongs.Sound?>()
