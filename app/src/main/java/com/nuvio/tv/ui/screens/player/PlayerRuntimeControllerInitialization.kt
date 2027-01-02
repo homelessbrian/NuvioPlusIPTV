@@ -356,6 +356,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             mpvHi10pGnextSoftwareFallbackEnabledSetting =
                 playerSettings.mpvHi10pGnextSoftwareFallbackEnabled
             mpvHardwareDecodeModeSetting = playerSettings.mpvHardwareDecodeMode
+            mpvOpeningSettings = playerSettings
             // Media3 opens document-provider URIs through Android's persisted grant.
             var effectiveInternalPlayerEngine = if (documentDownload) InternalPlayerEngine.EXOPLAYER
                 else overrideInternalPlayerEngine ?: playerSettings.internalPlayerEngine

@@ -1544,6 +1544,10 @@
     <string name="skip_intro">Hoppa över intro</string>
     <string name="skip_ending">Hoppa över avslutning</string>
     <string name="skip_recap">Hoppa över sammanfattning</string>
+    <string name="skip_hold_to_refuse">Håll in om det inte stämmer</string>
+    <string name="skip_opening_does_not_fit">Introt stämmer inte</string>
+    <string name="skip_ending_does_not_fit">Slutet stämmer inte</string>
+    <string name="skip_time_does_not_fit">Stämmer inte</string>
     <string name="skip_generic">Hoppa över</string>
     <string name="display_mode_refresh">Uppdateringsfrekvens</string>
     <string name="display_mode_resolution">Upplösning</string>

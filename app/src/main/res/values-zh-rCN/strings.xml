@@ -1900,6 +1900,10 @@
     <string name="skip_intro">跳过片头</string>
     <string name="skip_ending">跳过片尾</string>
     <string name="skip_recap">跳过前情提要</string>
+    <string name="skip_hold_to_refuse">不匹配时请长按</string>
+    <string name="skip_opening_does_not_fit">片头时间不匹配</string>
+    <string name="skip_ending_does_not_fit">片尾时间不匹配</string>
+    <string name="skip_time_does_not_fit">时间不匹配</string>
     <string name="skip_generic">跳过</string>
     <string name="display_mode_refresh">刷新率</string>
     <string name="display_mode_resolution">分辨率</string>

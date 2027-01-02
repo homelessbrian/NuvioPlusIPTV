@@ -17,6 +17,7 @@ import androidx.media3.extractor.SniffFailure
 import androidx.media3.extractor.TrackOutput
 import com.nuvio.tv.ui.screens.player.RewrappableExtractor
 import java.io.EOFException
+import java.nio.ByteBuffer
 
 /** Receives compressed audio samples as the player downloads and demuxes them, ahead of playback. */
 internal interface AudioSampleSink {
@@ -28,6 +29,9 @@ internal interface AudioSampleSink {
 
     /** The extractor was repositioned (seek or reload); sample times jump. */
     fun onDiscontinuity()
+
+    /** The size of the file the samples come from, as soon as its server tells. */
+    fun onLength(bytes: Long) = Unit
 }
 
 /**
@@ -52,6 +56,8 @@ private class AudioTapExtractor(
     private val delegate: Extractor,
     private val sink: AudioSampleSink,
 ) : RewrappableExtractor {
+    private var length = C.LENGTH_UNSET.toLong()
+
     override val wrappedExtractor: Extractor get() = delegate
     override fun rewrap(inner: Extractor): Extractor = AudioTapExtractor(inner, sink)
 
@@ -61,7 +67,13 @@ private class AudioTapExtractor(
 
     override fun init(output: ExtractorOutput) = delegate.init(AudioTapExtractorOutput(output, sink))
 
-    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = delegate.read(input, seekPosition)
+    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
+        if (input.length != length) {
+            length = input.length
+            if (length > 0) sink.onLength(length)
+        }
+        return delegate.read(input, seekPosition)
+    }
 
     override fun seek(position: Long, timeUs: Long) {
         sink.onDiscontinuity()
@@ -149,7 +161,13 @@ private class AudioTapTrackOutput(
                 cryptoData == null && flags and UNSUPPORTED_FLAGS == 0
             if (usable) {
                 try {
-                    sink.onSample(currentFormat!!, timeUs, pending, sampleStart, size)
+                    if (flags and C.BUFFER_FLAG_HAS_SUPPLEMENTAL_DATA == 0) {
+                        sink.onSample(currentFormat!!, timeUs, pending, sampleStart, size)
+                    } else if (size > SIZE_BYTES) {
+                        // Opus in a Matroska block group: its size, the sample, and what to leave out at its end.
+                        val sampleSize = ByteBuffer.wrap(pending, sampleStart, SIZE_BYTES).int
+                        if (sampleSize in 1..size - SIZE_BYTES) sink.onSample(currentFormat!!, timeUs, pending, sampleStart + SIZE_BYTES, sampleSize)
+                    }
                 } catch (_: Throwable) {
                     // Never let sync analysis disturb playback.
                 }
@@ -199,7 +217,8 @@ private class AudioTapTrackOutput(
     }
 
     companion object {
-        private const val UNSUPPORTED_FLAGS = C.BUFFER_FLAG_ENCRYPTED or C.BUFFER_FLAG_HAS_SUPPLEMENTAL_DATA
+        private const val UNSUPPORTED_FLAGS = C.BUFFER_FLAG_ENCRYPTED
         private const val MAX_PENDING_BYTES = 8 * 1024 * 1024
+        private const val SIZE_BYTES = 4
     }
 }

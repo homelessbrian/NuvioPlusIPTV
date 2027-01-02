@@ -1543,6 +1543,10 @@
     <string name="skip_intro">Пропустити заставку</string>
     <string name="skip_ending">Пропустити титри</string>
     <string name="skip_recap">Пропустити рекап</string>
+    <string name="skip_hold_to_refuse">Утримуй, якщо не збігається</string>
+    <string name="skip_opening_does_not_fit">Заставка не збігається</string>
+    <string name="skip_ending_does_not_fit">Кінцівка не збігається</string>
+    <string name="skip_time_does_not_fit">Не збігається</string>
     <string name="skip_generic">Пропустити</string>
     <string name="display_mode_refresh">Оновлення</string>
     <string name="display_mode_resolution">Роздільна здатність</string>

@@ -2209,6 +2209,10 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="skip_intro">Saltar introducción</string>
     <string name="skip_ending">Saltar créditos</string>
     <string name="skip_recap">Saltar resumen</string>
+    <string name="skip_hold_to_refuse">Mantén pulsado si no encaja</string>
+    <string name="skip_opening_does_not_fit">La introducción no encaja</string>
+    <string name="skip_ending_does_not_fit">El final no encaja</string>
+    <string name="skip_time_does_not_fit">No encaja</string>
     <string name="skip_generic">Saltar</string>
     <string name="display_mode_refresh">Actualizar</string>
     <string name="display_mode_resolution">Resolución</string>

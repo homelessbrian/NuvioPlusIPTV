@@ -2157,6 +2157,10 @@
     <string name="skip_intro">Saltar intro</string>
     <string name="skip_ending">Omitir Final</string>
     <string name="skip_recap">Omitir Resumen</string>
+    <string name="skip_hold_to_refuse">Mantén presionado si no coincide</string>
+    <string name="skip_opening_does_not_fit">La intro no coincide</string>
+    <string name="skip_ending_does_not_fit">El final no coincide</string>
+    <string name="skip_time_does_not_fit">No coincide</string>
     <string name="skip_generic">Omitir</string>
     <string name="display_mode_refresh">Refrescar</string>
     <string name="display_mode_resolution">Resolución</string>

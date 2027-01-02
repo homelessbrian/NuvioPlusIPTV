@@ -2186,6 +2186,10 @@
     <string name="skip_intro">Preskoči uvod</string>
     <string name="skip_ending">Preskoči kraj</string>
     <string name="skip_recap">Preskoči rekapitulaciju</string>
+    <string name="skip_hold_to_refuse">Drži ako se ne poklapa</string>
+    <string name="skip_opening_does_not_fit">Uvod se ne poklapa</string>
+    <string name="skip_ending_does_not_fit">Kraj se ne poklapa</string>
+    <string name="skip_time_does_not_fit">Ne poklapa se</string>
     <string name="skip_generic">Preskoči</string>
     <string name="display_mode_refresh">Osvežavanje</string>
     <string name="display_mode_resolution">Rezolucija</string>

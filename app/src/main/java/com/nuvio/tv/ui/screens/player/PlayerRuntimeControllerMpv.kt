@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import android.util.Log
 import androidx.media3.exoplayer.SeekParameters
 import com.nuvio.tv.data.local.InternalPlayerEngine
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
@@ -34,7 +35,7 @@ internal fun PlayerRuntimeController.attachMpvView(view: NuvioMpvSurfaceView?) {
         currentHeaders = effectiveHeaders
         mpvLastRequestedStartPositionMs = 0L
         mpvLastRequestedStartPercent = null
-        view.setMedia(currentStreamUrl, effectiveHeaders)
+        view.setMedia(currentStreamUrl, effectiveHeaders, recordTo = OpeningSound.start(this, view, startsAtBeginning = true))
         watchStatsMpvMediaRequested = true
         view.setPlaybackSpeed(_uiState.value.playbackSpeed)
         view.applyAudioAmplificationDb(_uiState.value.audioAmplificationDb)
@@ -154,7 +155,12 @@ internal fun PlayerRuntimeController.initializeMpvPlayer(
             ?.progressPercent
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
         mpvLastRequestedStartPercent = initialResumePercent
-        view.setMedia(url, effectiveHeaders, initialResumePosition, initialResumePercent)
+        // Before the new file: this ends what listened to the last one.
+        clearChapterSkipState()
+        view.setMedia(
+            url, effectiveHeaders, initialResumePosition, initialResumePercent,
+            recordTo = OpeningSound.start(this, view, startsAtBeginning = initialResumePosition <= 0L && initialResumePercent == null)
+        )
         watchStatsMpvMediaRequested = true
         playbackAnalyticsDiagnostics.recordRawEventLine(
             "PLAYER_INIT: engine=MPV host=${url.safeMpvTraceHost()} " +
@@ -199,7 +205,6 @@ internal fun PlayerRuntimeController.initializeMpvPlayer(
                 showChaptersPanel = false
             )
         }
-        clearChapterSkipState()
         recomputeMergedSkipIntervals()
         cancelPauseOverlay()
         startProgressUpdates()

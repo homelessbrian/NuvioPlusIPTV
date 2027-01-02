@@ -770,6 +770,10 @@
     <string name="skip_intro">इंट्रो स्किप करें</string>
     <string name="skip_ending">एंडिंग स्किप करें</string>
     <string name="skip_recap">रिकैप स्किप करें</string>
+    <string name="skip_hold_to_refuse">मेल न खाए तो दबाए रखें</string>
+    <string name="skip_opening_does_not_fit">इंट्रो मेल नहीं खाता</string>
+    <string name="skip_ending_does_not_fit">एंडिंग मेल नहीं खाती</string>
+    <string name="skip_time_does_not_fit">मेल नहीं खाता</string>
     <string name="skip_generic">स्किप करें</string>
     <string name="display_mode_refresh">रिफ्रेश</string>
     <string name="display_mode_resolution">रिज़ॉल्यूशन</string>

@@ -34,11 +34,25 @@ internal class OpeningSoundStore(private val folder: File) {
     /** The other seasons' certain openings, the nearest season first. */
     fun load(show: String, otherSeasons: List<Int>): List<HeardEpisode> = ofOtherSeasons(otherSeasons) { load(show, it) }
 
+    /**
+     * What the endings of this season and of the one before sounded like, for another episode to be compared with. Where nobody
+     * knows the ending of an episode of this season, how all of its last minutes sounded.
+     */
+    fun loadEndings(show: String, season: Int, without: Int): List<HeardEpisode> =
+        load(endings(show), season).filter { it.episode != without }.plus(if (season > 1) load(endings(show), season - 1).filter { it.isCertain } else emptyList())
+            .map { (if (it.isCertain) it.trimmed else it).copy(isToldByBeginning = it.opening != null) }
+
     fun save(heard: HeardEpisode, taught: Map<Int, HeardOpening>, proven: Set<Int>, show: String, season: Int) {
         val episodes = merged(load(show, season), heard, taught, proven)
         if (episodes.isEmpty()) return
         file(show, season).replaceText(OpeningJson.encodeToString(episodes))
         folder.prune(MOST_SEASONS)
+    }
+
+    /** What was learned from an episode doesn't fit. When its sound told it, neither does what only two episodes told. */
+    fun forget(episode: Int, andPairs: Boolean, show: String, season: Int) {
+        val left = load(show, season).filter { it.episode != episode && !(andPairs && it.sameIn != null) }
+        if (left.isEmpty()) file(show, season).delete() else file(show, season).replaceText(OpeningJson.encodeToString(left))
     }
 
     private fun file(show: String, season: Int) = File(folder, sha256("$show:$season").take(24) + ".json")
@@ -49,7 +63,13 @@ internal class OpeningSoundStore(private val folder: File) {
 
         /** Without an opening they only wait for the next episode to be compared with. */
         const val MOST_UNKNOWN = 2
-        private const val MOST_SEASONS = 100
+        private const val MOST_SEASONS = 200
+
+        /** Of an episode without an opening, heard in parts. */
+        private const val MOST_UNKNOWN_PIECES = 20
+
+        /** The endings of a show without ready-made songs stand beside its openings. */
+        fun endings(show: String) = "$show#ending"
 
         /**
          * The last two of a season, and three seasons of them, are enough to try: most shows change their
@@ -70,9 +90,31 @@ internal class OpeningSoundStore(private val folder: File) {
 
         private val HeardEpisode.certainty get() = if (isCertain) (if (isInherited) 2 else 3) else if (hasSureOpening) 1 else 0
 
-        private val saysMore = compareBy<HeardEpisode>(
-            { it.opening != null }, { it.certainty }, { if (it.opening == null) it.seconds else it.heardOpeningSeconds },
-        )
+        private val saysMore = compareBy<HeardEpisode>({ it.certainty }, { it.heardOpeningSeconds })
+
+        /** Watched again, or gone on from the middle: what both times told of the episode. */
+        private fun combined(before: HeardEpisode?, heard: HeardEpisode): HeardEpisode? {
+            if (before == null || before.pieces.isEmpty()) return heard.takeIf { it.pieces.isNotEmpty() }
+            if (heard.pieces.isEmpty()) return before
+            val old = before.opening
+            val new = heard.opening
+            return when {
+                old == null && new == null -> heard.copy(pieces = filled(heard, before))
+                new == null -> before
+                old == null -> heard
+                // The opening is another one now.
+                !old.isSamePlace(new) && heard.heardOpeningSeconds >= OpeningListener.SHORTEST_PIECE -> heard
+                // The time that says more about it stays, and of two that say the same the last one.
+                else -> maxOf(heard, before, saysMore)
+            }
+        }
+
+        /** What was heard, with the parts only the time before heard. */
+        private fun filled(heard: HeardEpisode, before: HeardEpisode): List<HeardEpisode.Piece> {
+            val kept = heard.pieces.takeLast(MOST_UNKNOWN_PIECES)
+            val more = before.pieces.filterNot { heard.covers(it.start, it.end) }.sortedBy { it.start }
+            return (kept + more.takeLast(MOST_UNKNOWN_PIECES - kept.size)).sortedBy { it.start }
+        }
 
         /**
          * The season with this episode in it; the last ones come last. The opening of the [proven] episodes,
@@ -85,11 +127,9 @@ internal class OpeningSoundStore(private val folder: File) {
                 val opening = taught[one.episode]?.takeIf { !one.isCertain || one.isInherited } ?: return@map one
                 one.copy(opening = opening, isUnsure = false, sameIn = heard.sameIn, isInherited = false)
             }.map { one -> if (one.sameIn?.let(proven::containsAll) == true) one.copy(sameIn = null) else one }.toMutableList()
-            // Watched again, or gone on from the middle: the time that says more about the opening stays, and
-            // of two that say the same the last one.
             val before = episodes.firstOrNull { it.episode == heard.episode }
             episodes.removeAll { it.episode == heard.episode }
-            listOfNotNull(heard, before).filter { it.pieces.isNotEmpty() }.maxWithOrNull(saysMore)?.let(episodes::add)
+            combined(before, heard)?.let(episodes::add)
 
             // What only two episodes or a community database told may be wrong or a few seconds off: the next one
             // needs the rest to find the real one. It needs what is around another season's opening too.

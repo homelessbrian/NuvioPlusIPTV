@@ -2186,6 +2186,10 @@
     <string name="skip_intro">Intró átugrása</string>
     <string name="skip_ending">Stáblista átugrása</string>
     <string name="skip_recap">Összefoglaló átugrása</string>
+    <string name="skip_hold_to_refuse">Tartsd nyomva, ha nem passzol</string>
+    <string name="skip_opening_does_not_fit">Az intró nem passzol</string>
+    <string name="skip_ending_does_not_fit">A befejezés nem passzol</string>
+    <string name="skip_time_does_not_fit">Nem passzol</string>
     <string name="skip_generic">Átugrás</string>
     <string name="display_mode_refresh">Frissítés</string>
     <string name="display_mode_resolution">Felbontás</string>

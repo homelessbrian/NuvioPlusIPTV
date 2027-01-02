@@ -2194,6 +2194,10 @@
     <string name="skip_intro">Passer l’intro</string>
     <string name="skip_ending">Passer le générique de fin</string>
     <string name="skip_recap">Passer le résumé</string>
+    <string name="skip_hold_to_refuse">Maintenir si ça ne correspond pas</string>
+    <string name="skip_opening_does_not_fit">L’intro ne correspond pas</string>
+    <string name="skip_ending_does_not_fit">La fin ne correspond pas</string>
+    <string name="skip_time_does_not_fit">Ne correspond pas</string>
     <string name="skip_generic">Passer</string>
     <string name="display_mode_refresh">Rafraîchissement</string>
     <string name="display_mode_resolution">Résolution</string>

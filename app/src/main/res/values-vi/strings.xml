@@ -2194,6 +2194,10 @@
     <string name="skip_intro">Bỏ qua giới thiệu</string>
     <string name="skip_ending">Bỏ qua kết thúc</string>
     <string name="skip_recap">Bỏ qua tóm tắt</string>
+    <string name="skip_hold_to_refuse">Giữ nút nếu không khớp</string>
+    <string name="skip_opening_does_not_fit">Phần giới thiệu không khớp</string>
+    <string name="skip_ending_does_not_fit">Phần kết không khớp</string>
+    <string name="skip_time_does_not_fit">Không khớp</string>
     <string name="skip_generic">Bỏ qua</string>
     <string name="display_mode_refresh">Làm mới</string>
     <string name="display_mode_resolution">Độ phân giải</string>

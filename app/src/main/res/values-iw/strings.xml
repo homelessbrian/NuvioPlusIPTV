@@ -2178,6 +2178,10 @@
     <string name="skip_intro">דילוג על ההקדמה</string>
     <string name="skip_ending">דילוג על הסיום</string>
     <string name="skip_recap">דילוג על התקציר</string>
+    <string name="skip_hold_to_refuse">לחיצה ארוכה אם זה לא תואם</string>
+    <string name="skip_opening_does_not_fit">ההקדמה לא תואמת</string>
+    <string name="skip_ending_does_not_fit">הסיום לא תואם</string>
+    <string name="skip_time_does_not_fit">לא תואם</string>
     <string name="skip_generic">דילוג</string>
     <string name="display_mode_refresh">ריענון</string>
     <string name="display_mode_resolution">רזולוציה</string>

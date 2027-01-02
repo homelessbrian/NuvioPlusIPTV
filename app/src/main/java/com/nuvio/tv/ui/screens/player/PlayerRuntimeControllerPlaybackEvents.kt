@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.data.repository.AddonPlayerAction
 import com.nuvio.tv.data.repository.AddonPlayerEventTarget
 import android.net.Uri
@@ -541,6 +542,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     updateMpvTracksOnTick()
                     updateMpvChaptersOnTick()
                     recomputeChapterSkipIntervalsIfNeeded()
+                    if (firstFrameReady && fromRequestedMedia) com.nuvio.tv.ui.screens.player.openings.OpeningSound.onMpvPlaying(playerDuration)
                     updateActiveSkipInterval(pos)
                     if (!_playbackTimeline.value.isLive) {
                         evaluatePostPlayOverlayVisibility(
@@ -2395,6 +2397,9 @@ fun PlayerRuntimeController.onEvent(
         }
         PlayerEvent.OnSkipIntro -> {
             skipActiveInterval()
+        }
+        PlayerEvent.OnRefuseSkip -> {
+            _uiState.value.activeSkipInterval?.let(OpeningSound::refuse)
         }
         PlayerEvent.OnDismissSkipIntro -> {
             _uiState.update { it.copy(skipIntervalDismissed = true) }

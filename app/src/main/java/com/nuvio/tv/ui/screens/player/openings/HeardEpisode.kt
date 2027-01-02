@@ -4,6 +4,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /** Where an opening is, in seconds of the episode. */
 @Serializable
@@ -19,8 +20,8 @@ internal data class HeardOpening(val start: Double, val end: Double) {
 }
 
 /**
- * How the beginning of one episode sounded, to know the same opening in other episodes. Only Olaf's
- * fingerprints are kept (about 5 KB a minute); no sound can be made from them.
+ * How the beginning of one episode sounded, to know the same opening in other episodes. Only its
+ * fingerprints are kept (about 10 KB a minute); no sound can be made from them.
  */
 @Serializable
 internal data class HeardEpisode(
@@ -28,6 +29,8 @@ internal data class HeardEpisode(
     val pieces: List<Piece> = emptyList(),
     /** Null while nothing has told where it is. */
     val opening: HeardOpening? = null,
+    /** How long the episode is, when that is known: what it ends with may be over because the episode is. */
+    val duration: Double? = null,
     /** Only a community database or another viewer told where it is, or an episode like that did. */
     val isUnsure: Boolean = false,
     /** Two episodes told it together, and it's none of the season's ready-made ones: a dub's own song. */
@@ -47,10 +50,20 @@ internal data class HeardEpisode(
      * were compared past both ends.
      */
     val isInherited: Boolean = false,
+    /**
+     * Set only to compare with, for the ending of a show without ready-made songs: every episode closes with the
+     * same studio jingles, so only the ending's beginning tells where it begins.
+     */
+    @Transient val isToldByBeginning: Boolean = false,
+    /**
+     * Set only to compare with, for a ready-made song of other episodes of the same anime: add-ons number some
+     * of them differently. It is worth less than the episode's own, and nobody is told that it belongs here.
+     */
+    @Transient val isOfOtherEpisodes: Boolean = false,
 ) {
-    /** Sound without a gap, at most [OpeningListener.PIECE_SECONDS] of it. [print] is Olaf's fingerprint in Base64. */
+    /** Sound without a gap, at most [OpeningListener.PIECE_SECONDS] of it. [signature] is its fingerprint in Base64. */
     @Serializable
-    data class Piece(val start: Double, val duration: Double, val print: String) {
+    data class Piece(val start: Double, val duration: Double, val signature: String) {
         val end: Double get() = start + duration
     }
 
@@ -60,6 +73,9 @@ internal data class HeardEpisode(
     val isCertain: Boolean get() = hasSureOpening && sameIn == null
 
     val seconds: Double get() = pieces.sumOf { it.duration }
+
+    /** Its sound is over because the episode is, and not because somebody left. */
+    val isHeardToEnd: Boolean get() = duration?.let { end -> pieces.any { it.end >= end - OpeningMatcher.NEAR_END } } == true
 
     /** Seconds of the opening that were heard: what the next episodes are compared with. */
     val heardOpeningSeconds: Double
@@ -71,6 +87,13 @@ internal data class HeardEpisode(
     /** Without the pieces the opening has no part in, once it is known. */
     val trimmed: HeardEpisode
         get() = opening?.let { opening -> copy(pieces = pieces.filter { it.end > opening.start && it.start < opening.end }) } ?: this
+
+    /** How the recap at [times] sounded: a part of it tells another release where all of it is. Null when too little was heard. */
+    fun recap(times: HeardOpening): HeardEpisode? {
+        val recap = HeardEpisode(episode, pieces, times).trimmed
+            .let { it.copy(pieces = it.pieces.sortedBy(Piece::start).take(RecapMatcher.MOST_PIECES)) }
+        return recap.takeIf { it.heardOpeningSeconds >= min(RecapMatcher.LEAST_HEARD, times.length / 2) }
+    }
 
     /** Whether everything between the two times was heard. */
     fun covers(start: Double, end: Double): Boolean {

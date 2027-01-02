@@ -809,9 +809,9 @@
     <string name="playback_skip_intro">Skip Intro</string>
     <string name="playback_skip_intro_sub">Use introdb.app to detect intros and recaps.</string>
     <string name="playback_recognize_openings">Recognize Openings by Sound</string>
-    <string name="playback_recognize_openings_sub">Find the opening by its music in the file you play, by comparing a season\'s episodes with each other and with the open database nuvio-openings on GitHub. The sound never leaves this device.</string>
+    <string name="playback_recognize_openings_sub">Find the opening, the ending and the recap by their sound in the file you play, by comparing a season\'s episodes with each other and with the open database nuvio-openings on GitHub. The songs of a new anime come from AnimeThemes.moe. The sound you play never leaves this device.</string>
     <string name="playback_share_openings">Share Found Openings</string>
-    <string name="playback_share_openings_sub">Send the times and the opening\'s fingerprint to that public database, with the episode and the file\'s size, length and hashed name. Nothing about you or your add-ons.</string>
+    <string name="playback_share_openings_sub">Send the times and the fingerprints to that public database, with the episode and the file\'s size, length and hashed name. Nothing about you or your add-ons.</string>
     <string name="playback_parental_guide">Content Warnings</string>
     <string name="playback_parental_guide_sub">Show parental guidance overlay when playback starts.</string>
     <string name="playback_auto_skip_segments">Automatic Skipping</string>
@@ -2221,6 +2221,10 @@
     <string name="skip_intro">Skip Intro</string>
     <string name="skip_ending">Skip Ending</string>
     <string name="skip_recap">Skip Recap</string>
+    <string name="skip_hold_to_refuse">Hold if it doesn\'t fit</string>
+    <string name="skip_opening_does_not_fit">Opening Doesn\'t Fit</string>
+    <string name="skip_ending_does_not_fit">Ending Doesn\'t Fit</string>
+    <string name="skip_time_does_not_fit">Doesn\'t Fit</string>
     <string name="skip_generic">Skip</string>
     <string name="display_mode_refresh">Refresh</string>
     <string name="display_mode_resolution">Resolution</string>

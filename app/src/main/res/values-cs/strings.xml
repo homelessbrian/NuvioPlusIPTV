@@ -1640,6 +1640,10 @@
     <string name="skip_intro">Přeskočit intro</string>
     <string name="skip_ending">Přeskočit konec</string>
     <string name="skip_recap">Přeskočit rekapitulaci</string>
+    <string name="skip_hold_to_refuse">Podrž, pokud nesedí</string>
+    <string name="skip_opening_does_not_fit">Intro nesedí</string>
+    <string name="skip_ending_does_not_fit">Konec nesedí</string>
+    <string name="skip_time_does_not_fit">Nesedí</string>
     <string name="skip_generic">Přeskočit</string>
     <string name="display_mode_refresh">Obnovit</string>
     <string name="display_mode_resolution">Rozlišení</string>

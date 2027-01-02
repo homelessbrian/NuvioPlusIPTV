@@ -3568,4 +3568,8 @@
     <item quantity="other">%d κλιπ</item>
   </plurals>
     <string name="settings_content_discovery_addons_subtitle">Διαχείριση πρόσθετων, σειράς καταλόγων και συλλογών</string>
+    <string name="skip_hold_to_refuse">Κράτα πατημένο αν δεν ταιριάζει</string>
+    <string name="skip_opening_does_not_fit">Η εισαγωγή δεν ταιριάζει</string>
+    <string name="skip_ending_does_not_fit">Το τέλος δεν ταιριάζει</string>
+    <string name="skip_time_does_not_fit">Δεν ταιριάζει</string>
 </resources>

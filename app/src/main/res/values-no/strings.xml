@@ -887,6 +887,10 @@
     <string name="skip_intro">Hopp over intro</string>
     <string name="skip_ending">Hopp over ending</string>
     <string name="skip_recap">Hopp over recap</string>
+    <string name="skip_hold_to_refuse">Hold inne hvis det ikke passer</string>
+    <string name="skip_opening_does_not_fit">Introen passer ikke</string>
+    <string name="skip_ending_does_not_fit">Avslutningen passer ikke</string>
+    <string name="skip_time_does_not_fit">Passer ikke</string>
     <string name="skip_generic">Hopp</string>
     <string name="display_mode_refresh">Oppfrisk</string>
     <string name="display_mode_resolution">Oppløsning</string>

@@ -1347,6 +1347,10 @@
     <string name="skip_intro">Intro überspringen</string>
     <string name="skip_ending">Ende überspringen</string>
     <string name="skip_recap">Zusammenfassung überspringen</string>
+    <string name="skip_hold_to_refuse">Halten, wenn es nicht passt</string>
+    <string name="skip_opening_does_not_fit">Intro passt nicht</string>
+    <string name="skip_ending_does_not_fit">Ende passt nicht</string>
+    <string name="skip_time_does_not_fit">Passt nicht</string>
     <string name="skip_generic">Überspringen</string>
     <string name="display_mode_refresh">Bildwiederholrate</string>
     <string name="display_mode_resolution">Auflösung</string>

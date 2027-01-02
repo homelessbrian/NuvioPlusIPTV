@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.player.openings
 
 import com.nuvio.tv.data.repository.SkipInterval
+import com.nuvio.tv.ui.screens.player.ChapterSkipIntervals
+import com.nuvio.tv.ui.screens.player.PlayerChapter
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,6 +53,74 @@ class OpeningRulesTest {
         assertNull(OpeningRules.endingStretch(0.0))
         assertEquals(960.0..1440.0, OpeningRules.endingStretch(1440.0))
         assertEquals(150.0..300.0, OpeningRules.endingStretch(300.0))
+    }
+
+    /** Its song plays whole, and the rest of the credits comes after it. */
+    @Test
+    fun `a film's ending is longer and earlier`() {
+        assertEquals(5600.0..6500.0, OpeningRules.endingStretch(6500.0))
+        assertNotNull(OpeningRules.ending(HeardOpening(6100.0, 6370.0), 6500.0))
+        assertNull(OpeningRules.ending(HeardOpening(5900.0, 6450.0), 6500.0))
+    }
+
+    @Test
+    fun `only a whole ending measured on this file teaches the next episodes`() {
+        fun measured(vararg segments: SkipInterval) = OpeningRules.measuredEnding(segments.toList(), 1340.0)
+        assertEquals(HeardOpening(1300.0, 1340.0), measured(intro(60, 90, "chapters"), outro(1300, 1345, "chapters")))
+        assertNotNull(measured(outro(1300, 1340, OpeningRules.KEPT)))
+        assertNull(measured(outro(1300, 1340, "introdb")))
+        assertNull(measured(outro(1300, 1340, OpeningRules.SOUND)))
+        assertNull(measured())
+        assertNull("credits with a scene in them", measured(outro(1200, 1230, "chapters"), outro(1300, 1340, "chapters")))
+    }
+
+    @Test
+    fun `a recap is a short part of the first half`() {
+        fun told(start: Double, end: Double) = OpeningRules.toldRecap(HeardOpening(start, end), 2400.0, OpeningRules.SHARED)
+        assertEquals(SkipInterval(0.0, 58.0, "recap", OpeningRules.SHARED), told(0.0, 58.0))
+        assertNull(told(0.0, 400.0))
+        assertNull(told(1300.0, 1360.0))
+        assertNull(OpeningRules.toldRecap(null, 2400.0, OpeningRules.SHARED))
+    }
+
+    @Test
+    fun `the size of a whole pack is not the file's`() {
+        assertNull(OpeningRules.fileSize(91_109_908_552, 1432.0))
+        assertEquals(25_760_000_000, OpeningRules.fileSize(25_760_000_000, 2996.0))
+        assertNull(OpeningRules.fileSize(null, 1432.0))
+        assertNull(OpeningRules.fileSize(0, 1432.0))
+    }
+
+    @Test
+    fun `what was heard over a chapter begins and ends with it`() {
+        fun chapters(vararg chapters: Triple<Number, Number, String?>): List<SkipInterval> {
+            val all = chapters.map { PlayerChapter((it.first.toDouble() * 1000).toLong(), it.third) }
+            val end = (chapters.last().second.toDouble() * 1000).toLong()
+            return ChapterSkipIntervals.all(all, end)
+        }
+        val file = chapters(Triple(0, 53, "Chapter 01"), Triple(53, 143, null), Triple(143, 1310, "Chapter 03"), Triple(1310, 1400, "Chapter 04"), Triple(1400, 1430, "Preview"))
+        val opening = intro(53.7, 142.3, OpeningRules.SOUND)
+        assertEquals(
+            listOf(intro(53, 143, OpeningRules.SOUND), outro(1310, 1400, OpeningRules.SOUND)),
+            OpeningRules.merged(listOf(opening, outro(1308.5, 1402, OpeningRules.SOUND)), emptyList(), file),
+        )
+        // Its end may still move.
+        val unsure = opening.copy(provider = OpeningRules.UNSURE)
+        assertEquals(unsure, OpeningRules.aligned(unsure, file))
+        assertEquals("a scene before it belongs to the chapter", opening, OpeningRules.aligned(opening, chapters(Triple(45, 143, "Chapter 01"))))
+        val short = intro(60, 75, OpeningRules.SOUND)
+        assertEquals(short, OpeningRules.aligned(short, chapters(Triple(57, 78, "Chapter 01"))))
+        assertEquals(59.5, OpeningRules.aligned(short, chapters(Triple(59.5, 75.5, "Chapter 01"))).startTime, 0.0)
+        for (name in listOf("Recap", "Ending", "Preview", "Post-credits")) assertEquals(name, opening, OpeningRules.aligned(opening, chapters(Triple(53, 143, name))))
+        assertEquals(53.0, OpeningRules.aligned(opening, chapters(Triple(53, 143, "OP"))).startTime, 0.0)
+    }
+
+    @Test
+    fun `which films may be anime`() {
+        for (genres in listOf(emptyList(), listOf("Drama", "Animation"), listOf("Animovaný"), listOf("мультфильм"), listOf("アニメ"), listOf("애니메이션"))) {
+            assertTrue("$genres", OpeningRules.mayBeAnime(genres))
+        }
+        assertFalse(OpeningRules.mayBeAnime(listOf("Drama", "Action")))
     }
 
     @Test
@@ -142,5 +212,24 @@ class OpeningRulesTest {
         assertFalse(learned(far, Basis.PAIRED).isCertain)
         assertEquals(marked, learned(far, Basis.PAIRED, isSure = true).opening)
         assertTrue(learned(far, Basis.PAIRED, isSure = true).isCertain)
+    }
+
+    /** The viewer held the button: the next source that has the segment takes its place, and the same times don't come back. */
+    @Test
+    fun `what doesn't fit gives its place to the next source`() {
+        val sound = intro(200, 290, OpeningRules.SOUND)
+        val database = intro(90, 180, "introdb")
+        val credits = outro(1300, 1390, "introdb")
+        fun segments(wrong: List<SkipInterval>, sounds: List<SkipInterval> = listOf(sound), others: List<SkipInterval> = listOf(database, credits)) =
+            OpeningRules.without(wrong) { isRefused -> OpeningRules.merged(sounds.filterNot(isRefused), others.filterNot(isRefused)) }
+        assertEquals(listOf(sound, credits), segments(emptyList()))
+        assertEquals(listOf(database, credits), segments(listOf(sound)))
+        assertEquals("the same time by another source", listOf(credits), segments(listOf(sound), others = listOf(intro(201, 291, "introdb"), credits)))
+        assertEquals(listOf(credits), segments(listOf(sound, database)))
+        assertEquals("an ending at that place is something else", listOf(sound, credits), segments(listOf(outro(200, 290, OpeningRules.SOUND))))
+        val better = intro(250, 340, OpeningRules.SOUND)
+        assertEquals("found somewhere else", listOf(better, credits), segments(listOf(sound), sounds = listOf(better)))
+        // What is taken out by its times after all sources were put together is gone as well.
+        assertEquals(listOf(credits), OpeningRules.without(listOf(sound)) { listOf(sound, credits) })
     }
 }

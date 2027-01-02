@@ -613,6 +613,9 @@ class PlayerRuntimeController(
     internal var apiSkipIntervals: List<SkipInterval> = emptyList()
     /** Recognized by their sound, or shared for this very file (OpeningSound). */
     internal var soundSkipIntervals: List<SkipInterval> = emptyList()
+
+    /** What the viewer said doesn't fit this file. */
+    internal var refusedSkipIntervals: List<SkipInterval> = emptyList()
     internal var skipDetectionChapters: List<PlayerChapter> = emptyList()
     internal var skipChaptersComputedForDuration: Long = 0L
     internal var skipIntroEnabled: Boolean = true
@@ -669,6 +672,7 @@ class PlayerRuntimeController(
         PlayerSettings.DEFAULT_STILL_WATCHING_EPISODE_THRESHOLD
     internal var mpvHi10pGnextSoftwareFallbackEnabledSetting: Boolean = false
     internal var mpvHardwareDecodeModeSetting: MpvHardwareDecodeMode = MpvHardwareDecodeMode.AUTO_SAFE
+    internal var mpvOpeningSettings: com.nuvio.tv.data.local.PlayerSettings? = null
     internal var mpvPreferredAudioLanguages: List<String> = emptyList()
     internal var currentStreamBingeGroup: String? = navigationArgs.bingeGroup
     internal var recordedPluginPlayIdentity: String? = null

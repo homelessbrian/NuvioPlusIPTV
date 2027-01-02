@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player.openings
 
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
 import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
+import kotlin.math.max
+import kotlin.math.min
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -63,7 +65,8 @@ class OpeningSoundStoreTest {
 
         fun told(other: HeardEpisode): List<OpeningMatcher.Finding> {
             val matcher = OpeningMatcher(listOf(other))
-            return (0..200).mapNotNull { matcher.add(it.toDouble(), if (it in 52..144) listOf(Hit(0, it + 7.0)) else emptyList()) }
+            fun strength(time: Int) = (min(time + 3.0, 146.0) - max(time.toDouble(), 53.2)) / 3
+            return (0..200).mapNotNull { matcher.add(it.toDouble(), if (it in 52..144) listOf(Hit(0, it + 7.0, strength(it))) else emptyList()) }
         }
         assertEquals(listOf(Basis.UNSURE), told(first.trimmed).map { it.basis })
         assertEquals(listOf(Basis.UNSURE, Basis.REPEATED), told(kept).map { it.basis })
@@ -123,5 +126,62 @@ class OpeningSoundStoreTest {
         assertTrue(store.load("tt1", 1).isEmpty())
         assertTrue(store.load("tt2", 2).isEmpty())
         assertEquals(listOf(3), store.load("tt1", listOf(1, 2)).map { it.episode })
+    }
+
+    /** Version 1.2.1 kept another kind of fingerprint, which can't be compared with these. */
+    @Test
+    fun `a season kept by an older version is learned again`() {
+        val store = OpeningSoundStore(folder.root)
+        store.save(heardEpisode(1, opening = HeardOpening(10.0, 100.0)), emptyMap(), emptySet(), "tt1", 1)
+        val file = folder.root.listFiles()!!.single()
+        file.writeText(file.readText().replace("\"signature\"", "\"print\""))
+        assertTrue(store.load("tt1", 1).isEmpty())
+        store.save(heardEpisode(2, opening = HeardOpening(20.0, 110.0)), emptyMap(), emptySet(), "tt1", 1)
+        assertEquals(listOf(2), store.load("tt1", 1).map { it.episode })
+    }
+
+    @Test
+    fun `an opening heard somewhere else now takes the old one's place`() {
+        val old = heardEpisode(1, 320.0, 400.0, HeardOpening(326.0, 386.0))
+        val new = heardEpisode(1, 266.0, 326.0, HeardOpening(266.0, 325.0)).copy(isUnsure = true)
+        assertEquals(listOf(new), merged(listOf(old), new))
+        assertEquals("nothing of it was heard", listOf(old), merged(listOf(old), heardEpisode(1, 0.0, 30.0, HeardOpening(266.0, 325.0)).copy(isUnsure = true)))
+    }
+
+    @Test
+    fun `an episode heard in two parts is known by both`() {
+        val both = merged(listOf(heardEpisode(1, 0.0, 250.0)), heardEpisode(1, 260.0, 320.0)).single()
+        assertTrue(both.covers(0.0, 250.0) && both.covers(260.0, 320.0))
+        assertEquals("heard again it isn't there twice", 1, merged(listOf(heardEpisode(1, 60.0, 120.0)), heardEpisode(1, 0.0, 250.0)).single().pieces.size)
+    }
+
+    @Test
+    fun `the endings of a show stand beside its openings`() {
+        val store = OpeningSoundStore(folder.root)
+        val ending = HeardOpening(1300.0, 1340.0)
+        store.save(heardEpisode(1, opening = HeardOpening(60.0, 90.0)), emptyMap(), emptySet(), "tt1", 2)
+        for ((season, episode) in listOf(1 to 10, 2 to 1, 2 to 2)) {
+            store.save(heardEpisode(episode, 1300.0, 1340.0, ending), emptyMap(), emptySet(), OpeningSoundStore.endings("tt1"), season)
+        }
+        store.save(heardEpisode(3, 1300.0, 1340.0, ending).copy(isUnsure = true), emptyMap(), emptySet(), OpeningSoundStore.endings("tt1"), 2)
+        val songs = store.loadEndings("tt1", 2, without = 2)
+        assertEquals("one that isn't certain helps in its own season", listOf(1, 3, 10), songs.map { it.episode })
+        assertTrue(songs.all { it.isToldByBeginning })
+        assertEquals(1, store.load("tt1", 2).size)
+    }
+
+    /** What two episodes told falls with it: nobody knows which of them was wrong. */
+    @Test
+    fun `what doesn't fit is forgotten`() {
+        val store = OpeningSoundStore(folder.root)
+        fun known(episode: Int, sameIn: List<Int>? = null) = heardEpisode(episode, opening = HeardOpening(100.0, 190.0)).copy(sameIn = sameIn)
+        store.save(known(1, listOf(1, 2)), emptyMap(), emptySet(), "tt1", 1)
+        store.save(known(2, listOf(1, 2)), emptyMap(), emptySet(), "tt1", 1)
+        store.save(known(3), emptyMap(), emptySet(), "tt1", 1)
+        store.forget(2, andPairs = false, "tt1", 1)
+        assertEquals(listOf(1, 3), store.load("tt1", 1).map { it.episode })
+        store.forget(3, andPairs = true, "tt1", 1)
+        assertTrue(store.load("tt1", 1).isEmpty())
+        store.forget(1, andPairs = true, "tt1", 1)
     }
 }

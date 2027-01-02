@@ -2126,6 +2126,10 @@
     <string name="skip_intro">Saltar introdução</string>
     <string name="skip_ending">Saltar créditos</string>
     <string name="skip_recap">Saltar resumo</string>
+    <string name="skip_hold_to_refuse">Mantém premido se não bater certo</string>
+    <string name="skip_opening_does_not_fit">A intro não bate certo</string>
+    <string name="skip_ending_does_not_fit">O final não bate certo</string>
+    <string name="skip_time_does_not_fit">Não bate certo</string>
     <string name="skip_generic">Saltar</string>
     <string name="display_mode_refresh">Atualização</string>
     <string name="display_mode_resolution">Resolução</string>

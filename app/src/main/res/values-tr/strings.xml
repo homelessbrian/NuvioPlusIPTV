@@ -2125,6 +2125,10 @@
     <string name="skip_intro">İntroyu Atla</string>
     <string name="skip_ending">Kapanışı Atla</string>
     <string name="skip_recap">Özeti Atla</string>
+    <string name="skip_hold_to_refuse">Uymuyorsa basılı tut</string>
+    <string name="skip_opening_does_not_fit">İntro uymuyor</string>
+    <string name="skip_ending_does_not_fit">Kapanış uymuyor</string>
+    <string name="skip_time_does_not_fit">Uymuyor</string>
     <string name="skip_generic">Atla</string>
     <string name="display_mode_refresh">Yenile</string>
     <string name="display_mode_resolution">Çözünürlük</string>
